@@ -106,6 +106,38 @@ impl<'a> Builder<'a> {
         }
     }
 
+    // --- Scanning helpers
+
+    #[inline]
+    fn skip_ws(&mut self) -> bool {
+        let before = self.pos;
+        self.pos = skip_whitespace(self.bytes, before);
+        self.pos > before
+    }
+
+    // --- Tree
+
+    /// Appends a node as the last child of the current element.
+    fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
+        let id = NodeId::from_index(self.nodes.len());
+        let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
+        let previous = self.nodes[parent.index()].last_child;
+        self.nodes.push(Node {
+            kind,
+            span,
+            parent: Some(parent),
+            next: None,
+            first_child: None,
+            last_child: None,
+        });
+        match previous {
+            Some(previous) => self.nodes[previous.index()].next = Some(id),
+            None => self.nodes[parent.index()].first_child = Some(id),
+        }
+        self.nodes[parent.index()].last_child = Some(id);
+        id
+    }
+
     /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
     fn document_level(&mut self) -> PResult<bool> {
         self.skip_ws();
@@ -177,27 +209,6 @@ impl<'a> Builder<'a> {
         }
     }
 
-    /// Appends a node as the last child of the innermost open element (or the document).
-    fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
-        let id = NodeId::from_index(self.nodes.len());
-        let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
-        let previous = self.nodes[parent.index()].last_child;
-        self.nodes.push(Node {
-            kind,
-            span,
-            parent: Some(parent),
-            next: None,
-            first_child: None,
-            last_child: None,
-        });
-        match previous {
-            Some(previous) => self.nodes[previous.index()].next = Some(id),
-            None => self.nodes[parent.index()].first_child = Some(id),
-        }
-        self.nodes[parent.index()].last_child = Some(id);
-        id
-    }
-
     /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA.
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
@@ -217,15 +228,6 @@ impl<'a> Builder<'a> {
         } else {
             error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
         }
-    }
-
-    // --- Scanning helpers
-
-    #[inline]
-    fn skip_ws(&mut self) -> bool {
-        let before = self.pos;
-        self.pos = skip_whitespace(self.bytes, before);
-        self.pos > before
     }
 }
 
