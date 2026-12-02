@@ -118,4 +118,38 @@ impl Builder<'_> {
         self.push(kind, span(start, self.pos));
         Ok(())
     }
+
+    /// `<?`: a processing instruction, or the XML declaration (`<?xml` and whitespace), which only offset 0 may hold.
+    fn processing_instruction_or_declaration(&mut self) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
+            if at == 0 {
+                return self.xml_declaration();
+            }
+            return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
+        }
+        self.processing_instruction()
+    }
+
+    /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA.
+    fn declaration(&mut self, in_element: bool) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if rest.starts_with(b"<!--") {
+            self.comment()
+        } else if rest.starts_with(b"<!DOCTYPE")
+            && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
+        {
+            if in_element || self.root_seen || self.doctype_seen {
+                return error(DiagnosticKind::MisplacedDocType, span(at, at + 9));
+            }
+            self.doctype_seen = true;
+            self.doctype()
+        } else if in_element && rest.starts_with(b"<![CDATA[") {
+            self.cdata()
+        } else {
+            error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
+        }
+    }
 }

@@ -143,6 +143,7 @@ pub struct EndTag {
     /// `</name>`.
     pub span: Span,
     /// The name as written, which may NOT differ in case from the start tag.
+    /// [`DiagnosticKind::MismatchedEndTag`]
     pub name: Span,
 }
 
