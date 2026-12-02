@@ -57,12 +57,14 @@ impl Builder<'_> {
         unterminated: DiagnosticKind,
     ) -> PResult<(Span, Span)> {
         let start = self.pos;
-        let content = start + open;
-        let Some(end) = memmem::find(&self.bytes[content..], close).map(|i| content + i) else {
-            return error(unterminated, span(start, content));
+        let content_start = start + open;
+        let Some(end) =
+            memmem::find(&self.bytes[content_start..], close).map(|i| content_start + i)
+        else {
+            return error(unterminated, span(start, content_start));
         };
         self.pos = end + close.len();
-        Ok((span(content, end), span(start, self.pos)))
+        Ok((span(content_start, end), span(start, self.pos)))
     }
 
     /// `<?target data?>`; the data may span lines.
