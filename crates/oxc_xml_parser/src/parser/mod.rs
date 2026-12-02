@@ -4,21 +4,19 @@
 //! Tree construction is limited to the tag table (`tags.rs`):
 //! void elements, raw text, implicit closing, what `head` holds.
 
+mod error;
+
 use oxc_allocator::{Allocator, ArenaVec};
 
 use crate::{
     ast::{ContentKinds, Node, NodeId, NodeKind, Root},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::{Span, span},
-    utils::is_whitespace_char,
+    utils::{is_whitespace_char, skip_whitespace},
 };
 use memchr::memchr;
 
-pub(super) type PResult<T> = Result<T, Diagnostic>;
-
-pub(super) fn error<T>(kind: DiagnosticKind, span: Span) -> PResult<T> {
-    Err(Diagnostic::new(kind, span))
-}
+use error::{PResult, error};
 
 pub struct Parser<'a> {
     allocator: &'a Allocator,
@@ -35,7 +33,7 @@ impl<'a> Parser<'a> {
     /// # Errors
     ///
     /// The first broken structure (see [`DiagnosticKind`]); there is no recovery.
-    pub fn parse(self) -> Result<Root<'a>, Diagnostic> {
+    pub fn parse(self) -> PResult<Root<'a>> {
         if u32::try_from(self.source.len()).is_err() {
             return Err(Diagnostic::new(DiagnosticKind::SourceTooLong, Span::empty(0)));
         }
@@ -93,7 +91,7 @@ impl<'a> Builder<'a> {
         }
     }
 
-    fn run(&mut self) -> Result<(), Diagnostic> {
+    fn run(&mut self) -> PResult<()> {
         loop {
             if self.stack.is_empty() {
                 if !self.document_level()? {
@@ -106,6 +104,7 @@ impl<'a> Builder<'a> {
     }
 
     fn document_level(&mut self) -> PResult<bool> {
+        self.skip_ws();
         let at = self.pos;
         let Some(&byte) = self.bytes.get(at) else {
             if self.root_seen {
@@ -122,6 +121,15 @@ impl<'a> Builder<'a> {
         }
         Ok(true)
     }
+
+    // --- Scanning helpers
+
+    #[inline]
+    fn skip_ws(&mut self) -> bool {
+        let before = self.pos;
+        self.pos = skip_whitespace(self.bytes, before);
+        self.pos > before
+    }
 }
 
 #[cfg(test)]
@@ -133,6 +141,8 @@ mod tests {
         for (source, kind, (start, end)) in [
             ("", DiagnosticKind::MissingRoot, (0, 0)),
             ("x<a/>", DiagnosticKind::UnexpectedText, (0, 1)),
+            (" x", DiagnosticKind::UnexpectedText, (1, 2)),
+            ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
