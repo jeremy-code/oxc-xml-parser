@@ -6,6 +6,7 @@
 
 mod element;
 mod error;
+mod markup;
 mod names;
 mod text;
 
@@ -148,10 +149,24 @@ impl<'a> Builder<'a> {
         let at = self.pos;
         match self.bytes.get(at + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(at, at + 1)),
+            Some(b'?') => self.processing_instruction_or_declaration(),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(skip_whitespace(self.bytes, at + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, at),
         }
+    }
+
+    /// `<?` (processing instruction) or XML declaration (`<?xml` and whitespace)
+    fn processing_instruction_or_declaration(&mut self) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
+            if at == 0 {
+                return self.xml_declaration();
+            }
+            return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
+        }
+        self.processing_instruction()
     }
 
     fn note(&mut self, kind: ContentKinds) {
@@ -232,6 +247,11 @@ mod tests {
             // ("<?xml version?><a/>", DiagnosticKind::InvalidAttribute, (6, 13)),
             ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
             ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
+            // ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            // ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
+            ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
+            (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();

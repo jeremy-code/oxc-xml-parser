@@ -49,6 +49,10 @@ pub enum DiagnosticKind {
     /// A second top-level element.
     MultipleRoots,
     UnclosedElement,
+    /// No `?>`.
+    UnterminatedProcessingInstruction,
+    /// `<?xml ` anywhere but offset 0.
+    MisplacedXmlDeclaration,
 }
 
 impl Display for Diagnostic {
@@ -70,6 +74,10 @@ impl Display for Diagnostic {
             DiagnosticKind::MissingRoot => "missing root element",
             DiagnosticKind::MultipleRoots => "multiple root elements",
             DiagnosticKind::UnclosedElement => "unclosed element",
+            DiagnosticKind::UnterminatedProcessingInstruction => {
+                "unterminated processing instruction"
+            }
+            DiagnosticKind::MisplacedXmlDeclaration => "misplaced XML declaration",
         };
         write!(f, "{message} at {}..{}", self.span.start, self.span.end)
     }
