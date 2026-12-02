@@ -1,8 +1,6 @@
 //! Parser entry point.
 //!
 //! One pass over the bytes builds the tree directly; there is no token stream.
-//! Tree construction is limited to the tag table (`tags.rs`):
-//! void elements, raw text, implicit closing, what `head` holds.
 
 mod doctype;
 mod element;
@@ -11,18 +9,17 @@ mod markup;
 mod names;
 mod text;
 
+use memchr::memchr;
 use oxc_allocator::{Allocator, ArenaVec};
 
 use crate::{
     ast::{ContentKinds, Node, NodeId, NodeKind, Root},
-    diagnostic::{Diagnostic, DiagnosticKind},
-    parser::error::bad_open,
+    diagnostic::DiagnosticKind,
     span::{Span, span},
     utils::{is_whitespace_char, skip_whitespace},
 };
-use memchr::memchr;
 
-use error::{PResult, error};
+use error::{PResult, bad_open, error};
 
 pub struct Parser<'a> {
     allocator: &'a Allocator,
@@ -41,9 +38,10 @@ impl<'a> Parser<'a> {
     /// The first broken structure (see [`DiagnosticKind`]); there is no recovery.
     pub fn parse(self) -> PResult<Root<'a>> {
         if u32::try_from(self.source.len()).is_err() {
-            return Err(Diagnostic::new(DiagnosticKind::SourceTooLong, Span::empty(0)));
+            return error(DiagnosticKind::SourceTooLong, Span::empty(0));
         }
         // About one node per 16 bytes: the median of 994 real-world HTML and Angular templates (vscode, mdn-content, ecosystem-ci).
+        // (TODO: remeasure on XML).
         let mut nodes = ArenaVec::with_capacity_in(self.source.len() / 16 + 1, &self.allocator);
         nodes.push(Node {
             kind: NodeKind::Document,
@@ -64,33 +62,32 @@ struct Frame {
     id: NodeId,
     name: Span,
     start_tag: Span,
-    /// The kinds of childdren seen so far
+    /// The kinds of child seen so far.
     kinds: ContentKinds,
 }
 
 struct Builder<'a> {
     allocator: &'a Allocator,
     source: &'a str,
-    /// The source up to where the current parse stops.
     bytes: &'a [u8],
     pos: usize,
-    stack: Vec<Frame>,
     nodes: ArenaVec<'a, Node<'a>>,
+    /// Open elements, outermost first.
+    stack: Vec<Frame>,
     /// root has been read (closed or self-closing).
     root_seen: bool,
-    /// DOCTYPE has been read
+    /// DOCTYPE has been read.
     doctype_seen: bool,
 }
 
 impl<'a> Builder<'a> {
-    /// `nodes` holds the document node.
     fn new(allocator: &'a Allocator, source: &'a str, nodes: ArenaVec<'a, Node<'a>>) -> Self {
         Self {
             allocator,
             source,
             bytes: source.as_bytes(),
             pos: 0,
-            stack: Vec::new(),
+            stack: vec![],
             nodes,
             root_seen: false,
             doctype_seen: false,
@@ -109,6 +106,7 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
     fn document_level(&mut self) -> PResult<bool> {
         self.skip_ws();
         let at = self.pos;
@@ -159,7 +157,7 @@ impl<'a> Builder<'a> {
         }
     }
 
-    /// `<?` (processing instruction) or XML declaration (`<?xml` and whitespace)
+    /// `<?`: a processing instruction, or the XML declaration (`<?xml` and whitespace), which only offset 0 may hold.
     fn processing_instruction_or_declaration(&mut self) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
@@ -172,12 +170,14 @@ impl<'a> Builder<'a> {
         self.processing_instruction()
     }
 
+    /// Records a kind of child in the innermost open element.
     fn note(&mut self, kind: ContentKinds) {
         if let Some(frame) = self.stack.last_mut() {
             frame.kinds.insert(kind);
         }
     }
 
+    /// Appends a node as the last child of the innermost open element (or the document).
     fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
         let id = NodeId::from_index(self.nodes.len());
         let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
@@ -198,7 +198,7 @@ impl<'a> Builder<'a> {
         id
     }
 
-    /// `<!`: (in an element) CDATA.
+    /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA. Anything else is an error: a printer must not drop source.
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
@@ -236,20 +236,17 @@ mod tests {
     #[test]
     fn errors() {
         for (source, kind, (start, end)) in [
-            ("", DiagnosticKind::MissingRoot, (0, 0)),
-            ("x<a/>", DiagnosticKind::UnexpectedText, (0, 1)),
-            (" x", DiagnosticKind::UnexpectedText, (1, 2)),
-            ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
-            ("<a><", DiagnosticKind::UnterminatedStartTag, (3, 4)),
-            ("< /a>", DiagnosticKind::InvalidName, (2, 3)),
-            ("<a>< /a>", DiagnosticKind::InvalidName, (5, 6)),
-            ("<a></ >", DiagnosticKind::InvalidName, (6, 7)),
+            ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
+            ("<a><![CDATA[x", DiagnosticKind::UnterminatedCdata, (3, 12)),
+            ("<a><?pi x", DiagnosticKind::UnterminatedProcessingInstruction, (3, 7)),
+            ("<a><?pi", DiagnosticKind::UnterminatedProcessingInstruction, (3, 7)),
             ("<a b=\"1\"", DiagnosticKind::UnterminatedStartTag, (0, 2)),
             ("<a><", DiagnosticKind::UnterminatedStartTag, (3, 4)),
             ("<a></a", DiagnosticKind::UnterminatedEndTag, (3, 6)),
             ("<a></", DiagnosticKind::UnterminatedEndTag, (3, 5)),
             ("<a b=\"1>", DiagnosticKind::UnterminatedAttributeValue, (5, 6)),
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
+            ("<a>x&amp;", DiagnosticKind::UnclosedElement, (0, 3)),
             ("</a>", DiagnosticKind::UnexpectedEndTag, (0, 4)),
             ("<a/></a >", DiagnosticKind::UnexpectedEndTag, (4, 9)),
             ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
@@ -259,36 +256,50 @@ mod tests {
             ("<a>< ", DiagnosticKind::UnterminatedStartTag, (3, 4)),
             ("<a $/>", DiagnosticKind::InvalidName, (3, 4)),
             ("<a></a $>", DiagnosticKind::InvalidName, (7, 8)),
+            ("<a><?1?></a>", DiagnosticKind::InvalidName, (5, 6)),
             ("<a b/>", DiagnosticKind::InvalidAttribute, (3, 4)),
             ("<a b=1/>", DiagnosticKind::InvalidAttribute, (3, 5)),
             ("<a b=\"1\"c=\"2\"/>", DiagnosticKind::InvalidAttribute, (8, 9)),
             ("<a b=\"<\"/>", DiagnosticKind::InvalidAttribute, (3, 6)),
             ("<a /x>", DiagnosticKind::InvalidAttribute, (3, 4)),
+            ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#x;</a>", DiagnosticKind::InvalidReference, (3, 4)),
             ("x<a/>", DiagnosticKind::UnexpectedText, (0, 1)),
             ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
             ("\u{feff}<a/>", DiagnosticKind::UnexpectedText, (0, 3)),
-            ("", DiagnosticKind::MissingRoot, (0, 0)),
-            ("<?xml version?><a/>", DiagnosticKind::InvalidAttribute, (6, 13)),
-            ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
-            ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
-            ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
-            ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
             ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
             ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
             ("<!ELEMENT a>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("<a><!ELEMENT a></a>", DiagnosticKind::UnexpectedDeclaration, (3, 5)),
             ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
+            ("", DiagnosticKind::MissingRoot, (0, 0)),
             ("  <!-- c -->\n", DiagnosticKind::MissingRoot, (13, 13)),
-            ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
-            ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
-            ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
-            ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),
-            ("<a>&#x;</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<!DOCTYPE", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a SYSTEM \"x", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ <!-- ]", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ \"]", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ ] ", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<a/><!DOCTYPE a>", DiagnosticKind::MisplacedDocType, (4, 13)),
+            ("<!DOCTYPE a><!DOCTYPE b><a/>", DiagnosticKind::MisplacedDocType, (12, 21)),
+            ("<a><!DOCTYPE a></a>", DiagnosticKind::MisplacedDocType, (3, 12)),
+            ("<!DOCTYPE a b><a/>", DiagnosticKind::InvalidDocType, (12, 13)),
+            ("<!DOCTYPE a SYSTEM x><a/>", DiagnosticKind::InvalidDocType, (19, 20)),
+            ("<!DOCTYPE a PUBLIC \"p\"><a/>", DiagnosticKind::InvalidDocType, (22, 23)),
+            ("<!DOCTYPE >", DiagnosticKind::InvalidName, (10, 11)),
+            ("<!DOCTYPEx a><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
+            ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<?xml version?><a/>", DiagnosticKind::InvalidAttribute, (6, 13)),
+            ("<?xml version=\"1.0\" $?><a/>", DiagnosticKind::InvalidName, (20, 21)),
+            ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
+            ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
-            print!("{}", source);
             assert_eq!(
                 (diagnostic.kind, diagnostic.span),
                 (kind, Span::new(start, end)),
