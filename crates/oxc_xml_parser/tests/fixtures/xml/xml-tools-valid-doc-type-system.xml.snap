@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..53
+  DocType 0..38 name="greeting"
+    System
+      literal "hello.dtd" Double 27..36
+  Element "note" 39..52 start_tag=39..45 self_closing=false end_tag=45..52 name=47..51 kinds=-

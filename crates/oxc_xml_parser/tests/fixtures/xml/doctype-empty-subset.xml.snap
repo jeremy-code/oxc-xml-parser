@@ -1,0 +1,7 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..21
+  DocType 0..15 name="a"
+    internal_subset 13..13 ""
+  Element "a" 16..20 start_tag=16..20 self_closing=true end_tag=none kinds=-

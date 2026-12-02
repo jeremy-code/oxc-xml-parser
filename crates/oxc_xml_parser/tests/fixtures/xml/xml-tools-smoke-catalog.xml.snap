@@ -1,0 +1,272 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..4430
+  XmlDeclaration 0..21
+    Attribute "version"="1.0" double 6..19
+  Element "catalog" 22..4430 start_tag=22..31 self_closing=false end_tag=4420..4430 name=4422..4429 kinds=WHITESPACE|ELEMENT
+    Text 31..35 content=35..35 "" leading=Newline trailing=Newline
+    Element "book" 35..346 start_tag=35..53 self_closing=false end_tag=339..346 name=341..345 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk101 " double 41..52
+      Text 53..60 content=60..60 "" leading=Newline trailing=Newline
+      Element "author" 60..97 start_tag=60..68 self_closing=false end_tag=88..97 name=90..96 kinds=TEXT
+        Text 68..88 content=68..88 "Gambardella, Matthew" leading=None trailing=None
+      Text 97..104 content=104..104 "" leading=Newline trailing=Newline
+      Element "title" 104..140 start_tag=104..111 self_closing=false end_tag=132..140 name=134..139 kinds=TEXT
+        Text 111..132 content=111..132 "XML Developer's Guide" leading=None trailing=None
+      Text 140..147 content=147..147 "" leading=Newline trailing=Newline
+      Element "genre" 147..170 start_tag=147..154 self_closing=false end_tag=162..170 name=164..169 kinds=TEXT
+        Text 154..162 content=154..162 "Computer" leading=None trailing=None
+      Text 170..177 content=177..177 "" leading=Newline trailing=Newline
+      Element "price" 177..197 start_tag=177..184 self_closing=false end_tag=189..197 name=191..196 kinds=TEXT
+        Text 184..189 content=184..189 "44.95" leading=None trailing=None
+      Text 197..204 content=204..204 "" leading=Newline trailing=Newline
+      Element "publish_date" 204..243 start_tag=204..218 self_closing=false end_tag=228..243 name=230..242 kinds=TEXT
+        Text 218..228 content=218..228 "2000-10-01" leading=None trailing=None
+      Text 243..250 content=250..250 "" leading=Newline trailing=Newline
+      Element "description" 250..335 start_tag=250..263 self_closing=false end_tag=321..335 name=323..334 kinds=TEXT
+        Text 263..321 content=263..321 "An in-depth look at creating applications \n      with XML." leading=None trailing=None
+      Text 335..339 content=339..339 "" leading=Newline trailing=Newline
+    Text 346..350 content=350..350 "" leading=Newline trailing=Newline
+    Element "book" 350..712 start_tag=350..367 self_closing=false end_tag=705..712 name=707..711 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk102" double 356..366
+      Text 367..374 content=374..374 "" leading=Newline trailing=Newline
+      Element "author" 374..401 start_tag=374..382 self_closing=false end_tag=392..401 name=394..400 kinds=TEXT
+        Text 382..392 content=382..392 "Ralls, Kim" leading=None trailing=None
+      Text 401..408 content=408..408 "" leading=Newline trailing=Newline
+      Element "title" 408..436 start_tag=408..415 self_closing=false end_tag=428..436 name=430..435 kinds=TEXT
+        Text 415..428 content=415..428 "Midnight Rain" leading=None trailing=None
+      Text 436..443 content=443..443 "" leading=Newline trailing=Newline
+      Element "genre" 443..465 start_tag=443..450 self_closing=false end_tag=457..465 name=459..464 kinds=TEXT
+        Text 450..457 content=450..457 "Fantasy" leading=None trailing=None
+      Text 465..472 content=472..472 "" leading=Newline trailing=Newline
+      Element "price" 472..491 start_tag=472..479 self_closing=false end_tag=483..491 name=485..490 kinds=TEXT
+        Text 479..483 content=479..483 "5.95" leading=None trailing=None
+      Text 491..498 content=498..498 "" leading=Newline trailing=Newline
+      Element "publish_date" 498..537 start_tag=498..512 self_closing=false end_tag=522..537 name=524..536 kinds=TEXT
+        Text 512..522 content=512..522 "2000-12-16" leading=None trailing=None
+      Text 537..544 content=544..544 "" leading=Newline trailing=Newline
+      Element "description" 544..701 start_tag=544..557 self_closing=false end_tag=687..701 name=689..700 kinds=TEXT
+        Text 557..687 content=557..687 "A former architect battles corporate zombies, \n      an evil sorceress, and her own childhood to become queen \n      of the world." leading=None trailing=None
+      Text 701..705 content=705..705 "" leading=Newline trailing=Newline
+    Text 712..716 content=716..716 "" leading=Newline trailing=Newline
+    Element "book" 716..1081 start_tag=716..733 self_closing=false end_tag=1074..1081 name=1076..1080 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk103" double 722..732
+      Text 733..740 content=740..740 "" leading=Newline trailing=Newline
+      Element "author" 740..768 start_tag=740..748 self_closing=false end_tag=759..768 name=761..767 kinds=TEXT
+        Text 748..759 content=748..759 "Corets, Eva" leading=None trailing=None
+      Text 768..775 content=775..775 "" leading=Newline trailing=Newline
+      Element "title" 775..805 start_tag=775..782 self_closing=false end_tag=797..805 name=799..804 kinds=TEXT
+        Text 782..797 content=782..797 "Maeve Ascendant" leading=None trailing=None
+      Text 805..812 content=812..812 "" leading=Newline trailing=Newline
+      Element "genre" 812..834 start_tag=812..819 self_closing=false end_tag=826..834 name=828..833 kinds=TEXT
+        Text 819..826 content=819..826 "Fantasy" leading=None trailing=None
+      Text 834..841 content=841..841 "" leading=Newline trailing=Newline
+      Element "price" 841..860 start_tag=841..848 self_closing=false end_tag=852..860 name=854..859 kinds=TEXT
+        Text 848..852 content=848..852 "5.95" leading=None trailing=None
+      Text 860..867 content=867..867 "" leading=Newline trailing=Newline
+      Element "publish_date" 867..906 start_tag=867..881 self_closing=false end_tag=891..906 name=893..905 kinds=TEXT
+        Text 881..891 content=881..891 "2000-11-17" leading=None trailing=None
+      Text 906..913 content=913..913 "" leading=Newline trailing=Newline
+      Element "description" 913..1070 start_tag=913..926 self_closing=false end_tag=1056..1070 name=1058..1069 kinds=TEXT
+        Text 926..1056 content=926..1056 "After the collapse of a nanotechnology \n      society in England, the young survivors lay the \n      foundation for a new society." leading=None trailing=None
+      Text 1070..1074 content=1074..1074 "" leading=Newline trailing=Newline
+    Text 1081..1085 content=1085..1085 "" leading=Newline trailing=Newline
+    Element "book" 1085..1495 start_tag=1085..1102 self_closing=false end_tag=1488..1495 name=1490..1494 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk104" double 1091..1101
+      Text 1102..1109 content=1109..1109 "" leading=Newline trailing=Newline
+      Element "author" 1109..1137 start_tag=1109..1117 self_closing=false end_tag=1128..1137 name=1130..1136 kinds=TEXT
+        Text 1117..1128 content=1117..1128 "Corets, Eva" leading=None trailing=None
+      Text 1137..1144 content=1144..1144 "" leading=Newline trailing=Newline
+      Element "title" 1144..1174 start_tag=1144..1151 self_closing=false end_tag=1166..1174 name=1168..1173 kinds=TEXT
+        Text 1151..1166 content=1151..1166 "Oberon's Legacy" leading=None trailing=None
+      Text 1174..1181 content=1181..1181 "" leading=Newline trailing=Newline
+      Element "genre" 1181..1203 start_tag=1181..1188 self_closing=false end_tag=1195..1203 name=1197..1202 kinds=TEXT
+        Text 1188..1195 content=1188..1195 "Fantasy" leading=None trailing=None
+      Text 1203..1210 content=1210..1210 "" leading=Newline trailing=Newline
+      Element "price" 1210..1229 start_tag=1210..1217 self_closing=false end_tag=1221..1229 name=1223..1228 kinds=TEXT
+        Text 1217..1221 content=1217..1221 "5.95" leading=None trailing=None
+      Text 1229..1236 content=1236..1236 "" leading=Newline trailing=Newline
+      Element "publish_date" 1236..1275 start_tag=1236..1250 self_closing=false end_tag=1260..1275 name=1262..1274 kinds=TEXT
+        Text 1250..1260 content=1250..1260 "2001-03-10" leading=None trailing=None
+      Text 1275..1282 content=1282..1282 "" leading=Newline trailing=Newline
+      Element "description" 1282..1484 start_tag=1282..1295 self_closing=false end_tag=1470..1484 name=1472..1483 kinds=TEXT
+        Text 1295..1470 content=1295..1470 "In post-apocalypse England, the mysterious \n      agent known only as Oberon helps to create a new life \n      for the inhabitants of London. Sequel to Maeve \n      Ascendant." leading=None trailing=None
+      Text 1484..1488 content=1488..1488 "" leading=Newline trailing=Newline
+    Text 1495..1499 content=1499..1499 "" leading=Newline trailing=Newline
+    Element "book" 1499..1862 start_tag=1499..1516 self_closing=false end_tag=1855..1862 name=1857..1861 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk105" double 1505..1515
+      Text 1516..1523 content=1523..1523 "" leading=Newline trailing=Newline
+      Element "author" 1523..1551 start_tag=1523..1531 self_closing=false end_tag=1542..1551 name=1544..1550 kinds=TEXT
+        Text 1531..1542 content=1531..1542 "Corets, Eva" leading=None trailing=None
+      Text 1551..1558 content=1558..1558 "" leading=Newline trailing=Newline
+      Element "title" 1558..1591 start_tag=1558..1565 self_closing=false end_tag=1583..1591 name=1585..1590 kinds=TEXT
+        Text 1565..1583 content=1565..1583 "The Sundered Grail" leading=None trailing=None
+      Text 1591..1598 content=1598..1598 "" leading=Newline trailing=Newline
+      Element "genre" 1598..1620 start_tag=1598..1605 self_closing=false end_tag=1612..1620 name=1614..1619 kinds=TEXT
+        Text 1605..1612 content=1605..1612 "Fantasy" leading=None trailing=None
+      Text 1620..1627 content=1627..1627 "" leading=Newline trailing=Newline
+      Element "price" 1627..1646 start_tag=1627..1634 self_closing=false end_tag=1638..1646 name=1640..1645 kinds=TEXT
+        Text 1634..1638 content=1634..1638 "5.95" leading=None trailing=None
+      Text 1646..1653 content=1653..1653 "" leading=Newline trailing=Newline
+      Element "publish_date" 1653..1692 start_tag=1653..1667 self_closing=false end_tag=1677..1692 name=1679..1691 kinds=TEXT
+        Text 1667..1677 content=1667..1677 "2001-09-10" leading=None trailing=None
+      Text 1692..1699 content=1699..1699 "" leading=Newline trailing=Newline
+      Element "description" 1699..1851 start_tag=1699..1712 self_closing=false end_tag=1837..1851 name=1839..1850 kinds=TEXT
+        Text 1712..1837 content=1712..1837 "The two daughters of Maeve, half-sisters, \n      battle one another for control of England. Sequel to \n      Oberon's Legacy." leading=None trailing=None
+      Text 1851..1855 content=1855..1855 "" leading=Newline trailing=Newline
+    Text 1862..1866 content=1866..1866 "" leading=Newline trailing=Newline
+    Element "book" 1866..2197 start_tag=1866..1883 self_closing=false end_tag=2190..2197 name=2192..2196 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk106" double 1872..1882
+      Text 1883..1890 content=1890..1890 "" leading=Newline trailing=Newline
+      Element "author" 1890..1923 start_tag=1890..1898 self_closing=false end_tag=1914..1923 name=1916..1922 kinds=TEXT
+        Text 1898..1914 content=1898..1914 "Randall, Cynthia" leading=None trailing=None
+      Text 1923..1930 content=1930..1930 "" leading=Newline trailing=Newline
+      Element "title" 1930..1956 start_tag=1930..1937 self_closing=false end_tag=1948..1956 name=1950..1955 kinds=TEXT
+        Text 1937..1948 content=1937..1948 "Lover Birds" leading=None trailing=None
+      Text 1956..1963 content=1963..1963 "" leading=Newline trailing=Newline
+      Element "genre" 1963..1985 start_tag=1963..1970 self_closing=false end_tag=1977..1985 name=1979..1984 kinds=TEXT
+        Text 1970..1977 content=1970..1977 "Romance" leading=None trailing=None
+      Text 1985..1992 content=1992..1992 "" leading=Newline trailing=Newline
+      Element "price" 1992..2011 start_tag=1992..1999 self_closing=false end_tag=2003..2011 name=2005..2010 kinds=TEXT
+        Text 1999..2003 content=1999..2003 "4.95" leading=None trailing=None
+      Text 2011..2018 content=2018..2018 "" leading=Newline trailing=Newline
+      Element "publish_date" 2018..2057 start_tag=2018..2032 self_closing=false end_tag=2042..2057 name=2044..2056 kinds=TEXT
+        Text 2032..2042 content=2032..2042 "2000-09-02" leading=None trailing=None
+      Text 2057..2064 content=2064..2064 "" leading=Newline trailing=Newline
+      Element "description" 2064..2186 start_tag=2064..2077 self_closing=false end_tag=2172..2186 name=2174..2185 kinds=TEXT
+        Text 2077..2172 content=2077..2172 "When Carla meets Paul at an ornithology \n      conference, tempers fly as feathers get ruffled." leading=None trailing=None
+      Text 2186..2190 content=2190..2190 "" leading=Newline trailing=Newline
+    Text 2197..2201 content=2201..2201 "" leading=Newline trailing=Newline
+    Element "book" 2201..2517 start_tag=2201..2218 self_closing=false end_tag=2510..2517 name=2512..2516 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk107" double 2207..2217
+      Text 2218..2225 content=2225..2225 "" leading=Newline trailing=Newline
+      Element "author" 2225..2256 start_tag=2225..2233 self_closing=false end_tag=2247..2256 name=2249..2255 kinds=TEXT
+        Text 2233..2247 content=2233..2247 "Thurman, Paula" leading=None trailing=None
+      Text 2256..2263 content=2263..2263 "" leading=Newline trailing=Newline
+      Element "title" 2263..2291 start_tag=2263..2270 self_closing=false end_tag=2283..2291 name=2285..2290 kinds=TEXT
+        Text 2270..2283 content=2270..2283 "Splish Splash" leading=None trailing=None
+      Text 2291..2298 content=2298..2298 "" leading=Newline trailing=Newline
+      Element "genre" 2298..2320 start_tag=2298..2305 self_closing=false end_tag=2312..2320 name=2314..2319 kinds=TEXT
+        Text 2305..2312 content=2305..2312 "Romance" leading=None trailing=None
+      Text 2320..2327 content=2327..2327 "" leading=Newline trailing=Newline
+      Element "price" 2327..2346 start_tag=2327..2334 self_closing=false end_tag=2338..2346 name=2340..2345 kinds=TEXT
+        Text 2334..2338 content=2334..2338 "4.95" leading=None trailing=None
+      Text 2346..2353 content=2353..2353 "" leading=Newline trailing=Newline
+      Element "publish_date" 2353..2392 start_tag=2353..2367 self_closing=false end_tag=2377..2392 name=2379..2391 kinds=TEXT
+        Text 2367..2377 content=2367..2377 "2000-11-02" leading=None trailing=None
+      Text 2392..2399 content=2399..2399 "" leading=Newline trailing=Newline
+      Element "description" 2399..2506 start_tag=2399..2412 self_closing=false end_tag=2492..2506 name=2494..2505 kinds=TEXT
+        Text 2412..2492 content=2412..2492 "A deep sea diver finds true love twenty \n      thousand leagues beneath the sea." leading=None trailing=None
+      Text 2506..2510 content=2510..2510 "" leading=Newline trailing=Newline
+    Text 2517..2521 content=2521..2521 "" leading=Newline trailing=Newline
+    Element "book" 2521..2850 start_tag=2521..2538 self_closing=false end_tag=2843..2850 name=2845..2849 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk108" double 2527..2537
+      Text 2538..2545 content=2545..2545 "" leading=Newline trailing=Newline
+      Element "author" 2545..2575 start_tag=2545..2553 self_closing=false end_tag=2566..2575 name=2568..2574 kinds=TEXT
+        Text 2553..2566 content=2553..2566 "Knorr, Stefan" leading=None trailing=None
+      Text 2575..2582 content=2582..2582 "" leading=Newline trailing=Newline
+      Element "title" 2582..2612 start_tag=2582..2589 self_closing=false end_tag=2604..2612 name=2606..2611 kinds=TEXT
+        Text 2589..2604 content=2589..2604 "Creepy Crawlies" leading=None trailing=None
+      Text 2612..2619 content=2619..2619 "" leading=Newline trailing=Newline
+      Element "genre" 2619..2640 start_tag=2619..2626 self_closing=false end_tag=2632..2640 name=2634..2639 kinds=TEXT
+        Text 2626..2632 content=2626..2632 "Horror" leading=None trailing=None
+      Text 2640..2647 content=2647..2647 "" leading=Newline trailing=Newline
+      Element "price" 2647..2666 start_tag=2647..2654 self_closing=false end_tag=2658..2666 name=2660..2665 kinds=TEXT
+        Text 2654..2658 content=2654..2658 "4.95" leading=None trailing=None
+      Text 2666..2673 content=2673..2673 "" leading=Newline trailing=Newline
+      Element "publish_date" 2673..2712 start_tag=2673..2687 self_closing=false end_tag=2697..2712 name=2699..2711 kinds=TEXT
+        Text 2687..2697 content=2687..2697 "2000-12-06" leading=None trailing=None
+      Text 2712..2719 content=2719..2719 "" leading=Newline trailing=Newline
+      Element "description" 2719..2839 start_tag=2719..2732 self_closing=false end_tag=2825..2839 name=2827..2838 kinds=TEXT
+        Text 2732..2825 content=2732..2825 "An anthology of horror stories about roaches,\n      centipedes, scorpions  and other insects." leading=None trailing=None
+      Text 2839..2843 content=2843..2843 "" leading=Newline trailing=Newline
+    Text 2850..2854 content=2854..2854 "" leading=Newline trailing=Newline
+    Element "book" 2854..3228 start_tag=2854..2871 self_closing=false end_tag=3221..3228 name=3223..3227 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk109" double 2860..2870
+      Text 2871..2878 content=2878..2878 "" leading=Newline trailing=Newline
+      Element "author" 2878..2907 start_tag=2878..2886 self_closing=false end_tag=2898..2907 name=2900..2906 kinds=TEXT
+        Text 2886..2898 content=2886..2898 "Kress, Peter" leading=None trailing=None
+      Text 2907..2914 content=2914..2914 "" leading=Newline trailing=Newline
+      Element "title" 2914..2941 start_tag=2914..2921 self_closing=false end_tag=2933..2941 name=2935..2940 kinds=TEXT
+        Text 2921..2933 content=2921..2933 "Paradox Lost" leading=None trailing=None
+      Text 2941..2948 content=2948..2948 "" leading=Newline trailing=Newline
+      Element "genre" 2948..2978 start_tag=2948..2955 self_closing=false end_tag=2970..2978 name=2972..2977 kinds=TEXT
+        Text 2955..2970 content=2955..2970 "Science Fiction" leading=None trailing=None
+      Text 2978..2985 content=2985..2985 "" leading=Newline trailing=Newline
+      Element "price" 2985..3004 start_tag=2985..2992 self_closing=false end_tag=2996..3004 name=2998..3003 kinds=TEXT
+        Text 2992..2996 content=2992..2996 "6.95" leading=None trailing=None
+      Text 3004..3011 content=3011..3011 "" leading=Newline trailing=Newline
+      Element "publish_date" 3011..3050 start_tag=3011..3025 self_closing=false end_tag=3035..3050 name=3037..3049 kinds=TEXT
+        Text 3025..3035 content=3025..3035 "2000-11-02" leading=None trailing=None
+      Text 3050..3057 content=3057..3057 "" leading=Newline trailing=Newline
+      Element "description" 3057..3217 start_tag=3057..3070 self_closing=false end_tag=3203..3217 name=3205..3216 kinds=TEXT
+        Text 3070..3203 content=3070..3203 "After an inadvertant trip through a Heisenberg\n      Uncertainty Device, James Salway discovers the problems \n      of being quantum." leading=None trailing=None
+      Text 3217..3221 content=3221..3221 "" leading=Newline trailing=Newline
+    Text 3228..3232 content=3232..3232 "" leading=Newline trailing=Newline
+    Element "book" 3232..3585 start_tag=3232..3249 self_closing=false end_tag=3578..3585 name=3580..3584 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk110" double 3238..3248
+      Text 3249..3256 content=3256..3256 "" leading=Newline trailing=Newline
+      Element "author" 3256..3285 start_tag=3256..3264 self_closing=false end_tag=3276..3285 name=3278..3284 kinds=TEXT
+        Text 3264..3276 content=3264..3276 "O'Brien, Tim" leading=None trailing=None
+      Text 3285..3292 content=3292..3292 "" leading=Newline trailing=Newline
+      Element "title" 3292..3344 start_tag=3292..3299 self_closing=false end_tag=3336..3344 name=3338..3343 kinds=TEXT
+        Text 3299..3336 content=3299..3336 "Microsoft .NET: The Programming Bible" leading=None trailing=None
+      Text 3344..3351 content=3351..3351 "" leading=Newline trailing=Newline
+      Element "genre" 3351..3374 start_tag=3351..3358 self_closing=false end_tag=3366..3374 name=3368..3373 kinds=TEXT
+        Text 3358..3366 content=3358..3366 "Computer" leading=None trailing=None
+      Text 3374..3381 content=3381..3381 "" leading=Newline trailing=Newline
+      Element "price" 3381..3401 start_tag=3381..3388 self_closing=false end_tag=3393..3401 name=3395..3400 kinds=TEXT
+        Text 3388..3393 content=3388..3393 "36.95" leading=None trailing=None
+      Text 3401..3408 content=3408..3408 "" leading=Newline trailing=Newline
+      Element "publish_date" 3408..3447 start_tag=3408..3422 self_closing=false end_tag=3432..3447 name=3434..3446 kinds=TEXT
+        Text 3422..3432 content=3422..3432 "2000-12-09" leading=None trailing=None
+      Text 3447..3454 content=3454..3454 "" leading=Newline trailing=Newline
+      Element "description" 3454..3574 start_tag=3454..3467 self_closing=false end_tag=3560..3574 name=3562..3573 kinds=TEXT
+        Text 3467..3560 content=3467..3560 "Microsoft's .NET initiative is explored in \n      detail in this deep programmer's reference." leading=None trailing=None
+      Text 3574..3578 content=3578..3578 "" leading=Newline trailing=Newline
+    Text 3585..3589 content=3589..3589 "" leading=Newline trailing=Newline
+    Element "book" 3589..3973 start_tag=3589..3606 self_closing=false end_tag=3966..3973 name=3968..3972 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk111" double 3595..3605
+      Text 3606..3613 content=3613..3613 "" leading=Newline trailing=Newline
+      Element "author" 3613..3642 start_tag=3613..3621 self_closing=false end_tag=3633..3642 name=3635..3641 kinds=TEXT
+        Text 3621..3633 content=3621..3633 "O'Brien, Tim" leading=None trailing=None
+      Text 3642..3649 content=3649..3649 "" leading=Newline trailing=Newline
+      Element "title" 3649..3693 start_tag=3649..3656 self_closing=false end_tag=3685..3693 name=3687..3692 kinds=TEXT
+        Text 3656..3685 content=3656..3685 "MSXML3: A Comprehensive Guide" leading=None trailing=None
+      Text 3693..3700 content=3700..3700 "" leading=Newline trailing=Newline
+      Element "genre" 3700..3723 start_tag=3700..3707 self_closing=false end_tag=3715..3723 name=3717..3722 kinds=TEXT
+        Text 3707..3715 content=3707..3715 "Computer" leading=None trailing=None
+      Text 3723..3730 content=3730..3730 "" leading=Newline trailing=Newline
+      Element "price" 3730..3750 start_tag=3730..3737 self_closing=false end_tag=3742..3750 name=3744..3749 kinds=TEXT
+        Text 3737..3742 content=3737..3742 "36.95" leading=None trailing=None
+      Text 3750..3757 content=3757..3757 "" leading=Newline trailing=Newline
+      Element "publish_date" 3757..3796 start_tag=3757..3771 self_closing=false end_tag=3781..3796 name=3783..3795 kinds=TEXT
+        Text 3771..3781 content=3771..3781 "2000-12-01" leading=None trailing=None
+      Text 3796..3803 content=3803..3803 "" leading=Newline trailing=Newline
+      Element "description" 3803..3962 start_tag=3803..3816 self_closing=false end_tag=3948..3962 name=3950..3961 kinds=TEXT
+        Text 3816..3948 content=3816..3948 "The Microsoft MSXML3 parser is covered in \n      detail, with attention to XML DOM interfaces, XSLT processing, \n      SAX and more." leading=None trailing=None
+      Text 3962..3966 content=3966..3966 "" leading=Newline trailing=Newline
+    Text 3973..3977 content=3977..3977 "" leading=Newline trailing=Newline
+    Element "book" 3977..4419 start_tag=3977..3994 self_closing=false end_tag=4412..4419 name=4414..4418 kinds=WHITESPACE|ELEMENT
+      Attribute "id"="bk112" double 3983..3993
+      Text 3994..4001 content=4001..4001 "" leading=Newline trailing=Newline
+      Element "author" 4001..4029 start_tag=4001..4009 self_closing=false end_tag=4020..4029 name=4022..4028 kinds=TEXT
+        Text 4009..4020 content=4009..4020 "Galos, Mike" leading=None trailing=None
+      Text 4029..4036 content=4036..4036 "" leading=Newline trailing=Newline
+      Element "title" 4036..4089 start_tag=4036..4043 self_closing=false end_tag=4081..4089 name=4083..4088 kinds=TEXT
+        Text 4043..4081 content=4043..4081 "Visual Studio 7: A Comprehensive Guide" leading=None trailing=None
+      Text 4089..4096 content=4096..4096 "" leading=Newline trailing=Newline
+      Element "genre" 4096..4119 start_tag=4096..4103 self_closing=false end_tag=4111..4119 name=4113..4118 kinds=TEXT
+        Text 4103..4111 content=4103..4111 "Computer" leading=None trailing=None
+      Text 4119..4126 content=4126..4126 "" leading=Newline trailing=Newline
+      Element "price" 4126..4146 start_tag=4126..4133 self_closing=false end_tag=4138..4146 name=4140..4145 kinds=TEXT
+        Text 4133..4138 content=4133..4138 "49.95" leading=None trailing=None
+      Text 4146..4153 content=4153..4153 "" leading=Newline trailing=Newline
+      Element "publish_date" 4153..4192 start_tag=4153..4167 self_closing=false end_tag=4177..4192 name=4179..4191 kinds=TEXT
+        Text 4167..4177 content=4167..4177 "2001-04-16" leading=None trailing=None
+      Text 4192..4199 content=4199..4199 "" leading=Newline trailing=Newline
+      Element "description" 4199..4408 start_tag=4199..4212 self_closing=false end_tag=4394..4408 name=4396..4407 kinds=TEXT
+        Text 4212..4394 content=4212..4394 "Microsoft Visual Studio 7 is explored in depth,\n      looking at how Visual Basic, Visual C++, C#, and ASP+ are \n      integrated into a comprehensive development \n      environment." leading=None trailing=None
+      Text 4408..4412 content=4412..4412 "" leading=Newline trailing=Newline
+    Text 4419..4420 content=4420..4420 "" leading=Newline trailing=Newline

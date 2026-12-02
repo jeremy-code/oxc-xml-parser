@@ -1,0 +1,18 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..122
+  Element "r" 0..121 start_tag=0..3 self_closing=false end_tag=117..121 name=119..120 kinds=WHITESPACE|PI
+    Text 3..6 content=6..6 "" leading=Newline trailing=Newline
+    ProcessingInstruction 6..26 target="target" data="data here"
+    Text 26..29 content=29..29 "" leading=Newline trailing=Newline
+    ProcessingInstruction 29..38 target="empty" data=""
+    Text 38..41 content=41..41 "" leading=Newline trailing=Newline
+    ProcessingInstruction 41..54 target="spaced" data=""
+    Text 54..57 content=57..57 "" leading=Newline trailing=Newline
+    ProcessingInstruction 57..81 target="multi" data="line\n     data"
+    Text 81..84 content=84..84 "" leading=Newline trailing=Newline
+    ProcessingInstruction 84..104 target="XML-stylesheet" data="x"
+    Text 104..107 content=107..107 "" leading=Newline trailing=Newline
+    ProcessingInstruction 107..116 target="a" data="b?c"
+    Text 116..117 content=117..117 "" leading=Newline trailing=Newline

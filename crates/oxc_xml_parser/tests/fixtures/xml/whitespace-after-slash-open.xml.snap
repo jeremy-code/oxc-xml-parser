@@ -1,0 +1,11 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..34
+  Element "a" 0..33 start_tag=0..3 self_closing=false end_tag=29..33 name=31..32 kinds=WHITESPACE|ELEMENT
+    Text 3..6 content=6..6 "" leading=Newline trailing=Newline
+    Element "b" 6..16 start_tag=6..9 self_closing=false end_tag=10..16 name=14..15 kinds=TEXT
+      Text 9..10 content=9..10 "x" leading=None trailing=None
+    Text 16..19 content=19..19 "" leading=Newline trailing=Newline
+    Element "c" 19..28 start_tag=19..22 self_closing=false end_tag=22..28 name=25..26 kinds=-
+    Text 28..29 content=29..29 "" leading=Newline trailing=Newline

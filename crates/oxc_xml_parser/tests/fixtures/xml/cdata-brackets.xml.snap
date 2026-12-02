@@ -1,0 +1,10 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..91
+  Element "a" 0..90 start_tag=0..3 self_closing=false end_tag=86..90 name=88..89 kinds=CDATA
+    Cdata 3..17 content="]]"
+    Cdata 17..30 content=">"
+    Cdata 30..48 content="a]b]]c"
+    Cdata 48..60 content=""
+    Cdata 60..86 content=" <b>&amp;</b> "

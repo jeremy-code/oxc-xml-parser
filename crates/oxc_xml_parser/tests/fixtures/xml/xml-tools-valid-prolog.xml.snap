@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..53
+  XmlDeclaration 0..38
+    Attribute "version"="1.0" double 6..19
+    Attribute "encoding"="UTF-8" double 20..36
+  Element "note" 39..52 start_tag=39..45 self_closing=false end_tag=45..52 name=47..51 kinds=-

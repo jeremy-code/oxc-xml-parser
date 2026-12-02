@@ -1,0 +1,13 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..106
+  Comment 0..22 content="Misc Comment #1"
+  Element "note" 23..82 start_tag=23..29 self_closing=false end_tag=75..82 name=77..81 kinds=WHITESPACE|COMMENT|ELEMENT
+    Text 29..34 content=34..34 "" leading=Newline trailing=Newline
+    Comment 34..56 content="Content Comment"
+    Text 56..61 content=61..61 "" leading=Newline trailing=Newline
+    Element "to" 61..74 start_tag=61..65 self_closing=false end_tag=69..74 name=71..73 kinds=TEXT
+      Text 65..69 content=65..69 "Bill" leading=None trailing=None
+    Text 74..75 content=75..75 "" leading=Newline trailing=Newline
+  Comment 83..105 content="Misc Comment #2"

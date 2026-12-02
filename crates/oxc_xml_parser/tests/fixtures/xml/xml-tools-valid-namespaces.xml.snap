@@ -1,0 +1,20 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..145
+  Element "f:table" 1..144 start_tag=1..47 self_closing=false end_tag=134..144 name=136..143 kinds=WHITESPACE|ELEMENT
+    prefix="f" local="table"
+    Attribute "xmlns:f"="https://blah.com/furniture" double 10..46
+    Text 47..52 content=52..52 "" leading=Newline trailing=Newline
+    Element "f:name" 52..79 start_tag=52..60 self_closing=false end_tag=70..79 name=72..78 kinds=TEXT
+      prefix="f" local="name"
+      Text 60..70 content=60..70 "Some Chair" leading=None trailing=None
+    Text 79..84 content=84..84 "" leading=Newline trailing=Newline
+    Element "f:width" 84..105 start_tag=84..93 self_closing=false end_tag=95..105 name=97..104 kinds=TEXT
+      prefix="f" local="width"
+      Text 93..95 content=93..95 "50" leading=None trailing=None
+    Text 105..110 content=110..110 "" leading=Newline trailing=Newline
+    Element "f:length" 110..133 start_tag=110..120 self_closing=false end_tag=122..133 name=124..132 kinds=TEXT
+      prefix="f" local="length"
+      Text 120..122 content=120..122 "67" leading=None trailing=None
+    Text 133..134 content=134..134 "" leading=Newline trailing=Newline

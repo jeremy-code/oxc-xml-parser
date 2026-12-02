@@ -1,0 +1,13 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..57
+  Element "note" 0..56 start_tag=0..6 self_closing=false end_tag=49..56 name=51..55 kinds=WHITESPACE|REFERENCE|ELEMENT
+    Text 6..11 content=11..11 "" leading=Newline trailing=Newline
+    Reference 11..15 "&to;" Entity
+    Text 15..20 content=20..20 "" leading=Newline trailing=Newline
+    Reference 20..27 "&#1234;" Char
+    Text 27..32 content=32..32 "" leading=Newline trailing=Newline
+    Element "from" 32..48 start_tag=32..38 self_closing=false end_tag=41..48 name=43..47 kinds=TEXT
+      Text 38..41 content=38..41 "Tim" leading=None trailing=None
+    Text 48..49 content=49..49 "" leading=Newline trailing=Newline

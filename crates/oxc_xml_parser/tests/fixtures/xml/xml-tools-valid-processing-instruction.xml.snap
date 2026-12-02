@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..157
+  ProcessingInstruction 0..68 target="xml-stylesheet" data="type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\""
+  Element "note" 69..156 start_tag=69..75 self_closing=false end_tag=149..156 name=151..155 kinds=WHITESPACE|PI
+    Text 75..80 content=80..80 "" leading=Newline trailing=Newline
+    ProcessingInstruction 80..148 target="xml-stylesheet" data="type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\""
+    Text 148..149 content=149..149 "" leading=Newline trailing=Newline

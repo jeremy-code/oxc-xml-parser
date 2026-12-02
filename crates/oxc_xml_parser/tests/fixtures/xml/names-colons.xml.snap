@@ -1,0 +1,19 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..190
+  XmlDeclaration 0..21
+    Attribute "version"="1.0" double 6..19
+  Comment 22..128 content=" XML 1.0 names may start with or contain colons; they are read as written, with no namespace rules "
+  Element ":a" 129..189 start_tag=129..157 self_closing=false end_tag=184..189 name=186..188 kinds=WHITESPACE|ELEMENT
+    prefix="" local="a"
+    Attribute "a:b:c"="1" double 133..142
+    Attribute ":d"="2" double 143..149
+    Attribute "e:"="3" double 150..156
+    Text 157..160 content=160..160 "" leading=Newline trailing=Newline
+    Element "b:" 160..165 start_tag=160..165 self_closing=true end_tag=none kinds=-
+      prefix="b" local=""
+    Text 165..168 content=168..168 "" leading=Newline trailing=Newline
+    Element "c:d:e" 168..183 start_tag=168..175 self_closing=false end_tag=175..183 name=177..182 kinds=-
+      prefix="c" local="d:e"
+    Text 183..184 content=184..184 "" leading=Newline trailing=Newline

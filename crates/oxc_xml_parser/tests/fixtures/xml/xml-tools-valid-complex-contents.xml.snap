@@ -1,0 +1,6 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..23
+  XmlDeclaration 0..8
+  Element "note" 9..22 start_tag=9..15 self_closing=false end_tag=15..22 name=17..21 kinds=-

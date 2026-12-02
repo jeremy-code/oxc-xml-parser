@@ -1,0 +1,11 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..43
+  ProcessingInstruction 0..7 target="a" data="b"
+  ProcessingInstruction 7..14 target="c" data="d"
+  Element "r" 15..42 start_tag=15..18 self_closing=false end_tag=38..42 name=40..41 kinds=WHITESPACE|PI
+    ProcessingInstruction 18..25 target="e" data="f"
+    ProcessingInstruction 25..32 target="g" data="h"
+    Text 32..33 content=33..33 "" leading=Space trailing=Space
+    ProcessingInstruction 33..38 target="i" data=""

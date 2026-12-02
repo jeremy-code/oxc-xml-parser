@@ -1,0 +1,26 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..188
+  XmlDeclaration 0..50
+    Attribute "version"="1.0" double 6..19
+    Attribute "standalone"="maybe" double 20..38
+    Attribute "extra"="x" double 39..48
+  DocType 51..86 name="a"
+    Public
+      literal "café" Double 71..76
+      literal "a.dtd" Double 79..84
+  Element "a" 87..187 start_tag=87..117 self_closing=false end_tag=183..187 name=185..186 kinds=TEXT|WHITESPACE|REFERENCE|COMMENT|PI
+    Attribute "b"="1" double 90..95
+    Attribute "b"="2" double 96..101
+    Attribute "c"="&" double 102..107
+    Attribute "d"="x&y;" double 108..116
+    Comment 117..132 content=" a -- b "
+    Comment 132..141 content="c-"
+    Text 141..147 content=141..146 "]]> \u{1}" leading=None trailing=Space
+    Reference 147..151 "&#0;" Char
+    Text 151..152 content=152..152 "" leading=Space trailing=Space
+    Reference 152..157 "&#xB;" Char
+    ProcessingInstruction 157..166 target="XML" data="x"
+    ProcessingInstruction 166..177 target="pi" data="$data"
+    ProcessingInstruction 177..183 target="x" data="?"

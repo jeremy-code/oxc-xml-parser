@@ -1,0 +1,12 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..67
+  Element "日本" 0..66 start_tag=0..25 self_closing=false end_tag=57..66 name=59..65 kinds=ELEMENT
+    Attribute "é"="1" double 8..14
+    Attribute "ñ:ü"="2" single 15..24
+    Element "é" 25..39 start_tag=25..29 self_closing=false end_tag=34..39 name=36..38 kinds=TEXT
+      Text 29..34 content=29..34 "ünï" leading=None trailing=None
+    Element "a·b-c.d" 39..50 start_tag=39..50 self_closing=true end_tag=none kinds=-
+    Element "_x:y" 50..57 start_tag=50..57 self_closing=true end_tag=none kinds=-
+      prefix="_x" local="y"

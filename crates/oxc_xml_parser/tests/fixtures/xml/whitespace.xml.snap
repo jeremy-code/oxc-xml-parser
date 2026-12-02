@@ -1,0 +1,23 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..95
+  Element "root" 0..94 start_tag=0..6 self_closing=false end_tag=87..94 name=89..93 kinds=WHITESPACE|ELEMENT
+    Text 6..8 content=8..8 "" leading=Newline trailing=Newline
+    Element "a" 8..25 start_tag=8..11 self_closing=false end_tag=21..25 name=23..24 kinds=TEXT
+      Text 11..21 content=13..19 "padded" leading=Space trailing=Space
+    Text 25..29 content=29..29 "" leading=BlankLine trailing=BlankLine
+    Element "b" 29..37 start_tag=29..32 self_closing=false end_tag=33..37 name=35..36 kinds=TEXT
+      Text 32..33 content=32..33 "x" leading=None trailing=None
+    Text 37..39 content=39..39 "" leading=Newline trailing=Newline
+    Element "c" 39..56 start_tag=39..42 self_closing=false end_tag=52..56 name=54..55 kinds=TEXT
+      Text 42..52 content=43..51 "one\n\ntwo" leading=Space trailing=Space
+    Text 56..57 content=57..57 "" leading=Newline trailing=Newline
+    Element "d" 57..66 start_tag=57..60 self_closing=false end_tag=62..66 name=64..65 kinds=WHITESPACE
+      Text 60..62 content=62..62 "" leading=BlankLine trailing=BlankLine
+    Text 66..67 content=67..67 "" leading=Newline trailing=Newline
+    Element "e" 67..86 start_tag=67..70 self_closing=false end_tag=82..86 name=84..85 kinds=TEXT|ELEMENT
+      Text 70..74 content=70..74 "text" leading=None trailing=None
+      Element "f" 74..78 start_tag=74..78 self_closing=true end_tag=none kinds=-
+      Text 78..82 content=78..82 "tail" leading=None trailing=None
+    Text 86..87 content=87..87 "" leading=Newline trailing=Newline

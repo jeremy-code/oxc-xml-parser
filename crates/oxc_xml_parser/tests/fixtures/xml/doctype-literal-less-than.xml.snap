@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..35
+  DocType 0..29 name="a"
+    System
+      literal "a<b.dtd" Double 20..27
+  Element "a" 30..34 start_tag=30..34 self_closing=true end_tag=none kinds=-

@@ -1,0 +1,11 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..67
+  Element "a" 0..66 start_tag=0..66 self_closing=true end_tag=none kinds=-
+    Attribute "b"="&#5~0;" double 3..13
+    Attribute "c"="&#x006G;" double 14..26
+    Attribute "d"="&#51);" double 27..37
+    Attribute "e"="&#56.0;" double 38..49
+    Attribute "f"="&;" double 50..56
+    Attribute "g"="&#;" double 57..64

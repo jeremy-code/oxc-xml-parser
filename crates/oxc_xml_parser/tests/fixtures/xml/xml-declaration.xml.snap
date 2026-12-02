@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..64
+  XmlDeclaration 0..58
+    Attribute "version"="1.0" double 6..19
+    Attribute "encoding"="UTF-8" single 20..36
+    Attribute "standalone"="yes" double 37..55
+  Element "a" 59..63 start_tag=59..63 self_closing=true end_tag=none kinds=-

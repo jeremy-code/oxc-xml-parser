@@ -1,0 +1,7 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..211
+  DocType 0..205 name="r"
+    internal_subset 13..203 "\n  <!ENTITY a \"<!-- ] not a comment -->\">\n  <!ENTITY % pe '<?pi ] ?>'>\n  %pe;\n  <!-- a ' quote and a \" quote and a ] bracket in a comment -->\n  <?pi a ' quote ?>\n  <!ATTLIST r b CDATA \">]\">\n"
+  Element "r" 206..210 start_tag=206..210 self_closing=true end_tag=none kinds=-

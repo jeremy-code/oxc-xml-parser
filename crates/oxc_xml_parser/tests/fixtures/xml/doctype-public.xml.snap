@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..123
+  DocType 0..114 name="html"
+    Public
+      literal "-//W3C//DTD XHTML 1.0 Strict//EN" Single 25..57
+      literal "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd" Double 62..111
+  Element "html" 115..122 start_tag=115..122 self_closing=true end_tag=none kinds=-

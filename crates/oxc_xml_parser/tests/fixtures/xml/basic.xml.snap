@@ -1,0 +1,30 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..288
+  ProcessingInstruction 0..13 target="pi" data="before"
+  Comment 14..38 content=" before the root "
+  Element "catalog" 39..250 start_tag=39..94 self_closing=false end_tag=240..250 name=242..249 kinds=WHITESPACE|ELEMENT
+    Attribute "xmlns"="urn:books" double 48..65
+    Attribute "xmlns:x"="urn:extra" single 66..85
+    Attribute "id"="c1" double 86..93
+    Text 94..97 content=97..97 "" leading=Newline trailing=Newline
+    Element "book" 97..239 start_tag=97..140 self_closing=false end_tag=232..239 name=234..238 kinds=WHITESPACE|ELEMENT
+      Attribute "x:id"="b1" single 103..112
+      Attribute "lang"="en" double 113..122
+      Attribute "title"="Say \"hi\"" single 123..139
+      Text 140..145 content=145..145 "" leading=Newline trailing=Newline
+      Element "title" 145..177 start_tag=145..152 self_closing=false end_tag=169..177 name=171..176 kinds=TEXT|REFERENCE
+        Text 152..156 content=152..155 "XML" leading=None trailing=Space
+        Reference 156..161 "&amp;" Entity
+        Text 161..169 content=162..169 "Friends" leading=Space trailing=None
+      Text 177..182 content=182..182 "" leading=Newline trailing=Newline
+      Element "note" 182..209 start_tag=182..209 self_closing=true end_tag=none kinds=-
+        Attribute "a"="1" double 190..197
+        Attribute "b"="2" single 200..206
+      Text 209..214 content=214..214 "" leading=Newline trailing=Newline
+      Element "empty" 214..229 start_tag=214..221 self_closing=false end_tag=221..229 name=223..228 kinds=-
+      Text 229..232 content=232..232 "" leading=Newline trailing=Newline
+    Text 239..240 content=240..240 "" leading=Newline trailing=Newline
+  Comment 251..274 content=" after the root "
+  ProcessingInstruction 275..287 target="pi" data="after"

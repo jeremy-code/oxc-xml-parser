@@ -1,0 +1,17 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..85
+  Element "r" 0..84 start_tag=0..29 self_closing=false end_tag=80..84 name=82..83 kinds=TEXT|REFERENCE
+    Attribute "a"="&amp; &#10; &unknown;" double 3..28
+    Reference 29..33 "&lt;" Entity
+    Reference 33..38 "&#65;" Char
+    Reference 38..44 "&#x1F;" Char
+    Reference 44..50 "&#xaB;" Char
+    Reference 50..56 "&#x41;" Char
+    Reference 56..65 "&ns:name;" Entity
+    Text 65..66 content=65..66 "x" leading=None trailing=None
+    Reference 66..71 "&amp;" Entity
+    Text 71..73 content=71..72 "y" leading=None trailing=Space
+    Reference 73..78 "&amp;" Entity
+    Text 78..80 content=79..80 "z" leading=Space trailing=None

@@ -1,0 +1,14 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..82
+  Element "r" 0..81 start_tag=0..81 self_closing=true end_tag=none kinds=-
+    Attribute "a"="" double 3..7
+    Attribute "b"="" single 8..12
+    Attribute "c"="'" double 13..18
+    Attribute "d"="\"" single 19..24
+    Attribute "e"="a>b" double 25..32
+    Attribute "f"="a\nb" double 33..40
+    Attribute "a"="dup" double 41..48
+    Attribute "xml:space"="preserve" double 49..69
+    Attribute "x:y:z"="1" double 70..79

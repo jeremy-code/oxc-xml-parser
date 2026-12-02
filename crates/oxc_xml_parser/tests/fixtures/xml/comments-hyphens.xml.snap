@@ -1,0 +1,10 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..64
+  Comment 0..7 content=""
+  Comment 8..22 content=" a - b "
+  Element "a" 23..63 start_tag=23..26 self_closing=false end_tag=59..63 name=61..62 kinds=COMMENT
+    Comment 26..34 content="x"
+    Comment 34..44 content=" - "
+    Comment 44..59 content=" <b/> & "

@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..57
+  Element "r" 0..56 start_tag=0..3 self_closing=false end_tag=52..56 name=54..55 kinds=CDATA|COMMENT|PI
+    Comment 3..13 content="a\rb"
+    Cdata 13..28 content="c\rd"
+    ProcessingInstruction 28..40 target="pi" data="e\u{2028}f"
+    Comment 40..52 content="g\u{2029}h"

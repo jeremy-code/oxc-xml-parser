@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..66
+  Element "note" 0..65 start_tag=0..6 self_closing=false end_tag=58..65 name=60..64 kinds=WHITESPACE|CDATA
+    Text 6..11 content=11..11 "" leading=Newline trailing=Newline
+    Cdata 11..57 content="<greeting>Hello, world!</greeting>"
+    Text 57..58 content=58..58 "" leading=Newline trailing=Newline

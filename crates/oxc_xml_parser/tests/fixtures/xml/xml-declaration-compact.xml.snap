@@ -1,0 +1,7 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..25
+  XmlDeclaration 0..21
+    Attribute "version"="1.0" double 6..19
+  Element "a" 21..25 start_tag=21..25 self_closing=true end_tag=none kinds=-

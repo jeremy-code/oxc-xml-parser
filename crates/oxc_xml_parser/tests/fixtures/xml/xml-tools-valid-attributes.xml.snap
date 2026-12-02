@@ -1,0 +1,7 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..39
+  Element "note" 0..38 start_tag=0..31 self_closing=false end_tag=31..38 name=33..37 kinds=-
+    Attribute "attr1"="666" double 6..17
+    Attribute "_attr2"="333" double 18..30

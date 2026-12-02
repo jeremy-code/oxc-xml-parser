@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..78
+  DocType 0..63 name="task"
+    Public
+      literal "-//OASIS//DTD DITA Task//EN" Double 23..50
+      literal "task.dtd" Double 53..61
+  Element "note" 64..77 start_tag=64..70 self_closing=false end_tag=70..77 name=72..76 kinds=-

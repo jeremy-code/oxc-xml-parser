@@ -1,0 +1,17 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Document 0..137
+  Element "r" 0..136 start_tag=0..3 self_closing=false end_tag=132..136 name=134..135 kinds=WHITESPACE|COMMENT|ELEMENT
+    Text 3..6 content=6..6 "" leading=Newline trailing=Newline
+    Comment 6..36 content=" prettier-ignore-start "
+    Text 36..39 content=39..39 "" leading=Newline trailing=Newline
+    Element "a" 39..54 start_tag=39..54 self_closing=true end_tag=none kinds=-
+      Attribute "b"="1" double 44..51
+    Text 54..57 content=57..57 "" leading=Newline trailing=Newline
+    Comment 57..85 content=" prettier-ignore-end "
+    Text 85..88 content=88..88 "" leading=Newline trailing=Newline
+    Comment 88..95 content=""
+    Text 95..98 content=98..98 "" leading=Newline trailing=Newline
+    Comment 98..131 content=" -- ]]> multi\n       line "
+    Text 131..132 content=132..132 "" leading=Newline trailing=Newline
