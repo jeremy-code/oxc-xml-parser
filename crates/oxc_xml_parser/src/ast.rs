@@ -87,7 +87,7 @@ pub enum NodeKind<'a> {
     Reference(Reference),
 }
 
-/// https://www.w3.org/TR/xml/#NT-XMLDecl
+/// https://www.w3.org/TR/xml/#dt-xmldecl
 #[derive(Debug)]
 pub struct XmlDeclaration<'a> {
     /// The pseudo-attributes (`version`, `encoding`, `standalone`).

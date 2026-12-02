@@ -139,6 +139,7 @@ impl<'a> Builder<'a> {
     }
 
     /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
+    /// https://www.w3.org/TR/xml/#sec-prolog-dtd
     fn document_level(&mut self) -> PResult<bool> {
         self.skip_ws();
         let at = self.pos;
