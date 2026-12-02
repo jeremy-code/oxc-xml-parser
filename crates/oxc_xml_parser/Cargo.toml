@@ -1,0 +1,24 @@
+[package]
+name = "oxc-xml-parser"
+version = "0.0.0"
+edition = "2024"
+rust-version.workspace = true
+authors = []
+description = "A loose, span-faithful parser for XML and XML-based template languages, designed for building formatters."
+repository = "https://github.com/jeremy-code/oxc-xml-parser"
+license = "MIT"
+readme = "../../README.md"
+keywords = ["parser", "xml"]
+categories = ["parser-implementations", "text-processing"]
+exclude = ["/tests"]
+
+[lints]
+workspace = true
+
+[dependencies]
+bitflags = "2.13.2"
+memchr = "2"
+oxc_allocator = ">=0.137.0"
+
+[dev-dependencies]
+insta = { version = "1.47", features = ["glob"] }
