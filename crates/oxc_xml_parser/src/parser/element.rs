@@ -1,5 +1,6 @@
 //! Start tags, attributes and end tags.
 
+use memchr::memchr;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
@@ -97,36 +98,32 @@ impl Builder<'_> {
         }
         self.pos += 1;
         self.skip_ws();
-        let quote = match self.bytes.get(self.pos) {
-            None => return Err(unterminated.clone()),
-            Some(b'"') => Quote::Double,
-            Some(b'\'') => Quote::Single,
-            Some(_) => {
-                return Err(Diagnostic::new(
-                    DiagnosticKind::InvalidAttribute,
-                    span(self.pos, self.pos),
-                ));
-            }
+        let Some(&byte) = self.bytes.get(self.pos) else { return Err(unterminated) };
+        let Some(quote) = Quote::from_byte(byte) else {
+            return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));
         };
         let open = self.pos;
-        let value_start = open + 1;
-        let quote_byte = if quote == Quote::Double { b'"' } else { b'\'' };
-        let Some(close) =
-            memchr::memchr(quote_byte, &self.bytes[value_start..]).map(|i| value_start + i)
-        else {
-            return Err(Diagnostic::new(
-                DiagnosticKind::UnterminatedAttributeValue,
-                span(open, value_start),
-            ));
+        let Some(value) = self.quoted(quote) else {
+            return error(DiagnosticKind::UnterminatedAttributeValue, span(open, open + 1));
         };
-        if let Some(lt) = memchr::memchr(b'<', &self.bytes[value_start..close]) {
-            return Err(Diagnostic::new(
+
+        if let Some(lt) =
+            memchr(b'<', &self.bytes[value.span.start as usize..value.span.end as usize])
+        {
+            return error(
                 DiagnosticKind::InvalidAttribute,
-                span(value_start, value_start + lt),
-            ));
+                span(start, value.span.start as usize + lt),
+            );
         }
-        self.pos = close + 1;
-        Ok(Attribute { name, value: Quoted { span: span(value_start, close), quote } })
+        Ok(Attribute { name, value })
+    }
+
+    /// The value after the opening `quote` here (no escapes); `None` when the closing one is missing.
+    pub(super) fn quoted(&mut self, quote: Quote) -> Option<Quoted> {
+        let start = self.pos + 1;
+        let end = start + memchr(quote.byte(), &self.bytes[start..])?;
+        self.pos = end + 1;
+        Some(Quoted { span: span(start, end), quote })
     }
 
     /// `</name>`; closes the open element.
