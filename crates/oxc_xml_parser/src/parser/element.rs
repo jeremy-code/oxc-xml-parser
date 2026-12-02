@@ -16,6 +16,44 @@ use super::{
 };
 
 impl Builder<'_> {
+    /// `</name>`; closes the open element.
+    pub(super) fn end_tag(&mut self) -> PResult<()> {
+        let start = self.pos;
+        self.pos = skip_whitespace(self.bytes, start + 2);
+        if self.pos >= self.bytes.len() {
+            return error(DiagnosticKind::UnterminatedEndTag, span(start, start + 2));
+        }
+        let name = self.expect_name()?.span;
+        self.skip_ws();
+        match self.bytes.get(self.pos) {
+            Some(b'>') => {}
+            None => {
+                return error(DiagnosticKind::UnterminatedEndTag, span(start, name.end as usize));
+            }
+            // Neither a name nor `>`.
+            Some(_) => return unexpected_char(self.source, self.pos, DiagnosticKind::InvalidName),
+        }
+        self.pos += 1;
+        let tag = span(start, self.pos);
+        let Some(frame) = self.stack.last() else {
+            return error(DiagnosticKind::UnexpectedEndTag, tag);
+        };
+        if frame.name.slice(self.source) != name.slice(self.source) {
+            return error(DiagnosticKind::MismatchedEndTag, name);
+        }
+        let frame = self.stack.pop().unwrap();
+        let node = &mut self.nodes[frame.id.index()];
+        node.span.end = tag.end;
+        if let NodeKind::Element(element) = &mut node.kind {
+            element.end_tag = Some(EndTag { span: tag, name });
+            element.kinds = frame.kinds;
+        }
+        if self.stack.is_empty() {
+            self.root_seen = true;
+        }
+        Ok(())
+    }
+
     /// A start tag; opens the element unless self-closing.
     pub(super) fn start_tag(&mut self) -> PResult<()> {
         let start = self.pos;
@@ -124,43 +162,5 @@ impl Builder<'_> {
         let end = start + memchr(quote.byte(), &self.bytes[start..])?;
         self.pos = end + 1;
         Some(Quoted { span: span(start, end), quote })
-    }
-
-    /// `</name>`; closes the open element.
-    pub(super) fn end_tag(&mut self) -> PResult<()> {
-        let start = self.pos;
-        self.pos = skip_whitespace(self.bytes, start + 2);
-        if self.pos >= self.bytes.len() {
-            return error(DiagnosticKind::UnterminatedEndTag, span(start, start + 2));
-        }
-        let name = self.expect_name()?.span;
-        self.skip_ws();
-        match self.bytes.get(self.pos) {
-            Some(b'>') => {}
-            None => {
-                return error(DiagnosticKind::UnterminatedEndTag, span(start, name.end as usize));
-            }
-            // Neither a name nor `>`.
-            Some(_) => return unexpected_char(self.source, self.pos, DiagnosticKind::InvalidName),
-        }
-        self.pos += 1;
-        let tag = span(start, self.pos);
-        let Some(frame) = self.stack.last() else {
-            return error(DiagnosticKind::UnexpectedEndTag, tag);
-        };
-        if frame.name.slice(self.source) != name.slice(self.source) {
-            return error(DiagnosticKind::MismatchedEndTag, name);
-        }
-        let frame = self.stack.pop().unwrap();
-        let node = &mut self.nodes[frame.id.index()];
-        node.span.end = tag.end;
-        if let NodeKind::Element(element) = &mut node.kind {
-            element.end_tag = Some(EndTag { span: tag, name });
-            element.kinds = frame.kinds;
-        }
-        if self.stack.is_empty() {
-            self.root_seen = true;
-        }
-        Ok(())
     }
 }
