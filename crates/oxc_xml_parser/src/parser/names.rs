@@ -35,23 +35,20 @@ impl Builder<'_> {
     /// Reads the name here, which [`Self::name_starts_at`] must have confirmed.
     pub(super) fn read_name(&mut self) -> Name {
         let start = self.pos;
+        let mut end = None;
         let mut local_start = None;
         for (i, c) in self.source[start..].char_indices() {
             let ok = if i == 0 { is_name_start_char(c) } else { is_name_char(c) };
             if !ok {
-                self.pos = start + i;
-                return finish(start, self.pos, local_start);
+                end = Some(start + i);
+                break;
             }
             if c == ':' && local_start.is_none() {
                 local_start = Some(start + i + 1);
             }
         }
-        self.pos = self.source.len();
-        finish(start, self.pos, local_start)
+        self.pos = end.unwrap_or(self.source.len());
+        #[expect(clippy::cast_possible_truncation)]
+        Name { span: span(start, self.pos), local_start: local_start.unwrap_or(start) as u32 }
     }
-}
-
-#[expect(clippy::cast_possible_truncation)]
-fn finish(start: usize, end: usize, local_start: Option<usize>) -> Name {
-    Name { span: span(start, end), local_start: local_start.unwrap_or(start) as u32 }
 }
