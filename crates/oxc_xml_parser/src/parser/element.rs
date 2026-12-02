@@ -3,7 +3,7 @@
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    ast::{ContentKinds, Element, EndTag, NodeKind},
+    ast::{Attribute, ContentKinds, Element, EndTag, NodeKind, Quote, Quoted},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
     utils::skip_whitespace,
@@ -25,8 +25,9 @@ impl Builder<'_> {
             DiagnosticKind::UnterminatedStartTag,
             span(start, name.span.end as usize),
         );
-        let attributes = ArenaVec::new_in(&self.allocator);
+        let mut attributes = ArenaVec::new_in(&self.allocator);
         let self_closing = loop {
+            let separated = self.skip_ws();
             match self.bytes.get(self.pos) {
                 None => return Err(unterminated),
                 Some(b'>') => {
@@ -46,9 +47,7 @@ impl Builder<'_> {
                     }
                     None => return Err(unterminated),
                 },
-                Some(_) => {
-                    return error(DiagnosticKind::InvalidAttribute, span(self.pos, self.pos + 1));
-                }
+                Some(_) => attributes.push(self.attribute(separated, unterminated)?),
             }
         };
         let start_tag = span(start, self.pos);
@@ -72,6 +71,62 @@ impl Builder<'_> {
             self.stack.push(Frame { id, name: name.span, start_tag, kinds: ContentKinds::empty() });
         }
         Ok(())
+    }
+
+    /// `name="value"`. `separated`: whitespace came before it. `unterminated`: the error at end of input.
+    pub(super) fn attribute(
+        &mut self,
+        separated: bool,
+        unterminated: Diagnostic,
+    ) -> PResult<Attribute> {
+        let start = self.pos;
+        let name = self.expect_name()?;
+        if !separated {
+            return error(DiagnosticKind::InvalidAttribute, name.span);
+        }
+        self.skip_ws();
+        match self.bytes.get(self.pos) {
+            None => return Err(unterminated),
+            Some(b'=') => {}
+            Some(_) => {
+                return error(
+                    DiagnosticKind::InvalidAttribute,
+                    span(start, name.span.end as usize),
+                );
+            }
+        }
+        self.pos += 1;
+        self.skip_ws();
+        let quote = match self.bytes.get(self.pos) {
+            None => return Err(unterminated.clone()),
+            Some(b'"') => Quote::Double,
+            Some(b'\'') => Quote::Single,
+            Some(_) => {
+                return Err(Diagnostic::new(
+                    DiagnosticKind::InvalidAttribute,
+                    span(self.pos, self.pos),
+                ));
+            }
+        };
+        let open = self.pos;
+        let value_start = open + 1;
+        let quote_byte = if quote == Quote::Double { b'"' } else { b'\'' };
+        let Some(close) =
+            memchr::memchr(quote_byte, &self.bytes[value_start..]).map(|i| value_start + i)
+        else {
+            return Err(Diagnostic::new(
+                DiagnosticKind::UnterminatedAttributeValue,
+                span(open, value_start),
+            ));
+        };
+        if let Some(lt) = memchr::memchr(b'<', &self.bytes[value_start..close]) {
+            return Err(Diagnostic::new(
+                DiagnosticKind::InvalidAttribute,
+                span(value_start, value_start + lt),
+            ));
+        }
+        self.pos = close + 1;
+        Ok(Attribute { name, value: Quoted { span: span(value_start, close), quote } })
     }
 
     /// `</name>`; closes the open element.
