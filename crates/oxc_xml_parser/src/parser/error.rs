@@ -1,5 +1,3 @@
-//! Free functions that report errors, as in `oxc_htmlish_parser`: `return error(kind, span)`.
-
 use crate::{
     diagnostic::{Diagnostic, DiagnosticKind},
     span::{Span, span},

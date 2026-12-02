@@ -14,13 +14,13 @@ use super::Builder;
 
 impl Builder<'_> {
     /// Character data up to the next `<` or `&` as one `Text`; nothing when empty.
-    pub(super) fn text(&mut self) {
+    pub(super) fn text(&mut self) -> PResult<()> {
         let start = self.pos;
         let stop =
             memchr2(b'<', b'&', &self.bytes[start..]).map_or(self.bytes.len(), |i| start + i);
         self.pos = stop;
         if start == stop {
-            return;
+            return Ok(());
         }
         let run = &self.bytes[start..stop];
         let lead = run.iter().take_while(|&&b| is_whitespace_char(b)).count();
@@ -39,6 +39,7 @@ impl Builder<'_> {
         };
         self.note(kind);
         self.push(NodeKind::Text(Text { content, leading, trailing }), span(start, stop));
+        Ok(())
     }
 
     /// `&name;`, `&#digits;` or `&#xhex;`.

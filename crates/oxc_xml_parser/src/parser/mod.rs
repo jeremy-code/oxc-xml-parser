@@ -161,18 +161,13 @@ impl<'a> Builder<'a> {
 
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
-        let at = self.pos;
-        let Some(&byte) = self.bytes.get(at) else {
-            let open = self.stack.last().unwrap();
-            return error(DiagnosticKind::UnclosedElement, open.start_tag);
+        let Some(&byte) = self.bytes.get(self.pos) else {
+            return error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag);
         };
         match byte {
             b'&' => self.reference(),
             b'<' => self.markup(true),
-            _ => {
-                self.text();
-                Ok(())
-            }
+            _ => self.text(),
         }
     }
 
