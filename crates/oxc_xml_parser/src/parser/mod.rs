@@ -121,7 +121,7 @@ impl<'a> Builder<'a> {
     fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
         let id = NodeId::from_index(self.nodes.len());
         let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
-        let previous = self.nodes[parent.index()].last_child;
+        let prev = self.nodes[parent.index()].last_child;
         self.nodes.push(Node {
             kind,
             span,
@@ -130,7 +130,7 @@ impl<'a> Builder<'a> {
             first_child: None,
             last_child: None,
         });
-        match previous {
+        match prev {
             Some(previous) => self.nodes[previous.index()].next = Some(id),
             None => self.nodes[parent.index()].first_child = Some(id),
         }
