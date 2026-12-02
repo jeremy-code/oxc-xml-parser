@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto eol=lf
+
+# CRLF fixtures: the line endings are the test
+crates/oxc-xml-parser/tests/fixtures/crlf.xml -text
