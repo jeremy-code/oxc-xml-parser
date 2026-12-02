@@ -59,6 +59,8 @@ pub enum DiagnosticKind {
     MisplacedDocType,
     /// A DOCTYPE with something other than a name, `SYSTEM`/`PUBLIC` and its quoted literals, `[` or `>` where one belongs.
     InvalidDocType,
+    /// A `&` that starts no entity or character reference.
+    InvalidReference,
 }
 
 impl Display for Diagnostic {
@@ -87,6 +89,7 @@ impl Display for Diagnostic {
             DiagnosticKind::UnexpectedDeclaration => "unexpected declaration",
             DiagnosticKind::MisplacedDocType => "misplaced doctype",
             DiagnosticKind::InvalidDocType => "invalid doctype",
+            DiagnosticKind::InvalidReference => "invalid reference",
         };
         write!(f, "{message} at {}..{}", self.span.start, self.span.end)
     }

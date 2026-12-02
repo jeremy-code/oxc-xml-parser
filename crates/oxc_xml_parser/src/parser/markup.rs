@@ -4,10 +4,9 @@ use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    Span,
     ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::{Diagnostic, DiagnosticKind},
-    span::span,
+    span::{Span, span},
     utils::is_whitespace_char,
 };
 
@@ -55,7 +54,8 @@ impl Builder<'_> {
         let start = self.pos;
         self.pos = start + 2;
         let target_end = self.expect_name()?.span.end as usize;
-        // The target ends at the first non-name character and the rest is data up to `?>`,
+        // As in the oracle, the target ends at the first non-name character and the rest is data up to `?>`,
+        // even without separating whitespace (DIVERGENCES.md).
         let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
         else {
             return error(

@@ -137,6 +137,7 @@ impl<'a> Builder<'a> {
             return error(DiagnosticKind::UnclosedElement, open.start_tag);
         };
         match byte {
+            b'&' => self.reference(),
             b'<' => self.markup(true),
             _ => {
                 self.text();
@@ -280,6 +281,10 @@ mod tests {
             ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("  <!-- c -->\n", DiagnosticKind::MissingRoot, (13, 13)),
             ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
+            ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#x;</a>", DiagnosticKind::InvalidReference, (3, 4)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
