@@ -13,6 +13,9 @@
 //! ```
 
 pub mod ast;
+mod diagnostic;
 mod span;
+
+pub use diagnostic::{Diagnostic, DiagnosticKind};
 pub use oxc_allocator::Allocator;
 pub use span::Span;
