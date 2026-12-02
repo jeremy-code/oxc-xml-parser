@@ -7,6 +7,7 @@
 mod element;
 mod error;
 mod names;
+mod text;
 
 use oxc_allocator::{Allocator, ArenaVec};
 
@@ -136,8 +137,8 @@ impl<'a> Builder<'a> {
         match byte {
             b'<' => self.markup(true),
             _ => {
-                println!("{}, pos={}", self.source, at);
-                return error(DiagnosticKind::MismatchedEndTag, span(69, 69));
+                self.text();
+                Ok(())
             }
         }
     }
