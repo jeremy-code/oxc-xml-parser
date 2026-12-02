@@ -4,13 +4,16 @@
 //! Tree construction is limited to the tag table (`tags.rs`):
 //! void elements, raw text, implicit closing, what `head` holds.
 
+mod element;
 mod error;
+mod names;
 
 use oxc_allocator::{Allocator, ArenaVec};
 
 use crate::{
     ast::{ContentKinds, Node, NodeId, NodeKind, Root},
     diagnostic::{Diagnostic, DiagnosticKind},
+    parser::error::bad_open,
     span::{Span, span},
     utils::{is_whitespace_char, skip_whitespace},
 };
@@ -98,7 +101,7 @@ impl<'a> Builder<'a> {
                     return Ok(());
                 }
             } else {
-                return error(DiagnosticKind::MismatchedEndTag, span(69, 69));
+                self.content()?;
             }
         }
     }
@@ -119,7 +122,61 @@ impl<'a> Builder<'a> {
                 at + self.bytes[at..end].iter().rposition(|&b| !is_whitespace_char(b)).unwrap() + 1;
             return error(DiagnosticKind::UnexpectedText, span(at, end));
         }
+        self.markup(false)?;
         Ok(true)
+    }
+
+    /// One step inside an element: text, a reference or markup.
+    fn content(&mut self) -> PResult<()> {
+        let at = self.pos;
+        let Some(&byte) = self.bytes.get(at) else {
+            let open = self.stack.last().unwrap();
+            return error(DiagnosticKind::UnclosedElement, open.start_tag);
+        };
+        match byte {
+            b'<' => self.markup(true),
+            _ => {
+                println!("{}, pos={}", self.source, at);
+                return error(DiagnosticKind::MismatchedEndTag, span(69, 69));
+            }
+        }
+    }
+
+    /// A `<` construct: a tag, comment, processing instruction, declaration or CDATA.
+    fn markup(&mut self, in_element: bool) -> PResult<()> {
+        let at = self.pos;
+        match self.bytes.get(at + 1) {
+            None => error(DiagnosticKind::UnterminatedStartTag, span(at, at + 1)),
+            Some(b'/') => self.end_tag(),
+            Some(_) if self.name_starts_at(skip_whitespace(self.bytes, at + 1)) => self.start_tag(),
+            Some(_) => bad_open(self.source, at),
+        }
+    }
+
+    fn note(&mut self, kind: ContentKinds) {
+        if let Some(frame) = self.stack.last_mut() {
+            frame.kinds.insert(kind);
+        }
+    }
+
+    fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
+        let id = NodeId::from_index(self.nodes.len());
+        let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
+        let previous = self.nodes[parent.index()].last_child;
+        self.nodes.push(Node {
+            kind,
+            span,
+            parent: Some(parent),
+            next: None,
+            first_child: None,
+            last_child: None,
+        });
+        match previous {
+            Some(previous) => self.nodes[previous.index()].next = Some(id),
+            None => self.nodes[parent.index()].first_child = Some(id),
+        }
+        self.nodes[parent.index()].last_child = Some(id);
+        id
     }
 
     // --- Scanning helpers
@@ -146,6 +203,7 @@ mod tests {
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
+            print!("{}", source);
             assert_eq!(
                 (diagnostic.kind, diagnostic.span),
                 (kind, Span::new(start, end)),
