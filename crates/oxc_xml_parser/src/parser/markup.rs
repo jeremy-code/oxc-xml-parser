@@ -6,8 +6,9 @@ use oxc_allocator::{ArenaBox, ArenaVec};
 use crate::{
     ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::{Diagnostic, DiagnosticKind},
+    parser::bad_open,
     span::{Span, span},
-    utils::is_whitespace_char,
+    utils::{is_whitespace_char, skip_whitespace},
 };
 
 use super::{
@@ -16,6 +17,21 @@ use super::{
 };
 
 impl Builder<'_> {
+    /// A `<` construct: a tag, comment, processing instruction, declaration or CDATA.
+    pub(super) fn markup(&mut self, in_element: bool) -> PResult<()> {
+        let start = self.pos;
+        match self.bytes.get(start + 1) {
+            None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
+            Some(b'?') => self.processing_instruction_or_declaration(),
+            Some(b'!') => self.declaration(in_element),
+            Some(b'/') => self.end_tag(),
+            Some(_) if self.name_starts_at(skip_whitespace(self.bytes, start + 1)) => {
+                self.start_tag()
+            }
+            Some(_) => bad_open(self.source, start),
+        }
+    }
+
     /// `<!-- ... -->`.
     pub(super) fn comment(&mut self) -> PResult<()> {
         let (content, whole) = self.until(4, b"-->", DiagnosticKind::UnterminatedComment)?;

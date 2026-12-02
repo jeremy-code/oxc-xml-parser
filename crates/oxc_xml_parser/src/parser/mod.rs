@@ -176,19 +176,6 @@ impl<'a> Builder<'a> {
         }
     }
 
-    /// A `<` construct: a tag, comment, processing instruction, declaration or CDATA.
-    fn markup(&mut self, in_element: bool) -> PResult<()> {
-        let at = self.pos;
-        match self.bytes.get(at + 1) {
-            None => error(DiagnosticKind::UnterminatedStartTag, span(at, at + 1)),
-            Some(b'?') => self.processing_instruction_or_declaration(),
-            Some(b'!') => self.declaration(in_element),
-            Some(b'/') => self.end_tag(),
-            Some(_) if self.name_starts_at(skip_whitespace(self.bytes, at + 1)) => self.start_tag(),
-            Some(_) => bad_open(self.source, at),
-        }
-    }
-
     /// `<?`: a processing instruction, or the XML declaration (`<?xml` and whitespace), which only offset 0 may hold.
     fn processing_instruction_or_declaration(&mut self) -> PResult<()> {
         let at = self.pos;
