@@ -198,7 +198,7 @@ impl<'a> Builder<'a> {
         id
     }
 
-    /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA. Anything else is an error: a printer must not drop source.
+    /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA.
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
