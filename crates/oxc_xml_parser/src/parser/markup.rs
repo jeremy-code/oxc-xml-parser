@@ -5,7 +5,7 @@ use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
     Span,
-    ast::{Cdata, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
+    ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
     utils::is_whitespace_char,
@@ -17,6 +17,14 @@ use super::{
 };
 
 impl Builder<'_> {
+    /// `<!-- ... -->`.
+    pub(super) fn comment(&mut self) -> PResult<()> {
+        let (content, whole) = self.until(4, b"-->", DiagnosticKind::UnterminatedComment)?;
+        self.note(ContentKinds::COMMENT);
+        self.push(NodeKind::Comment(Comment { content }), whole);
+        Ok(())
+    }
+
     /// `<![CDATA[ ... ]]>`.
     pub(super) fn cdata(&mut self) -> PResult<()> {
         let (content, whole) = self.until(9, b"]]>", DiagnosticKind::UnterminatedCdata)?;

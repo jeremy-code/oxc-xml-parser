@@ -200,7 +200,9 @@ impl<'a> Builder<'a> {
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
-        if in_element && rest.starts_with(b"<![CDATA[") {
+        if rest.starts_with(b"<!--") {
+            self.comment()
+        } else if in_element && rest.starts_with(b"<![CDATA[") {
             self.cdata()
         } else {
             error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
@@ -267,6 +269,8 @@ mod tests {
             ("<!ELEMENT a>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("<a><!ELEMENT a></a>", DiagnosticKind::UnexpectedDeclaration, (3, 5)),
             ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
+            ("  <!-- c -->\n", DiagnosticKind::MissingRoot, (13, 13)),
+            ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
