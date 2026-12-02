@@ -57,6 +57,8 @@ pub enum DiagnosticKind {
     UnexpectedDeclaration,
     /// A second DOCTYPE, or one after the root element's start.
     MisplacedDocType,
+    /// A DOCTYPE with something other than a name, `SYSTEM`/`PUBLIC` and its quoted literals, `[` or `>` where one belongs.
+    InvalidDocType,
 }
 
 impl Display for Diagnostic {
@@ -84,6 +86,7 @@ impl Display for Diagnostic {
             DiagnosticKind::MisplacedXmlDeclaration => "misplaced XML declaration",
             DiagnosticKind::UnexpectedDeclaration => "unexpected declaration",
             DiagnosticKind::MisplacedDocType => "misplaced doctype",
+            DiagnosticKind::InvalidDocType => "invalid doctype",
         };
         write!(f, "{message} at {}..{}", self.span.start, self.span.end)
     }
