@@ -2,11 +2,11 @@
 //!
 //! - Every node lives in one list ([`Root::nodes`]), linked by [`NodeId`]s to its parent, next sibling and children:
 //!   a formatter walks up and down and keys its own tables by `NodeId`.
-//! - No cooked values: names, attribute values and text are [`Span`]s into the original source.
+//! - No cooked values: names, attribute values, text and references are [`Span`]s into the original source.
 //!   Entities are never decoded.
 //! - Facts a printer would otherwise re-derive from the source or the tag table
 //!   (whitespace around text, how a tag was written) are fields; spans that follow from others are methods
-//!   ([`Attribute::span`], [`Name::prefix`]).
+//!   ([`Attribute::span`], [`Element::span`], [`Name::namespace_prefix`]).
 //! - Formatter policy (whitespace sensitivity) stays out.
 
 use std::num::NonZeroU32;
@@ -70,6 +70,9 @@ pub struct Node<'a> {
 
 #[derive(Debug)]
 pub enum NodeKind<'a> {
+    /// Holds: XML declaration (optional), comments, processing instructions,
+    /// DOCTYPE (optional), exactly one element. Whitespace-only text between
+    /// these are not a Node
     Document,
     /// `<?xml version="1.0"?>`, only at offset 0.
     XmlDeclaration(ArenaBox<'a, XmlDeclaration<'a>>),
@@ -80,11 +83,13 @@ pub enum NodeKind<'a> {
     DocType(ArenaBox<'a, DocType>),
     Cdata(Cdata),
     ProcessingInstruction(ProcessingInstruction),
+    /// `&amp;`, `&#10;`, `&#x1F;`.
+    Reference(Reference),
 }
 
 #[derive(Debug)]
 pub struct XmlDeclaration<'a> {
-    /// `version`, `encoding`, `standalone`.
+    /// The pseudo-attributes (`version`, `encoding`, `standalone`).
     pub attributes: ArenaVec<'a, Attribute>,
 }
 
@@ -108,19 +113,20 @@ pub struct Element<'a> {
     /// The tag name as written.
     pub name: Name,
     pub attributes: ArenaVec<'a, Attribute>,
-    /// `<name …>`, including the `/>` when written; in a Vue SFC, a start tag a `</` ends has no `>` (`<C a="b"</C>`).
+    /// `<name …>`, including the `/>` when written.
     pub start_tag: Span,
     /// The start tag ends with `/>`.
-    /// In HTML this closes only void and foreign elements; elsewhere the `/` is ignored and the element has children.
     pub self_closing: bool,
-    /// The end tag as written.
-    /// `None` for void and self-closed elements, and for elements closed implicitly or by EOF.
+    /// The end tag as written. `None` for self-closed elements.
     pub end_tag: Option<EndTag>,
+    /// What kind of children this element contains.
     pub kinds: ContentKinds,
 }
 
 impl Element<'_> {
-    pub fn data(&self) -> Span {
+    /// The text between the start and end tag. Is empty and starts at
+    /// `start_tag` when `self_closing`.
+    pub fn span(&self) -> Span {
         Span::new(
             self.start_tag.end,
             self.end_tag.map_or(self.start_tag.end, |end_tag| end_tag.span.start),
@@ -132,7 +138,7 @@ impl Element<'_> {
 pub struct EndTag {
     /// `</name>`.
     pub span: Span,
-    /// The name as written, which may differ in case from the start tag's; the `/` of htm's `<//>`.
+    /// The name as written, which may NOT differ in case from the start tag.
     pub name: Span,
 }
 
@@ -140,34 +146,40 @@ pub struct EndTag {
 #[derive(Clone, Copy, Debug)]
 pub struct Name {
     pub span: Span,
-    /// Where the local name start or `span.start` when there is none.
+    /// Where the local name starts or `span.start` when there is none.
     pub local_start: u32,
 }
 
 impl Name {
+    /// The part before the first `:`; `None` when the name has no colon.
+    ///
+    /// `Some` exactly when there is a colon, so span can be empty (`:a`).
+    /// [`Name::local`] can also be empty (`b:`).
     pub fn namespace_prefix(self) -> Option<Span> {
         (self.local_start > self.span.start)
             .then(|| Span::new(self.span.start, self.local_start - 1))
     }
 
+    /// The part after the first `:`, or the whole name.
     pub fn local(self) -> Span {
         Span::new(self.local_start, self.span.end)
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Attribute {
     pub name: Name,
     pub value: Quoted,
 }
 
 impl Attribute {
-    /// From the name through the value's closing quote.
+    /// The name to the value's closing quote.
     pub fn span(&self) -> Span {
         Span::new(self.name.span.start, self.value.span.end + 1)
     }
 }
 
+/// A quoted literal.
 #[derive(Clone, Copy, Debug)]
 pub struct Quoted {
     /// The value without its quotes.
@@ -183,8 +195,7 @@ pub enum Quote {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Text {
-    /// The node's span without leading and trailing whitespace (HTML ASCII whitespace; NBSP is content).
-    /// Empty (at the span's end) for whitespace-only text.
+    /// The node's span without leading and trailing XML whitespace.
     pub content: Span,
     pub leading: Whitespace,
     pub trailing: Whitespace,
@@ -204,6 +215,8 @@ pub enum Whitespace {
     Space,
     /// Contains a line break.
     Newline,
+    /// Two or more blank lines.
+    BlankLine,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -244,6 +257,7 @@ pub struct DocType {
     pub internal_subset: Option<Span>,
 }
 
+/// `PUBLIC` has both IDs; `SYSTEM` only has `system_id`.
 #[derive(Clone, Copy, Debug)]
 pub struct ExternalId {
     pub kind: ExternalIdKind,
@@ -255,6 +269,19 @@ pub struct ExternalId {
 pub enum ExternalIdKind {
     System,
     Public,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Reference {
+    pub kind: ReferenceKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReferenceKind {
+    /// `&name;`
+    Entity,
+    /// `&#10;`, `&#x1F;`
+    Char,
 }
 
 #[cfg(target_pointer_width = "64")]
@@ -269,4 +296,5 @@ const _: () = {
     assert!(size_of::<Attribute>() == 24);
     assert!(size_of::<NodeKind>() == 16);
     assert!(size_of::<Node>() == 40);
+    assert!(size_of::<Reference>() == 1);
 };
