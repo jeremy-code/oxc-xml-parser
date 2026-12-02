@@ -87,6 +87,7 @@ pub enum NodeKind<'a> {
     Reference(Reference),
 }
 
+/// https://www.w3.org/TR/xml/#NT-XMLDecl
 #[derive(Debug)]
 pub struct XmlDeclaration<'a> {
     /// The pseudo-attributes (`version`, `encoding`, `standalone`).
@@ -96,6 +97,7 @@ pub struct XmlDeclaration<'a> {
 bitflags! {
     // https://github.com/SAP/app-studio-toolkit/blob/main/projects/xml-tools/packages/parser/lib/parser.js#L90-L95
     // chardata = TEXT or WHITESPACE
+    // https://www.w3.org/TR/xml/#NT-content
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub struct ContentKinds: u8 {
         const ELEMENT    = 0b0000_0001;
@@ -108,6 +110,7 @@ bitflags! {
     }
 }
 
+/// https://www.w3.org/TR/xml/#sec-starttags
 #[derive(Debug)]
 pub struct Element<'a> {
     /// The tag name as written.
@@ -134,6 +137,7 @@ impl Element<'_> {
     }
 }
 
+/// https://www.w3.org/TR/xml/#dt-etag
 #[derive(Clone, Copy, Debug)]
 pub struct EndTag {
     /// `</name>`.
@@ -143,6 +147,7 @@ pub struct EndTag {
 }
 
 /// A qualified name, split by `:`
+/// https://www.w3.org/TR/xml/#sec-common-syn
 #[derive(Clone, Copy, Debug)]
 pub struct Name {
     pub span: Span,
@@ -166,6 +171,7 @@ impl Name {
     }
 }
 
+/// https://www.w3.org/TR/xml/#NT-Attribute
 #[derive(Clone, Copy, Debug)]
 pub struct Attribute {
     pub name: Name,
@@ -236,6 +242,7 @@ pub enum Whitespace {
     BlankLine,
 }
 
+/// https://www.w3.org/TR/xml/#NT-CData
 #[derive(Clone, Copy, Debug)]
 pub struct Comment {
     /// Between `<!--` and `-->`.
@@ -248,6 +255,7 @@ pub struct Cdata {
     pub content: Span,
 }
 
+/// https://www.w3.org/TR/xml/#dt-pi
 #[derive(Clone, Copy, Debug)]
 pub struct ProcessingInstruction {
     /// End of the target, after `<?`.
@@ -266,6 +274,7 @@ impl ProcessingInstruction {
     }
 }
 
+/// https://www.w3.org/TR/xml/#NT-doctypedecl
 #[derive(Clone, Copy, Debug)]
 pub struct DocType {
     pub name: Span,
@@ -275,6 +284,7 @@ pub struct DocType {
 }
 
 /// `PUBLIC` has both IDs; `SYSTEM` only has `system_id`.
+/// https://www.w3.org/TR/xml/#NT-ExternalID
 #[derive(Clone, Copy, Debug)]
 pub struct ExternalId {
     pub kind: ExternalIdKind,
@@ -288,6 +298,7 @@ pub enum ExternalIdKind {
     Public,
 }
 
+/// https://www.w3.org/TR/xml/#NT-Reference
 #[derive(Clone, Copy, Debug)]
 pub struct Reference {
     pub kind: ReferenceKind,
