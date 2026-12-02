@@ -53,6 +53,10 @@ pub enum DiagnosticKind {
     UnterminatedProcessingInstruction,
     /// `<?xml ` anywhere but offset 0.
     MisplacedXmlDeclaration,
+    /// Any other `<!...>` (`<!ELEMENT ...>`, and CDATA outside an element).
+    UnexpectedDeclaration,
+    /// A second DOCTYPE, or one after the root element's start.
+    MisplacedDocType,
 }
 
 impl Display for Diagnostic {
@@ -78,6 +82,8 @@ impl Display for Diagnostic {
                 "unterminated processing instruction"
             }
             DiagnosticKind::MisplacedXmlDeclaration => "misplaced XML declaration",
+            DiagnosticKind::UnexpectedDeclaration => "unexpected declaration",
+            DiagnosticKind::MisplacedDocType => "misplaced doctype",
         };
         write!(f, "{message} at {}..{}", self.span.start, self.span.end)
     }

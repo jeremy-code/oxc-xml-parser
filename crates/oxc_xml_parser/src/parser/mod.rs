@@ -150,6 +150,7 @@ impl<'a> Builder<'a> {
         match self.bytes.get(at + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(at, at + 1)),
             Some(b'?') => self.processing_instruction_or_declaration(),
+            Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(skip_whitespace(self.bytes, at + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, at),
@@ -193,6 +194,17 @@ impl<'a> Builder<'a> {
         }
         self.nodes[parent.index()].last_child = Some(id);
         id
+    }
+
+    /// `<!`: (in an element) CDATA.
+    fn declaration(&mut self, in_element: bool) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if in_element && rest.starts_with(b"<![CDATA[") {
+            self.cdata()
+        } else {
+            error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
+        }
     }
 
     // --- Scanning helpers
@@ -252,6 +264,9 @@ mod tests {
             ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
             ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
+            ("<!ELEMENT a>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
+            ("<a><!ELEMENT a></a>", DiagnosticKind::UnexpectedDeclaration, (3, 5)),
+            ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();

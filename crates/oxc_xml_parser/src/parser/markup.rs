@@ -4,7 +4,8 @@ use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    ast::{ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
+    Span,
+    ast::{Cdata, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
     utils::is_whitespace_char,
@@ -16,6 +17,31 @@ use super::{
 };
 
 impl Builder<'_> {
+    /// `<![CDATA[ ... ]]>`.
+    pub(super) fn cdata(&mut self) -> PResult<()> {
+        let (content, whole) = self.until(9, b"]]>", DiagnosticKind::UnterminatedCdata)?;
+        self.note(ContentKinds::CDATA);
+        self.push(NodeKind::Cdata(Cdata { content }), whole);
+        Ok(())
+    }
+
+    /// `open` bytes, then content up to `close`; returns the content and the whole construct.
+    /// `unterminated` is reported on the opening when `close` is missing.
+    fn until(
+        &mut self,
+        open: usize,
+        close: &[u8],
+        unterminated: DiagnosticKind,
+    ) -> PResult<(Span, Span)> {
+        let start = self.pos;
+        let content = start + open;
+        let Some(end) = memmem::find(&self.bytes[content..], close).map(|i| content + i) else {
+            return error(unterminated, span(start, content));
+        };
+        self.pos = end + close.len();
+        Ok((span(content, end), span(start, self.pos)))
+    }
+
     /// `<?target data?>`; the data may span lines.
     pub(super) fn processing_instruction(&mut self) -> PResult<()> {
         let start = self.pos;
