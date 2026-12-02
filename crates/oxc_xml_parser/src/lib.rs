@@ -14,9 +14,11 @@
 
 pub mod ast;
 mod diagnostic;
+mod parser;
 mod span;
 mod utils;
 
 pub use diagnostic::{Diagnostic, DiagnosticKind};
 pub use oxc_allocator::Allocator;
+pub use parser::Parser;
 pub use span::Span;
