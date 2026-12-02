@@ -26,14 +26,19 @@ impl Builder<'_> {
         let lead = run.iter().take_while(|&&b| is_whitespace_char(b)).count();
         let (content, leading, trailing, kind) = if lead == run.len() {
             // Whitespace only: empty content at the end, the whole run on both edges.
-            (span(stop, stop), classify(run), classify(run), ContentKinds::WHITESPACE)
+            (
+                span(stop, stop),
+                classify_whitespace(run),
+                classify_whitespace(run),
+                ContentKinds::WHITESPACE,
+            )
         } else {
             let trail = run.iter().rev().take_while(|&&b| is_whitespace_char(b)).count();
             let content = span(start + lead, stop - trail);
             (
                 content,
-                classify(&run[..lead]),
-                classify(&run[run.len() - trail..]),
+                classify_whitespace(&run[..lead]),
+                classify_whitespace(&run[run.len() - trail..]),
                 ContentKinds::TEXT,
             )
         };
@@ -78,7 +83,7 @@ impl Builder<'_> {
 }
 
 /// One whitespace edge of a text run. A line break is `\n`, `\r\n` or a lone `\r`.
-fn classify(edge: &[u8]) -> Whitespace {
+fn classify_whitespace(edge: &[u8]) -> Whitespace {
     if edge.is_empty() {
         return Whitespace::None;
     }
