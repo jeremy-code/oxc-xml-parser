@@ -123,3 +123,7 @@ A table of the corresponding AST nodes for the three trees is shown:
 - `InvalidDocType`: Doctype has something other than a `Doctype::name`, `Doctype::external_id` and `Doctype::internal_subset`.
 - `InvalidReference`: "&" does not denote the start of either [a CharRef or EntityRef](https://www.w3.org/TR/xml/#NT-Reference).
 - `UnexpectedText`
+
+## Tests
+
+- [tests/fixtures/xml/fixture.xml](./tests/fixtures/xml/fixture.xml) - [prettier/plugin-xml/test/fixture.xml](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/test/fixture.xml?utm_source=chatgpt.com)
