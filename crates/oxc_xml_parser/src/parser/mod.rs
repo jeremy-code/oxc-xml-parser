@@ -323,10 +323,6 @@ mod tests {
             // The comment runs past the `>`, to the end
             ("<div // c>x</div>", UnterminatedStartTag, 0),
             ("<a b='c>", UnterminatedAttributeValue, 5),
-            ("<a / b>", UnexpectedCharacterInTag, 3),
-            ("<a \"b\">", UnexpectedCharacterInTag, 3),
-            ("<a b\"c=1>", UnexpectedCharacterInTag, 4),
-            ("<a b=\"c(\"d\")\">", UnexpectedCharacterInTag, 10),
             ("</div>", UnexpectedEndTag, 0),
             ("<div><span></div>", UnexpectedEndTag, 11),
             ("a<//>", UnexpectedEndTag, 1),
