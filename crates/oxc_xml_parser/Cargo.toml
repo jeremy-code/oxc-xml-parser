@@ -22,3 +22,7 @@ oxc_allocator = ">=0.137.0"
 
 [dev-dependencies]
 insta = { version = "1.47", features = ["glob"] }
+
+[[example]]
+name = "parse"
+path = "../../examples/parse.rs"
