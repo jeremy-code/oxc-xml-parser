@@ -172,7 +172,7 @@ impl<'a> Builder<'a> {
         };
         if byte != b'<' {
             // Text, a reference or a BOM: up to the next `<`, minus trailing whitespace.
-            let end = memchr(b'<', &self.bytes[at..]).map_or(self.bytes.len(), |i| at + i);
+            let end = self.find(at, self.bytes.len(), b"<").unwrap_or(self.bytes.len());
             let end =
                 at + self.bytes[at..end].iter().rposition(|&b| !is_whitespace_char(b)).unwrap() + 1;
             return error(DiagnosticKind::UnexpectedText, span(at, end));
