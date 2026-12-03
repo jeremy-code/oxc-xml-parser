@@ -3,6 +3,7 @@
 //! One pass over the bytes builds the tree directly; there is no token stream.
 
 mod error;
+mod names;
 
 use memchr::{memchr, memmem};
 
