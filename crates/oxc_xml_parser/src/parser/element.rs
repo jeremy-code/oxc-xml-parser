@@ -6,7 +6,6 @@ use crate::{
     ast::{Attribute, ContentKinds, Element, EndTag, NodeKind, Quote, Quoted},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
-    utils::skip_whitespace,
 };
 
 use super::{
@@ -18,7 +17,7 @@ impl Builder<'_> {
     /// `</name>`; closes the open element.
     pub(super) fn end_tag(&mut self) -> PResult<()> {
         let start = self.pos;
-        self.pos = skip_whitespace(self.bytes, start + 2);
+        self.pos = self.skip_ws(start + 2);
         if self.pos >= self.bytes.len() {
             return error(DiagnosticKind::UnterminatedEndTag, span(start, start + 2));
         }

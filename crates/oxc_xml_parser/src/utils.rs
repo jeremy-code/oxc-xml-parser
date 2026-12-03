@@ -26,9 +26,3 @@ pub const fn is_name_char(c: char) -> bool {
     is_name_start_char(c)
         || matches!(c, '-' | '.' | '0'..='9' | '\u{B7}' | '\u{300}'..='\u{36F}' | '\u{203F}'..='\u{2040}')
 }
-
-/// The first offset >= `at` that is not [XML whitespace](is_whitespace_char), or the end of `bytes`.
-#[inline]
-pub fn skip_whitespace(bytes: &[u8], at: usize) -> usize {
-    at + bytes.get(at..).unwrap_or_default().iter().take_while(|&&b| is_whitespace_char(b)).count()
-}

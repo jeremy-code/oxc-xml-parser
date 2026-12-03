@@ -77,8 +77,7 @@ impl Builder<'_> {
                 span(start, target_end),
             );
         };
-        let data_start = target_end
-            + self.bytes[target_end..end].iter().take_while(|&&b| is_whitespace_char(b)).count();
+        let data_start = self.skip_ws(target_end);
         self.pos = end + 2;
         self.note(ContentKinds::PI);
         #[expect(clippy::cast_possible_truncation)]
