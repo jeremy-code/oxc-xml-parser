@@ -163,12 +163,19 @@ impl<'a> Builder<'a> {
     fn document_level(&mut self) -> PResult<bool> {
         self.pos = self.skip_ws(self.pos);
         let at = self.pos;
-        let Some(_byte) = self.byte(at) else {
+        let Some(byte) = self.byte(at) else {
             if self.root_seen {
                 return Ok(false);
             }
             return error(DiagnosticKind::MissingRoot, span(at, at));
         };
+        if byte != b'<' {
+            // Text, a reference or a BOM: up to the next `<`, minus trailing whitespace.
+            let end = self.find(at, self.bytes.len(), b"<").unwrap_or(self.bytes.len());
+            let end =
+                at + self.bytes[at..end].iter().rposition(|&b| !is_whitespace_char(b)).unwrap() + 1;
+            return error(DiagnosticKind::UnexpectedText, span(at, end));
+        }
         self.markup()?;
         Ok(true)
     }
@@ -211,6 +218,9 @@ mod tests {
             ("<a>< /a>", DiagnosticKind::InvalidName, (5, 6)),
             ("<a></ >", DiagnosticKind::InvalidName, (6, 7)),
             ("<a></a $>", DiagnosticKind::InvalidName, (7, 8)),
+            ("x<a/>", DiagnosticKind::UnexpectedText, (0, 1)),
+            ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
+            ("\u{feff}<a/>", DiagnosticKind::UnexpectedText, (0, 3)),
             ("", DiagnosticKind::MissingRoot, (0, 0)),
             ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
