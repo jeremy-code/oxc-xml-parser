@@ -58,9 +58,7 @@ impl Builder<'_> {
     ) -> PResult<(Span, Span)> {
         let start = self.pos;
         let content_start = start + open;
-        let Some(end) =
-            memmem::find(&self.bytes[content_start..], close).map(|i| content_start + i)
-        else {
+        let Some(end) = self.find(content_start, self.bytes.len(), close) else {
             return error(unterminated, span(start, content_start));
         };
         self.pos = end + close.len();

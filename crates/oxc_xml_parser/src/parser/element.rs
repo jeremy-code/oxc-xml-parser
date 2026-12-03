@@ -1,6 +1,5 @@
 //! Start tags, attributes and end tags.
 
-use memchr::memchr;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
@@ -144,13 +143,8 @@ impl Builder<'_> {
             return error(DiagnosticKind::UnterminatedAttributeValue, span(open, open + 1));
         };
 
-        if let Some(lt) =
-            memchr(b'<', &self.bytes[value.span.start as usize..value.span.end as usize])
-        {
-            return error(
-                DiagnosticKind::InvalidAttribute,
-                span(start, value.span.start as usize + lt),
-            );
+        if let Some(lt) = self.find(value.span.start as usize, value.span.end as usize, b"<") {
+            return error(DiagnosticKind::InvalidAttribute, span(start, lt));
         }
         Ok(Attribute { name, value })
     }
@@ -158,7 +152,7 @@ impl Builder<'_> {
     /// The value after the opening `quote` here (no escapes); `None` when the closing one is missing.
     pub(super) fn quoted(&mut self, quote: Quote) -> Option<Quoted> {
         let start = self.pos + 1;
-        let end = start + memchr(quote.byte(), &self.bytes[start..])?;
+        let end = self.find(start, self.bytes.len(), &[quote.byte()])?;
         self.pos = end + 1;
         Some(Quoted { span: span(start, end), quote })
     }

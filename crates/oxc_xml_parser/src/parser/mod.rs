@@ -9,7 +9,7 @@ mod markup;
 mod names;
 mod text;
 
-use memchr::memchr;
+use memchr::{memchr, memmem};
 use oxc_allocator::{Allocator, ArenaVec};
 
 use crate::{
@@ -125,6 +125,16 @@ impl<'a> Builder<'a> {
         let before = self.pos;
         self.pos = skip_whitespace(self.bytes, before);
         self.pos > before
+    }
+
+    /// The offset of `pat` in `[from, limit)`.
+    fn find(&self, from: usize, limit: usize, pat: &[u8]) -> Option<usize> {
+        let haystack = &self.bytes[from..limit];
+        match pat {
+            [b] => memchr(*b, haystack),
+            _ => memmem::find(haystack, pat),
+        }
+        .map(|i| from + i)
     }
 
     /// Where the next node goes.
