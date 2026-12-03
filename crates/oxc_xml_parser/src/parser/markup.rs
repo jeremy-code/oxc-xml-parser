@@ -17,12 +17,13 @@ use super::{
 };
 
 impl Builder<'_> {
-    /// A `<` construct: a tag, comment, processing instruction, declaration or CDATA.
+    /// Starts with `<`: a processing instruction, XML declaration, tag,
+    /// comment, doctype, or CDATA. <https://www.w3.org/TR/xml/#dt-markup>
     pub(super) fn markup(&mut self, in_element: bool) -> PResult<()> {
         let start = self.pos;
         match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
-            Some(b'?') => self.processing_instruction_or_declaration(),
+            Some(b'?') => self.processing_instruction_or_xml_declaration(),
             Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
@@ -116,7 +117,7 @@ impl Builder<'_> {
     }
 
     /// `<?`: a processing instruction, or the XML declaration (`<?xml` and whitespace), which only offset 0 may hold.
-    fn processing_instruction_or_declaration(&mut self) -> PResult<()> {
+    fn processing_instruction_or_xml_declaration(&mut self) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
         if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
@@ -128,7 +129,10 @@ impl Builder<'_> {
         self.processing_instruction()
     }
 
-    /// `<!`: a comment, a DOCTYPE, or (in an element) CDATA.
+    /// Starts with `<!`; a comment, a DOCTYPE, or (in an element) CDATA. Not
+    /// equivalent to XML's definition of [markup
+    /// declaration](https://www.w3.org/TR/xml/#dt-markupdecl), which excludes
+    /// Doctype and CData and includes processing instructions.
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
@@ -136,6 +140,7 @@ impl Builder<'_> {
             self.comment()
         } else if rest.starts_with(b"<!DOCTYPE")
             && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
+        // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
             if in_element || self.root_seen || self.doctype_seen {
                 return error(DiagnosticKind::MisplacedDocType, span(at, at + 9));
