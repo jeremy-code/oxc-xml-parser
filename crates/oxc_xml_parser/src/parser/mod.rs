@@ -2,6 +2,8 @@
 //!
 //! One pass over the bytes builds the tree directly; there is no token stream.
 
+mod error;
+
 use memchr::{memchr, memmem};
 
 use oxc_allocator::{Allocator, ArenaVec};
@@ -9,6 +11,7 @@ use oxc_allocator::{Allocator, ArenaVec};
 use crate::{
     ast::*,
     diagnostic::{Diagnostic, DiagnosticKind},
+    parser::error::PResult,
     span::{Span, span},
 };
 
@@ -27,7 +30,7 @@ impl<'a> Parser<'a> {
     /// # Errors
     ///
     /// The first broken structure (see [`DiagnosticKind`]); there is no recovery.
-    pub fn parse(self) -> Result<Root<'a>, Diagnostic> {
+    pub fn parse(self) -> PResult<Root<'a>> {
         if u32::try_from(self.source.len()).is_err() {
             return Err(Diagnostic::new(DiagnosticKind::SourceTooLong, Span::empty(0)));
         }
@@ -50,12 +53,6 @@ impl<'a> Parser<'a> {
             }
         }
     }
-}
-
-type PResult<T> = Result<T, Diagnostic>;
-
-fn error<T>(kind: DiagnosticKind, span: Span) -> PResult<T> {
-    Err(Diagnostic::new(kind, span))
 }
 
 /// Where a tag name ends, as in the HTML tokenizer: quotes, `<` and `=` are part of it.
