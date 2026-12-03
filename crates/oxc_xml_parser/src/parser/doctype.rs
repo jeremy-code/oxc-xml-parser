@@ -22,12 +22,12 @@ impl Builder<'_> {
         let start = self.pos;
         let unterminated =
             Diagnostic::new(DiagnosticKind::UnterminatedDocType, span(start, start + 9));
-        self.pos = self.skip_ws_2(self.pos + 9);
+        self.pos = self.skip_ws(self.pos + 9);
         if self.pos >= self.bytes.len() {
             return Err(unterminated);
         }
         let name = self.expect_name()?.span;
-        self.pos = self.skip_ws_2(self.pos);
+        self.pos = self.skip_ws(self.pos);
 
         let external_id = if self.keyword(b"SYSTEM") {
             self.required_ws(unterminated)?;
@@ -42,12 +42,12 @@ impl Builder<'_> {
         } else {
             None
         };
-        self.pos = self.skip_ws_2(self.pos);
+        self.pos = self.skip_ws(self.pos);
 
         let internal_subset = if self.byte(self.pos) == Some(b'[') {
             let open = self.pos + 1;
             let close = self.scan_subset(open).ok_or(unterminated)?;
-            self.pos = self.skip_ws_2(close + 1);
+            self.pos = self.skip_ws(close + 1);
             Some(span(open, close))
         } else {
             None
@@ -74,7 +74,9 @@ impl Builder<'_> {
 
     /// Skips at least one whitespace byte.
     fn required_ws(&mut self, unterminated: Diagnostic) -> PResult<()> {
-        if self.skip_ws() { Ok(()) } else { doctype_stop(self.source, self.pos, unterminated) }
+        let at = self.pos;
+        self.pos = self.skip_ws(at);
+        if self.pos > at { Ok(()) } else { doctype_stop(self.source, self.pos, unterminated) }
     }
 
     /// A quoted literal, without the whitespace after it.

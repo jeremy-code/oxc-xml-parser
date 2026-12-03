@@ -8,7 +8,7 @@ use crate::{
     diagnostic::{Diagnostic, DiagnosticKind},
     parser::bad_open,
     span::{Span, span},
-    utils::{is_whitespace_char, skip_whitespace},
+    utils::is_whitespace_char,
 };
 
 use super::{
@@ -25,9 +25,7 @@ impl Builder<'_> {
             Some(b'?') => self.processing_instruction_or_declaration(),
             Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
-            Some(_) if self.name_starts_at(skip_whitespace(self.bytes, start + 1)) => {
-                self.start_tag()
-            }
+            Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, start),
         }
     }
@@ -100,7 +98,8 @@ impl Builder<'_> {
         );
         let mut attributes = ArenaVec::new_in(&self.allocator);
         loop {
-            let separated = self.skip_ws();
+            let at = self.pos;
+            self.pos = self.skip_ws(at);
             let rest = &self.bytes[self.pos..];
             if rest.starts_with(b"?>") {
                 self.pos += 2;
@@ -109,7 +108,7 @@ impl Builder<'_> {
             if rest.is_empty() || rest == b"?" {
                 return Err(unterminated);
             }
-            attributes.push(self.attribute(separated, unterminated)?);
+            attributes.push(self.attribute(self.pos > at, unterminated)?);
         }
         let declaration = XmlDeclaration { attributes };
         let kind = NodeKind::XmlDeclaration(ArenaBox::new_in(declaration, &self.allocator));

@@ -16,7 +16,7 @@ use crate::{
     ast::{ContentKinds, Node, NodeId, NodeKind, Root},
     diagnostic::DiagnosticKind,
     span::{Span, span},
-    utils::{is_whitespace_char, skip_whitespace},
+    utils::is_whitespace_char,
 };
 
 use error::{PResult, bad_open, error};
@@ -116,15 +116,9 @@ impl<'a> Builder<'a> {
         self.bytes[at..].iter().position(|&b| !pred(b)).map_or(self.bytes.len(), |i| at + i)
     }
 
-    fn skip_ws_2(&self, at: usize) -> usize {
-        self.skip(at, |b| is_whitespace_char(b))
-    }
-
     #[inline]
-    fn skip_ws(&mut self) -> bool {
-        let before = self.pos;
-        self.pos = skip_whitespace(self.bytes, before);
-        self.pos > before
+    fn skip_ws(&self, at: usize) -> usize {
+        self.skip(at, |b| is_whitespace_char(b))
     }
 
     /// The offset of `pat` in `[from, limit)`.
@@ -168,7 +162,7 @@ impl<'a> Builder<'a> {
     /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
     /// https://www.w3.org/TR/xml/#sec-prolog-dtd
     fn document_level(&mut self) -> PResult<bool> {
-        self.pos = self.skip_ws_2(self.pos);
+        self.pos = self.skip_ws(self.pos);
         let at = self.pos;
         let Some(byte) = self.byte(at) else {
             if self.root_seen {

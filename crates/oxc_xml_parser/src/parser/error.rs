@@ -1,7 +1,7 @@
 use crate::{
     diagnostic::{Diagnostic, DiagnosticKind},
     span::{Span, span},
-    utils::skip_whitespace,
+    utils::is_whitespace_char,
 };
 
 pub(super) type PResult<T> = Result<T, Diagnostic>;
@@ -18,7 +18,14 @@ pub(super) fn unexpected_char<T>(source: &str, at: usize, kind: DiagnosticKind) 
 
 /// A `<` at `at` followed by no name (after any whitespace) and by no `/`, `?` or `!`.
 pub(super) fn bad_open<T>(source: &str, at: usize) -> PResult<T> {
-    let next = skip_whitespace(source.as_bytes(), at + 1);
+    let next = (at + 1)
+        + source
+            .as_bytes()
+            .get((at + 1)..)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| is_whitespace_char(b))
+            .count();
     if next >= source.len() {
         return error(DiagnosticKind::UnterminatedStartTag, span(at, at + 1));
     }

@@ -23,7 +23,7 @@ impl Builder<'_> {
             return error(DiagnosticKind::UnterminatedEndTag, span(start, start + 2));
         }
         let name = self.expect_name()?.span;
-        self.pos = self.skip_ws_2(self.pos);
+        self.pos = self.skip_ws(self.pos);
         match self.byte(self.pos) {
             Some(b'>') => {}
             None => {
@@ -57,7 +57,7 @@ impl Builder<'_> {
     pub(super) fn start_tag(&mut self) -> PResult<()> {
         let start = self.pos;
         // Whitespace after `<` is accepted (DIVERGENCES.md).
-        self.pos = skip_whitespace(self.bytes, start + 1);
+        self.pos = self.skip_ws(start + 1);
         let name = self.read_name();
         let unterminated = Diagnostic::new(
             DiagnosticKind::UnterminatedStartTag,
@@ -65,7 +65,9 @@ impl Builder<'_> {
         );
         let mut attributes = ArenaVec::new_in(&self.allocator);
         let self_closing = loop {
-            let separated = self.skip_ws();
+            let at = self.pos;
+            self.pos = self.skip_ws(at);
+
             match self.byte(self.pos) {
                 None => return Err(unterminated),
                 Some(b'>') => {
@@ -85,7 +87,7 @@ impl Builder<'_> {
                     }
                     None => return Err(unterminated),
                 },
-                Some(_) => attributes.push(self.attribute(separated, unterminated)?),
+                Some(_) => attributes.push(self.attribute(self.pos > at, unterminated)?),
             }
         };
         let start_tag = span(start, self.pos);
@@ -122,7 +124,7 @@ impl Builder<'_> {
         if !separated {
             return error(DiagnosticKind::InvalidAttribute, name.span);
         }
-        self.pos = self.skip_ws_2(self.pos);
+        self.pos = self.skip_ws(self.pos);
         match self.byte(self.pos) {
             None => return Err(unterminated),
             Some(b'=') => {}
@@ -133,7 +135,7 @@ impl Builder<'_> {
                 );
             }
         }
-        self.pos = self.skip_ws_2(self.pos + 1);
+        self.pos = self.skip_ws(self.pos + 1);
         let Some(byte) = self.byte(self.pos) else { return Err(unterminated) };
         let Some(quote) = Quote::from_byte(byte) else {
             return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));
