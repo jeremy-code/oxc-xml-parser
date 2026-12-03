@@ -117,7 +117,7 @@ impl<'a> Builder<'a> {
 
     #[inline]
     fn skip_ws(&self, at: usize) -> usize {
-        self.skip(at, |b| is_whitespace_char(b))
+        self.skip(at, is_whitespace_char)
     }
 
     /// The offset of `pat` in `[from, limit)`.
