@@ -6,7 +6,7 @@ use std::fmt::Display;
 
 use crate::span::Span;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Diagnostic {
     pub kind: DiagnosticKind,
     pub span: Span,

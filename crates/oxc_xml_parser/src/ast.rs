@@ -197,6 +197,23 @@ pub enum Quote {
     Double,
 }
 
+impl Quote {
+    pub(crate) const fn from_byte(byte: u8) -> Option<Self> {
+        match byte {
+            b'\'' => Some(Self::Single),
+            b'"' => Some(Self::Double),
+            _ => None,
+        }
+    }
+
+    pub(crate) const fn byte(self) -> u8 {
+        match self {
+            Self::Single => b'\'',
+            Self::Double => b'"',
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Text {
     /// The node's span without leading and trailing XML whitespace. Empty (at

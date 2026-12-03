@@ -3,7 +3,7 @@
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    ast::{ContentKinds, Element, EndTag, NodeKind},
+    ast::{Attribute, ContentKinds, Element, EndTag, Literal, NodeKind, Quote},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
 };
@@ -61,7 +61,7 @@ impl Builder<'_> {
             DiagnosticKind::UnterminatedStartTag,
             span(start, name.span.end as usize),
         );
-        let attributes = ArenaVec::new_in(&self.allocator);
+        let mut attributes = ArenaVec::new_in(&self.allocator);
         let self_closing = loop {
             let at = self.pos;
             self.pos = self.skip_ws(at);
@@ -85,8 +85,8 @@ impl Builder<'_> {
                     }
                     None => return Err(unterminated),
                 },
-                // TODO: Support attributes here
-                Some(_) => return error(DiagnosticKind::MissingRoot, span(at, at)),
+                // Non-whitespace text beside start tag name must be an attribute
+                Some(_) => attributes.push(self.attribute(self.pos > at, unterminated)?),
             }
         };
         let start_tag = span(start, self.pos);
@@ -110,5 +110,50 @@ impl Builder<'_> {
             self.stack.push(Open { id, name: name.span, start_tag, kinds: ContentKinds::empty() });
         }
         Ok(())
+    }
+
+    /// `name="value"`. `separated`: whitespace came before it. `unterminated`: the error at end of input.
+    pub(super) fn attribute(
+        &mut self,
+        separated: bool,
+        unterminated: Diagnostic,
+    ) -> PResult<Attribute> {
+        let start = self.pos;
+        let name = self.expect_name()?;
+        if !separated {
+            return error(DiagnosticKind::InvalidAttribute, name.span);
+        }
+        self.pos = self.skip_ws(self.pos);
+        match self.byte(self.pos) {
+            None => return Err(unterminated),
+            Some(b'=') => {}
+            Some(_) => {
+                return error(
+                    DiagnosticKind::InvalidAttribute,
+                    span(start, name.span.end as usize),
+                );
+            }
+        }
+        self.pos = self.skip_ws(self.pos + 1);
+        let Some(byte) = self.byte(self.pos) else { return Err(unterminated) };
+        let Some(quote) = Quote::from_byte(byte) else {
+            return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));
+        };
+        let open = self.pos;
+        let Some(value) = self.literal(quote) else {
+            return error(DiagnosticKind::UnterminatedAttributeValue, span(open, open + 1));
+        };
+        if let Some(lt) = self.find(value.span.start as usize, value.span.end as usize, b"<") {
+            return error(DiagnosticKind::InvalidAttribute, span(start, lt));
+        }
+        Ok(Attribute { name, value })
+    }
+
+    /// The value after the opening `quote` here (no escapes); `None` when the closing one is missing.
+    pub(super) fn literal(&mut self, quote: Quote) -> Option<Literal> {
+        let start = self.pos + 1;
+        let end = self.find(start, self.bytes.len(), &[quote.byte()])?;
+        self.pos = end + 1;
+        Some(Literal { span: span(start, end), quote })
     }
 }
