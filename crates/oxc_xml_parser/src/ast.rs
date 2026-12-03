@@ -174,7 +174,7 @@ bitflags! {
 #[derive(Debug)]
 pub struct Attribute {
     pub name: Name,
-    pub value: Quoted,
+    pub value: Literal,
 }
 
 impl Attribute {
@@ -185,7 +185,7 @@ impl Attribute {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct Quoted {
+pub struct Literal {
     /// The value without its quotes.
     pub span: Span,
     pub quote: Quote,
@@ -270,8 +270,8 @@ pub struct DocType {
 #[derive(Clone, Copy, Debug)]
 pub struct ExternalId {
     pub kind: ExternalIdKind,
-    pub public_id: Option<Quoted>,
-    pub system_id: Quoted,
+    pub public_id: Option<Literal>,
+    pub system_id: Literal,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
