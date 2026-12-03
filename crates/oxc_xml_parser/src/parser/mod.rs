@@ -57,8 +57,7 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// An open element.
-struct Frame {
+struct Open {
     id: NodeId,
     name: Span,
     start_tag: Span,
@@ -73,7 +72,7 @@ struct Builder<'a> {
     pos: usize,
     nodes: ArenaVec<'a, Node<'a>>,
     /// Open elements, outermost first.
-    stack: Vec<Frame>,
+    stack: Vec<Open>,
     /// root has been read (closed or self-closing).
     root_seen: bool,
     /// DOCTYPE has been read.

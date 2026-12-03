@@ -11,7 +11,7 @@ use crate::{
 };
 
 use super::{
-    Builder, Frame,
+    Builder, Open,
     error::{PResult, error, unexpected_char},
 };
 
@@ -107,7 +107,7 @@ impl Builder<'_> {
         if self_closing {
             self.root_seen |= self.stack.is_empty();
         } else {
-            self.stack.push(Frame { id, name: name.span, start_tag, kinds: ContentKinds::empty() });
+            self.stack.push(Open { id, name: name.span, start_tag, kinds: ContentKinds::empty() });
         }
         Ok(())
     }
