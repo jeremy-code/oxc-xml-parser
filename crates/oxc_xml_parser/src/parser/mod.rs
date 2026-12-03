@@ -52,30 +52,6 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// What the content at the bottom of the stack inherits
-#[derive(Clone, Copy)]
-struct Context {
-    v_pre: bool,
-    /// Inside an Angular ICU case: `}` closes it, and blocks and `@let` do not start.
-    icu: bool,
-    /// Angular: in the HTML namespace under a prefix that names none (`<x:g>`, `<html:p>`),
-    /// which its compiler gives the descendants too (`:x:p`): the tag table applies to no name.
-    prefixed: bool,
-    /// Angular: under an element with `ngNonBindable`, which its compiler reads as its `NonBindableVisitor` does:
-    /// blocks, `@let` and `{{ }}` as text, attributes as plain ones.
-    non_bindable: bool,
-}
-
-impl Context {
-    const ROOT: Self = Self { v_pre: false, icu: false, prefixed: false, non_bindable: false };
-}
-
-enum Stop {
-    Error(Diagnostic),
-    /// A Vue file turned out to be an HTML page; parse again with HTML rules.
-    Html,
-}
-
 type PResult<T> = Result<T, Diagnostic>;
 
 fn error<T>(kind: DiagnosticKind, span: Span) -> PResult<T> {
@@ -138,33 +114,10 @@ fn trim(bytes: &[u8]) -> (usize, usize) {
     (bytes.len() - bytes.trim_ascii_start().len(), bytes.trim_ascii_end().len())
 }
 
-/// An element (or an Angular block or ICU) whose end has not been seen yet.
-/// What a `}` closes ([`Open::braced`]).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Braced {
-    /// An element, closed by its end tag.
-    No,
-    /// A block, an ICU expression or one of its cases, the node at [`Open::id`].
-    Node,
-    /// A block under `ngNonBindable`, read as text from the offset: no node of its own, [`Open::id`] its parent.
-    Text(usize),
-}
-
 struct Open<'a> {
     id: NodeId,
     /// The tag name as written, for matching end tags; empty for a braced one.
     name: &'a str,
-    /// What `}` closes, and no end tag: a block, an ICU expression or one of its cases.
-    braced: Braced,
-    // tag: Tag,
-    /// The element may go without an end tag when its parent's closes it
-    /// (closed by its parent, or a `/>` HTML ignored: `<my-el />`, closed as in browsers).
-    omittable: bool,
-    /// The nearest entry at or below this one that implicit closing (`start_tag`) checks:
-    /// with `whatwg`, it passes an omittable one no start tag closes (`<my-el />`).
-    look: Option<usize>,
-    /// What the element's children inherit.
-    context: Context,
 }
 
 struct Builder<'a> {
@@ -172,8 +125,6 @@ struct Builder<'a> {
     source: &'a str,
     /// The source up to where the current parse stops.
     bytes: &'a [u8],
-    /// What the bottom of the stack inherits, and where its nodes go.
-    base: Context,
     base_parent: NodeId,
     pos: usize,
     stack: Vec<Open<'a>>,
@@ -187,7 +138,6 @@ impl<'a> Builder<'a> {
             allocator,
             source,
             bytes: source.as_bytes(),
-            base: Context::ROOT,
             base_parent: NodeId::DOCUMENT,
             pos: 0,
             stack: vec![],
@@ -221,7 +171,6 @@ impl<'a> Builder<'a> {
             allocator: self.allocator,
             source: self.source,
             bytes: &self.source.as_bytes()[..end],
-            base: self.context(),
             base_parent: parent,
             pos: start,
             stack: vec![],
@@ -309,10 +258,6 @@ impl<'a> Builder<'a> {
         self.stack.last().map_or(self.base_parent, |open| open.id)
     }
 
-    fn context(&self) -> Context {
-        self.stack.last().map_or(self.base, |open| open.context)
-    }
-
     // --- Tree
 
     /// Appends a node as the last child of the current element.
@@ -349,16 +294,6 @@ impl<'a> Builder<'a> {
         let node = &mut self.nodes[open.id.index()];
         let end = end_tag.map_or(at, |tag| tag.span.end as usize);
         node.span = span(node.span.start as usize, end);
-    }
-
-    /// Closes the open elements above the first `len` at `at`, when each is omittable;
-    /// `false`, closing none, when one is not.
-    fn close_omitted_above(&mut self, len: usize, at: usize) -> bool {
-        let omittable = self.stack[len..].iter().all(|open| open.omittable);
-        if omittable {
-            self.close_down_to(len, at);
-        }
-        omittable
     }
 
     /// Closes the open elements from `stack[len]` up at `at`, without end tags.
