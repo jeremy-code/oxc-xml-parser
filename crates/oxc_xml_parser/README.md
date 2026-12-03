@@ -109,3 +109,17 @@ A table of the corresponding AST nodes for the three trees is shown:
 - `Element::span()` will return the span corresponding to the text directly between the start and end tags of that element, so that [embedded text can be formatted with specific parsers](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/embed.js).
 - [Names](https://www.w3.org/TR/xml/#NT-Names) (e.g. `html:table`) are parsed with XML rules. The first character must be a [`NameStartChar`](https://www.w3.org/TR/xml/#NT-NameStartChar) and the following characters must be a [`NameChar`](https://www.w3.org/TR/xml/#NT-NameChar). Per [Common Syntactic Constructs](https://www.w3.org/TR/xml/#sec-common-syn), If a colon separates a name, it will denote the separator between the namespace and the local name.
 - [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a` unlike WHATWG which also includes CR.
+
+## Additional errors
+
+- `MismatchedEndTag`: Unlike oxc-htmlish-parser, a mismatched end tag is an error since XML claims ["the end of every element that begins with a start-tag MUST be marked by an end-tag containing a name that echoes the element's type as given in the start-tag."](https://www.w3.org/TR/xml/#sec-starttags)
+- `InvalidAttribute`
+- `InvalidName`
+- `MissingRoot`/`MultipleRoots`: there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root)
+- `UnclosedElement`
+- `UnterminatedProcessingInstruction`
+- `MisplacedXmlDeclaration`: [XML declaration is not at offset 0](https://www.w3.org/TR/xml/#sec-prolog-dtd).
+- `MisplacedDocType`: [Doctype must appear before the first element](https://www.w3.org/TR/xml/#sec-prolog-dtd) and there can only be at most one.
+- `InvalidDocType`: Doctype has something other than a `Doctype::name`, `Doctype::external_id` and `Doctype::internal_subset`.
+- `InvalidReference`: "&" does not denote the start of either [a CharRef or EntityRef](https://www.w3.org/TR/xml/#NT-Reference).
+- `UnexpectedText`
