@@ -6,7 +6,7 @@ use memchr::memmem;
 use oxc_allocator::ArenaBox;
 
 use crate::{
-    ast::{DocType, ExternalId, ExternalIdKind, NodeKind, Quote, Quoted},
+    ast::{DocType, ExternalId, ExternalIdKind, Literal, NodeKind, Quote},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
 };
@@ -30,14 +30,14 @@ impl Builder<'_> {
         self.pos = self.skip_ws(self.pos);
 
         let external_id = if self.keyword(b"SYSTEM") {
-            self.required_ws(unterminated)?;
-            let system_id = self.literal(unterminated)?;
+            self.doctype_required_ws(unterminated)?;
+            let system_id = self.doctype_literal(unterminated)?;
             Some(ExternalId { kind: ExternalIdKind::System, public_id: None, system_id })
         } else if self.keyword(b"PUBLIC") {
-            self.required_ws(unterminated)?;
-            let public_id = self.literal(unterminated)?;
-            self.required_ws(unterminated)?;
-            let system_id = self.literal(unterminated)?;
+            self.doctype_required_ws(unterminated)?;
+            let public_id = self.doctype_literal(unterminated)?;
+            self.doctype_required_ws(unterminated)?;
+            let system_id = self.doctype_literal(unterminated)?;
             Some(ExternalId { kind: ExternalIdKind::Public, public_id: Some(public_id), system_id })
         } else {
             None
@@ -73,19 +73,19 @@ impl Builder<'_> {
     }
 
     /// Skips at least one whitespace byte.
-    fn required_ws(&mut self, unterminated: Diagnostic) -> PResult<()> {
+    fn doctype_required_ws(&mut self, unterminated: Diagnostic) -> PResult<()> {
         let at = self.pos;
         self.pos = self.skip_ws(at);
         if self.pos > at { Ok(()) } else { doctype_stop(self.source, self.pos, unterminated) }
     }
 
     /// A quoted literal, without the whitespace after it.
-    fn literal(&mut self, unterminated: Diagnostic) -> PResult<Quoted> {
+    fn doctype_literal(&mut self, unterminated: Diagnostic) -> PResult<Literal> {
         let quote = self.byte(self.pos).and_then(Quote::from_byte);
         let Some(quote) = quote else {
             return doctype_stop(self.source, self.pos, unterminated);
         };
-        self.quoted(quote).ok_or(unterminated)
+        self.literal(quote).ok_or(unterminated)
     }
 
     /// The offset of the `]` closing the subset that opened before `from`; `None` at end of input.

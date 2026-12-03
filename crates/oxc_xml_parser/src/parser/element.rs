@@ -3,7 +3,7 @@
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    ast::{Attribute, ContentKinds, Element, EndTag, NodeKind, Quote, Quoted},
+    ast::{Attribute, ContentKinds, Element, EndTag, Literal, NodeKind, Quote},
     diagnostic::{Diagnostic, DiagnosticKind},
     span::span,
 };
@@ -140,7 +140,7 @@ impl Builder<'_> {
             return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));
         };
         let open = self.pos;
-        let Some(value) = self.quoted(quote) else {
+        let Some(value) = self.literal(quote) else {
             return error(DiagnosticKind::UnterminatedAttributeValue, span(open, open + 1));
         };
 
@@ -151,10 +151,10 @@ impl Builder<'_> {
     }
 
     /// The value after the opening `quote` here (no escapes); `None` when the closing one is missing.
-    pub(super) fn quoted(&mut self, quote: Quote) -> Option<Quoted> {
+    pub(super) fn literal(&mut self, quote: Quote) -> Option<Literal> {
         let start = self.pos + 1;
         let end = self.find(start, self.bytes.len(), &[quote.byte()])?;
         self.pos = end + 1;
-        Some(Quoted { span: span(start, end), quote })
+        Some(Literal { span: span(start, end), quote })
     }
 }

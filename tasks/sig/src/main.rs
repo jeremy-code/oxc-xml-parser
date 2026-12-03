@@ -22,7 +22,7 @@ use std::io::Read;
 
 use oxc_xml_parser::{
     Allocator, Parser, Span,
-    ast::{Attribute, ExternalIdKind, NodeId, NodeKind, Quoted, Root},
+    ast::{Attribute, ExternalIdKind, Literal, NodeId, NodeKind, Root},
 };
 use serde_json::{Value, json};
 
@@ -49,7 +49,7 @@ fn main() {
 /// Built bottom-up over the flat node list (children come after their parent), so no recursion.
 fn signature(root: &Root<'_>, source: &str) -> Value {
     let text = |span: Span| span.slice(source);
-    let literal = |quoted: &Quoted| {
+    let literal = |quoted: &Literal| {
         let quote = match quoted.quote {
             oxc_xml_parser::ast::Quote::Single => '\'',
             oxc_xml_parser::ast::Quote::Double => '"',

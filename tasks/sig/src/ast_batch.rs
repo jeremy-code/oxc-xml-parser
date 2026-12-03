@@ -9,7 +9,7 @@ use std::io::Read;
 
 use oxc_xml_parser::{
     Allocator, Parser, Span,
-    ast::{Attribute, ContentKinds, NodeId, NodeKind, Quote, Quoted, Root, Whitespace},
+    ast::{Attribute, ContentKinds, NodeId, NodeKind, Quote, Literal, Root, Whitespace},
 };
 use serde_json::{Value, json};
 
@@ -34,7 +34,7 @@ fn span(s: Span) -> Value {
     json!([s.start, s.end])
 }
 
-fn quoted(q: &Quoted) -> Value {
+fn quoted(q: &Literal) -> Value {
     json!({ "span": span(q.span), "quote": match q.quote { Quote::Single => "'", Quote::Double => "\"" } })
 }
 
