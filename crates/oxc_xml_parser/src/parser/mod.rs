@@ -127,12 +127,17 @@ impl<'a> Builder<'a> {
         self.pos > before
     }
 
+    /// Where the next node goes.
+    fn parent(&self) -> NodeId {
+        self.stack.last().map_or(NodeId::DOCUMENT, |open| open.id)
+    }
+
     // --- Tree
 
     /// Appends a node as the last child of the current element.
     fn push(&mut self, kind: NodeKind<'a>, span: Span) -> NodeId {
+        let parent = self.parent();
         let id = NodeId::from_index(self.nodes.len());
-        let parent = self.stack.last().map_or(NodeId::DOCUMENT, |frame| frame.id);
         let prev = self.nodes[parent.index()].last_child;
         self.nodes.push(Node {
             kind,
