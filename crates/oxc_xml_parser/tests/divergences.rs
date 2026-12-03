@@ -82,7 +82,7 @@ fn divergences() {
     }
 
     let quirks =
-        quirk_names(&fs::read_to_string(root.join("tasks/differential/oracle.ts")).unwrap());
+        quirk_names(&fs::read_to_string(root.join("tasks/differential/src/oracle.ts")).unwrap());
     for name in runners.difference(&quirks) {
         problems.push(format!("`runner: {name}` is no quirk in oracle.ts"));
     }
@@ -103,7 +103,7 @@ fn divergences() {
         }
     }
     files.extend(
-        ["oracle.ts", "probe.ts", "run.ts"].map(|f| root.join("tasks/differential").join(f)),
+        ["oracle.ts", "probe.ts", "run.ts"].map(|f| root.join("tasks/differential/src").join(f)),
     );
     for path in files {
         let source = fs::read_to_string(&path).unwrap();
