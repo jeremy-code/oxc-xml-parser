@@ -1,4 +1,4 @@
-//! oxc-htmlish-parser parses XML and XML-based template languages
+//! oxc-xml-parser parses XML and XML-based template languages
 //! into a span-faithful typed AST, designed for building formatters.
 //!
 //! ## Basic Usage
@@ -16,6 +16,7 @@ pub mod ast;
 mod diagnostic;
 mod parser;
 mod span;
+mod utils;
 
 pub use diagnostic::{Diagnostic, DiagnosticKind};
 pub use oxc_allocator::Allocator;
