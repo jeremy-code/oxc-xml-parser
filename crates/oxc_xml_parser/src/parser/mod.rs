@@ -2,6 +2,7 @@
 //!
 //! One pass over the bytes builds the tree directly; there is no token stream.
 
+mod element;
 mod error;
 mod markup;
 mod names;
@@ -28,7 +29,7 @@ impl<'a> Parser<'a> {
         Self { allocator, source }
     }
 
-    /// Front matter is not handled here: callers strip it before parsing.
+    /// A leading BOM is not handled here: callers strip it before parsing.
     ///
     /// # Errors
     ///
@@ -39,6 +40,7 @@ impl<'a> Parser<'a> {
         }
         // About one node per 16 bytes: the median of 994 real-world HTML and Angular templates (vscode, mdn-content, ecosystem-ci).
         // Vue SFCs are sparser (a `<script>` is one text node); reserving too much costs less than growing in the arena.
+        // TODO: Update this for XML
         let mut nodes = ArenaVec::with_capacity_in(self.source.len() / 16 + 1, &self.allocator);
         nodes.push(Node {
             kind: NodeKind::Document,
@@ -54,10 +56,12 @@ impl<'a> Parser<'a> {
     }
 }
 
-struct Open<'a> {
+struct Open {
     id: NodeId,
-    /// The tag name as written, for matching end tags; empty for a braced one.
-    name: &'a str,
+    name: Span,
+    start_tag: Span,
+    /// The kinds of child seen so far.
+    kinds: ContentKinds,
 }
 
 struct Builder<'a> {
@@ -67,7 +71,7 @@ struct Builder<'a> {
     bytes: &'a [u8],
     base_parent: NodeId,
     pos: usize,
-    stack: Vec<Open<'a>>,
+    stack: Vec<Open>,
     nodes: ArenaVec<'a, Node<'a>>,
     /// root has been read (closed or self-closing).
     root_seen: bool,
@@ -171,7 +175,22 @@ impl<'a> Builder<'a> {
 
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
-        error(DiagnosticKind::MisplacedDocType, span(self.pos, self.pos))
+        let at = self.pos;
+        let Some(&byte) = self.bytes.get(at) else {
+            let open = self.stack.last().unwrap();
+            return error(DiagnosticKind::UnclosedElement, open.start_tag);
+        };
+        match byte {
+            b'<' => self.markup(),
+            _ => error(DiagnosticKind::MisplacedDocType, span(self.pos, self.pos)),
+        }
+    }
+
+    /// Records a kind of child in the innermost open element.
+    fn note(&mut self, kind: ContentKinds) {
+        if let Some(open) = self.stack.last_mut() {
+            open.kinds.insert(kind);
+        }
     }
 }
 
@@ -181,8 +200,21 @@ mod tests {
 
     #[test]
     fn errors() {
-        use DiagnosticKind::*;
-        for (source, kind, (start, end)) in [("", DiagnosticKind::MissingRoot, (0, 0))] {
+        for (source, kind, (start, end)) in [
+            ("<a></", DiagnosticKind::UnterminatedEndTag, (3, 5)),
+            ("<a></a", DiagnosticKind::UnterminatedEndTag, (3, 6)),
+            ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
+            ("</a>", DiagnosticKind::UnexpectedEndTag, (0, 4)),
+            ("<a/></a >", DiagnosticKind::UnexpectedEndTag, (4, 9)),
+            ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
+            ("< /a>", DiagnosticKind::InvalidName, (2, 3)),
+            ("<a>< /a>", DiagnosticKind::InvalidName, (5, 6)),
+            ("<a></ >", DiagnosticKind::InvalidName, (6, 7)),
+            ("<a></a $>", DiagnosticKind::InvalidName, (7, 8)),
+            ("", DiagnosticKind::MissingRoot, (0, 0)),
+            ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
+            ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
+        ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
             assert_eq!(

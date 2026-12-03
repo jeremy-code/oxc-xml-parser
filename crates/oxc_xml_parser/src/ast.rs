@@ -97,7 +97,7 @@ pub struct XmlDeclaration<'a> {
 #[derive(Debug)]
 pub struct Element<'a> {
     /// The tag name as written.
-    pub name: Span,
+    pub name: Name,
     pub attributes: ArenaVec<'a, Attribute>,
     /// `<name …>`, including the `/>` when written.
     pub start_tag: Span,
@@ -298,7 +298,7 @@ pub enum ReferenceKind {
 const _: () = {
     assert!(size_of::<Node<'static>>() == 72);
     assert!(size_of::<NodeKind<'static>>() == 48);
-    assert!(size_of::<Element<'static>>() == 64);
+    assert!(size_of::<Element<'static>>() == 72);
     assert!(size_of::<Attribute>() == 24);
     assert!(size_of::<Text>() == 12);
     assert!(size_of::<Comment>() == 8);
