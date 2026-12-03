@@ -25,7 +25,7 @@ impl Builder<'_> {
         }
         let name = self.expect_name()?.span;
         self.pos = self.skip_ws_2(self.pos);
-        match self.bytes.get(self.pos) {
+        match self.byte(self.pos) {
             Some(b'>') => {}
             None => {
                 return error(DiagnosticKind::UnterminatedEndTag, span(start, name.end as usize));
@@ -67,13 +67,13 @@ impl Builder<'_> {
         let mut attributes = ArenaVec::new_in(&self.allocator);
         let self_closing = loop {
             let separated = self.skip_ws();
-            match self.bytes.get(self.pos) {
+            match self.byte(self.pos) {
                 None => return Err(unterminated),
                 Some(b'>') => {
                     self.pos += 1;
                     break false;
                 }
-                Some(b'/') => match self.bytes.get(self.pos + 1) {
+                Some(b'/') => match self.byte(self.pos + 1) {
                     Some(b'>') => {
                         self.pos += 2;
                         break true;
@@ -124,7 +124,7 @@ impl Builder<'_> {
             return error(DiagnosticKind::InvalidAttribute, name.span);
         }
         self.pos = self.skip_ws_2(self.pos);
-        match self.bytes.get(self.pos) {
+        match self.byte(self.pos) {
             None => return Err(unterminated),
             Some(b'=') => {}
             Some(_) => {
@@ -135,7 +135,7 @@ impl Builder<'_> {
             }
         }
         self.pos = self.skip_ws_2(self.pos + 1);
-        let Some(&byte) = self.bytes.get(self.pos) else { return Err(unterminated) };
+        let Some(byte) = self.byte(self.pos) else { return Err(unterminated) };
         let Some(quote) = Quote::from_byte(byte) else {
             return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));
         };

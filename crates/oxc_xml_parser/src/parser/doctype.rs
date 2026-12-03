@@ -44,7 +44,7 @@ impl Builder<'_> {
         };
         self.pos = self.skip_ws_2(self.pos);
 
-        let internal_subset = if self.bytes.get(self.pos) == Some(&b'[') {
+        let internal_subset = if self.byte(self.pos) == Some(b'[') {
             let open = self.pos + 1;
             let close = self.scan_subset(open).ok_or(unterminated)?;
             self.pos = self.skip_ws_2(close + 1);
@@ -53,7 +53,7 @@ impl Builder<'_> {
             None
         };
 
-        if self.bytes.get(self.pos) != Some(&b'>') {
+        if self.byte(self.pos) != Some(b'>') {
             return doctype_stop(self.source, self.pos, unterminated);
         }
         self.pos += 1;
@@ -79,7 +79,7 @@ impl Builder<'_> {
 
     /// A quoted literal, without the whitespace after it.
     fn literal(&mut self, unterminated: Diagnostic) -> PResult<Quoted> {
-        let quote = self.bytes.get(self.pos).copied().and_then(Quote::from_byte);
+        let quote = self.byte(self.pos).and_then(Quote::from_byte);
         let Some(quote) = quote else {
             return doctype_stop(self.source, self.pos, unterminated);
         };

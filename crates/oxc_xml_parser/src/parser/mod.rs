@@ -107,6 +107,10 @@ impl<'a> Builder<'a> {
 
     // --- Scanning helpers
 
+    fn byte(&self, at: usize) -> Option<u8> {
+        self.bytes.get(at).copied()
+    }
+
     /// The first offset from `at` whose byte fails `pred`.
     fn skip(&self, at: usize, mut pred: impl FnMut(u8) -> bool) -> usize {
         self.bytes[at..].iter().position(|&b| !pred(b)).map_or(self.bytes.len(), |i| at + i)
@@ -151,7 +155,7 @@ impl<'a> Builder<'a> {
     fn document_level(&mut self) -> PResult<bool> {
         self.pos = self.skip_ws_2(self.pos);
         let at = self.pos;
-        let Some(&byte) = self.bytes.get(at) else {
+        let Some(byte) = self.byte(at) else {
             if self.root_seen {
                 return Ok(false);
             }
@@ -170,7 +174,7 @@ impl<'a> Builder<'a> {
 
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
-        let Some(&byte) = self.bytes.get(self.pos) else {
+        let Some(byte) = self.byte(self.pos) else {
             return error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag);
         };
         match byte {

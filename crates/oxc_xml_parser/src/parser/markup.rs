@@ -20,7 +20,7 @@ impl Builder<'_> {
     /// A `<` construct: a tag, comment, processing instruction, declaration or CDATA.
     pub(super) fn markup(&mut self, in_element: bool) -> PResult<()> {
         let start = self.pos;
-        match self.bytes.get(start + 1) {
+        match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
             Some(b'?') => self.processing_instruction_or_declaration(),
             Some(b'!') => self.declaration(in_element),

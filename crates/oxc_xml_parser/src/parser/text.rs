@@ -52,8 +52,8 @@ impl Builder<'_> {
         let start = self.pos;
         let at = start + 1;
 
-        let (kind, end) = if self.bytes.get(at) == Some(&b'#') {
-            let hex = self.bytes.get(at + 1) == Some(&b'x');
+        let (kind, end) = if self.byte(at) == Some(b'#') {
+            let hex = self.byte(at + 1) == Some(b'x');
             let digits = at + 1 + usize::from(hex);
             let count = self.bytes[digits..]
                 .iter()
@@ -71,7 +71,7 @@ impl Builder<'_> {
         } else {
             return error(DiagnosticKind::InvalidReference, span(start, start + 1));
         };
-        if self.bytes.get(end) != Some(&b';') {
+        if self.byte(end) != Some(b';') {
             return error(DiagnosticKind::InvalidReference, span(start, start + 1));
         }
         let end = end + 1;
