@@ -6,7 +6,7 @@ pub const fn is_whitespace_char(byte: u8) -> bool {
 }
 
 /// [NameStartChar](https://www.w3.org/TR/xml/#NT-NameStartChar)
-/// https://github.com/tafia/quick-xml/blob/0d9c63625c4ba13fd2fea253c7f9e20d0c6226a6/src/se/mod.rs#L515
+/// <https://github.com/tafia/quick-xml/blob/0d9c63625c4ba13fd2fea253c7f9e20d0c6226a6/src/se/mod.rs#L515>
 #[inline]
 pub const fn is_name_start_char(c: char) -> bool {
     matches!(c,
