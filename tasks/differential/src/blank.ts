@@ -13,20 +13,22 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import plugin from "@prettier/plugin-xml";
-import { generate, rng } from "./gen.ts";
-import { formatDocument } from "./genfmt.ts";
-import { astOf, normalizeEol } from "./m5.ts";
-import { compare, ours as sigOurs } from "./oracle.ts";
+import { generate, rng } from "../src/gen.ts";
+import { formatDocument } from "../src/genfmt.ts";
+import { astOf, normalizeEol } from "../src/m5.ts";
+import { compare, ours as sigOurs } from "../src/oracle.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 type Ast = Record<string, any>;
 
 const sources: string[] = [];
 const dir = resolve(root, "crates/oxc_xml_parser/tests/fixtures/xml");
-for (const f of readdirSync(dir).filter((f) => f.endsWith(".xml"))) sources.push(normalizeEol(readFileSync(resolve(dir, f), "utf8")));
+for (const f of readdirSync(dir).filter((f) => f.endsWith(".xml")))
+  sources.push(normalizeEol(readFileSync(resolve(dir, f), "utf8")));
 const [count = "2000", seed = "0"] = process.argv.slice(2);
 const r = rng(Number(seed));
-for (let i = 0; i < Number(count); i++) sources.push(normalizeEol(i % 2 ? generate(r) : formatDocument(r)));
+for (let i = 0; i < Number(count); i++)
+  sources.push(normalizeEol(i % 2 ? generate(r) : formatDocument(r)));
 
 // Keep documents where both parsers agree on the tree.
 const sigs = sigOurs(sources);
@@ -38,12 +40,19 @@ let unpaired = 0;
 const bad: string[] = [];
 
 /** The plugin's fragments of one element content, as [startOffset, endOffset, startLine, endLine] in source order. */
-function oracleFragments(content: Ast): { start: number; startLine: number; endLine: number }[] {
+function oracleFragments(
+  content: Ast,
+): { start: number; startLine: number; endLine: number }[] {
   const out: { start: number; startLine: number; endLine: number }[] = [];
-  const add = (start: number, startLine: number, endLine: number) => out.push({ start, startLine, endLine });
-  for (const t of content.Comment.concat(content.PROCESSING_INSTRUCTION)) add(t.startOffset, t.startLine, t.endLine);
-  for (const c of content.chardata) if (c.TEXT) add(c.location.startOffset, c.location.startLine, c.location.endLine);
-  for (const e of content.element.concat(content.reference)) add(e.location.startOffset, e.location.startLine, e.location.endLine);
+  const add = (start: number, startLine: number, endLine: number) =>
+    out.push({ start, startLine, endLine });
+  for (const t of content.Comment.concat(content.PROCESSING_INSTRUCTION))
+    add(t.startOffset, t.startLine, t.endLine);
+  for (const c of content.chardata)
+    if (c.TEXT)
+      add(c.location.startOffset, c.location.startLine, c.location.endLine);
+  for (const e of content.element.concat(content.reference))
+    add(e.location.startOffset, e.location.startLine, e.location.endLine);
   return out.sort((a, b) => a.start - b.start);
 }
 
@@ -67,25 +76,35 @@ function walk(source: string, ast: Ast, cst: Ast, label: string) {
         if (b.k === "t") ours = b.leading === "blank";
         else {
           const between = kids[kids.indexOf(a) + 1];
-          if (between !== b && isWsText(between)) ours = between.leading === "blank";
+          if (between !== b && isWsText(between))
+            ours = between.leading === "blank";
         }
       }
       const theirs = oracle[i].startLine - oracle[i - 1].endLine >= 2;
       pairs++;
       if (theirs) blank++;
-      if (ours !== theirs) bad.push(`${label}: ${JSON.stringify(source.slice(Math.max(0, text(a) ? a.span[0] : 0), b.span[1] + 20))} ours=${ours} plugin=${theirs}`);
+      if (ours !== theirs)
+        bad.push(
+          `${label}: ${JSON.stringify(source.slice(Math.max(0, text(a) ? a.span[0] : 0), b.span[1] + 20))} ours=${ours} plugin=${theirs}`,
+        );
     }
-  }
-  else if (!hasCdata) unpaired++;
+  } else if (!hasCdata) unpaired++;
   // recurse into element children, pairing by order (both sides list elements in source order)
   const elems = ast.children.filter((c: Ast) => c.k === "el");
-  const cstElems = [...cst.content.element].sort((x: Ast, y: Ast) => x.location.startOffset - y.location.startOffset);
+  const cstElems = [...cst.content.element].sort(
+    (x: Ast, y: Ast) => x.location.startOffset - y.location.startOffset,
+  );
   elems.forEach((e: Ast, i: number) => walk(source, e, cstElems[i], label));
 }
 
 sources.forEach((source, i) => {
   const ast = asts[i];
-  if (typeof ast === "string" || !sigs[i].ok || compare(source, sigs[i]).length > 0) return;
+  if (
+    typeof ast === "string" ||
+    !sigs[i].ok ||
+    compare(source, sigs[i]).length > 0
+  )
+    return;
   let cst: Ast;
   try {
     cst = (plugin as any).parsers.xml.parse(source);
@@ -96,6 +115,8 @@ sources.forEach((source, i) => {
   const el = ast.children.find((c: Ast) => c.k === "el");
   if (el && cst.element) walk(source, el, cst.element, `#${i}`);
 });
-console.log(`${docs} documents, ${pairs} sibling pairs (${blank} blank), ${bad.length} disagreements, ${unpaired} elements whose fragment lists differ in length`);
+console.log(
+  `${docs} documents, ${pairs} sibling pairs (${blank} blank), ${bad.length} disagreements, ${unpaired} elements whose fragment lists differ in length`,
+);
 console.log(bad.slice(0, 8).join("\n"));
 process.exitCode = bad.length ? 1 : 0;

@@ -13,13 +13,22 @@ type Ast = Record<string, any>;
 
 /** The formatter decisions this rebuild makes from the source text, since the AST does not carry them. */
 export const DECISIONS = {
-  "chardata-split": "A Text node becomes SEA_WS (leading ( |\\t|\\n|\\r\\n)+) then TEXT (the rest), as the oracle's lexer does; a lone CR is TEXT.",
-  "xml-decl-open": "XMLDeclOpen is `<?xml` plus the one whitespace character after it, read from the source.",
-  "external-id-keywords": "SYSTEM / PUBLIC are exact upper case in both parsers, so they are written, not stored.",
+  "chardata-split":
+    "A Text node becomes SEA_WS (leading ( |\\t|\\n|\\r\\n)+) then TEXT (the rest), as the oracle's lexer does; a lone CR is TEXT.",
+  "xml-decl-open":
+    "XMLDeclOpen is `<?xml` plus the one whitespace character after it, read from the source.",
+  "external-id-keywords":
+    "SYSTEM / PUBLIC are exact upper case in both parsers, so they are written, not stored.",
   "equals-image": "EQUALS is always `=`; whitespace around it is not kept.",
 };
 
+let test: boolean = false;
+
 export function rebuild(source: string, ast: Ast): Ast {
+  if (test === false) {
+    console.log(JSON.stringify(ast));
+    test = true;
+  }
   const bytes = Buffer.from(source, "utf8");
   // byte offset -> UTF-16 offset, for character boundaries
   const toUnit = new Uint32Array(bytes.length + 1);
@@ -36,7 +45,8 @@ export function rebuild(source: string, ast: Ast): Ast {
   }
   // line starts: offsets after each `\n`
   const lineStarts = [0];
-  for (let i = 0; i < source.length; i++) if (source[i] === "\n") lineStarts.push(i + 1);
+  for (let i = 0; i < source.length; i++)
+    if (source[i] === "\n") lineStarts.push(i + 1);
   const lineOf = (offset: number): number => {
     let lo = 0;
     let hi = lineStarts.length - 1;
@@ -91,9 +101,20 @@ export function rebuild(source: string, ast: Ast): Ast {
     const raw = source.slice(s, e);
     const lead = /^( |\t|\n|\r\n)+/.exec(raw)?.[0] ?? "";
     const out: Ast[] = [];
-    if (lead) out.push({ name: "chardata", SEA_WS: lead, TEXT: null, location: loc(s, s + lead.length) });
+    if (lead)
+      out.push({
+        name: "chardata",
+        SEA_WS: lead,
+        TEXT: null,
+        location: loc(s, s + lead.length),
+      });
     if (raw.length > lead.length) {
-      out.push({ name: "chardata", SEA_WS: null, TEXT: raw.slice(lead.length), location: loc(s + lead.length, e) });
+      out.push({
+        name: "chardata",
+        SEA_WS: null,
+        TEXT: raw.slice(lead.length),
+        location: loc(s + lead.length, e),
+      });
     }
     return out;
   };
@@ -124,7 +145,9 @@ export function rebuild(source: string, ast: Ast): Ast {
           c.CData.push(tokenOf("CData", child.span));
           break;
         case "pi":
-          c.PROCESSING_INSTRUCTION.push(tokenOf("PROCESSING_INSTRUCTION", child.span));
+          c.PROCESSING_INSTRUCTION.push(
+            tokenOf("PROCESSING_INSTRUCTION", child.span),
+          );
           break;
         case "el":
           c.element.push(element(child));
@@ -216,8 +239,9 @@ export function rebuild(source: string, ast: Ast): Ast {
           name: "docTypeDecl",
           DocType: "<!DOCTYPE",
           Name: slice(child.name),
-          externalID: ext
-            ? {
+          externalID:
+            ext ?
+              {
                 name: "externalID",
                 Public: ext.public ? "PUBLIC" : null,
                 PubIDLiteral: ext.public ? literal(ext.public) : null,

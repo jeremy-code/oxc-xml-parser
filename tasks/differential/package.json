@@ -2,6 +2,10 @@
   "name": "differential",
   "private": true,
   "type": "module",
+  "scripts": {
+    "compare": "node ./src/compare.ts",
+    "run": "node ./src/run.ts"
+  },
   "engines": {
     "node": ">=22.18"
   },

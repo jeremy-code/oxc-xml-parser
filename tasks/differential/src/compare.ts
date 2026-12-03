@@ -11,25 +11,41 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ours } from "./oracle.ts";
+import { ROOT_DIR } from "./constants.ts";
 
 const [rev, ...files] = process.argv.slice(2);
 if (!rev || files.length === 0) {
   console.error("usage: node compare.ts <rev> <file>...");
   process.exit(2);
 }
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const work = mkdtempSync(join(tmpdir(), "oxc-xml-compare-"));
 const tree = join(work, "tree");
 
 try {
-  execFileSync("git", ["worktree", "add", "--detach", tree, rev], { cwd: root, stdio: "ignore" });
+  execFileSync("git", ["worktree", "add", "--detach", tree, rev], {
+    cwd: ROOT_DIR,
+    stdio: "ignore",
+  });
   const build = (cwd: string, target: string) => {
-    const run = spawnSync("cargo", ["build", "-q", "-p", "sig", "--target-dir", target, ...(process.env.CARGO_ARGS?.split(" ").filter(Boolean) ?? [])], { cwd, stdio: "inherit" });
-    if (run.status !== 0) throw new Error(`cargo build -p sig failed in ${cwd}`);
+    const run = spawnSync(
+      "cargo",
+      [
+        "build",
+        "-q",
+        "-p",
+        "sig",
+        "--target-dir",
+        target,
+        ...(process.env.CARGO_ARGS?.split(" ").filter(Boolean) ?? []),
+      ],
+      { cwd, stdio: "inherit" },
+    );
+    if (run.status !== 0)
+      throw new Error(`cargo build -p sig failed in ${cwd}`);
     return join(target, "debug/sig-batch");
   };
   const before = build(tree, join(work, "target-before"));
-  const after = build(root, join(work, "target-after"));
+  const after = build(ROOT_DIR, join(work, "target-after"));
 
   const sources = files.map((f) => readFileSync(f, "utf8"));
   const was = ours(sources, before);
@@ -38,8 +54,10 @@ try {
   files.forEach((file, i) => {
     const [a, b] = [was[i], now[i]];
     if (a.ok && !b.ok) console.log(`NOW FAILS    ${file}: ${b.error}`);
-    else if (!a.ok && b.ok) console.log(`NOW PARSES   ${file} (was: ${a.error})`);
-    else if (a.ok && b.ok && JSON.stringify(a.sig) !== JSON.stringify(b.sig)) console.log(`READS DIFFERENTLY ${file}`);
+    else if (!a.ok && b.ok)
+      console.log(`NOW PARSES   ${file} (was: ${a.error})`);
+    else if (a.ok && b.ok && JSON.stringify(a.sig) !== JSON.stringify(b.sig))
+      console.log(`READS DIFFERENTLY ${file}`);
     else return;
     changed++;
   });
@@ -47,7 +65,10 @@ try {
   process.exitCode = changed ? 1 : 0;
 } finally {
   try {
-    execFileSync("git", ["worktree", "remove", "--force", tree], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["worktree", "remove", "--force", tree], {
+      cwd: ROOT_DIR,
+      stdio: "ignore",
+    });
   } catch {}
   rmSync(work, { recursive: true, force: true });
 }
