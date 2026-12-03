@@ -23,7 +23,7 @@ probe source:
 
 # The differential comparison on real files.
 differential-files +files:
-    node tasks/differential/run.ts --files {{ files }}
+    node tasks/differential/src/run.ts --files {{ files }}
 
 # What a parser change does to real files: this tree against `rev`, file by file.
 compare rev +files:
@@ -37,4 +37,9 @@ formatter count="2000" seed="0" shaped="1500":
 # Open question 4: the AST's blank-line facts against the plugin's `startLine - endLine >= 2` rule.
 blank count="6000" seed="0":
     cargo build -q -p sig
-    node tasks/differential/src/blank.ts {{ count }} {{ seed }}
+    node tasks/differential/blank.ts {{ count }} {{ seed }}
+
+# The W3C XML Conformance Test Suite (xmlts20031210.zip, its `xmlconf` directory) against the parser, oracle and norm. See CONFORMANCE.md.
+conformance xmlconf:
+    cargo build -q -p sig
+    XMLCONF={{ xmlconf }} node tasks/differential/conformance.ts --check
