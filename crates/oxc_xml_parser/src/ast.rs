@@ -300,4 +300,9 @@ const _: () = {
     assert!(size_of::<NodeKind<'static>>() == 48);
     assert!(size_of::<Element<'static>>() == 64);
     assert!(size_of::<Attribute>() == 24);
+    assert!(size_of::<Text>() == 12);
+    assert!(size_of::<Comment>() == 8);
+    assert!(size_of::<Cdata>() == 8);
+    assert!(size_of::<ProcessingInstruction>() == 8);
+    assert!(size_of::<Reference>() == 1);
 };
