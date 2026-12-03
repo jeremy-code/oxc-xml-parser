@@ -1,32 +1,111 @@
 # oxc-xml-parser
 
-## Parser implementation
+This parser is based on the implementation of [`@prettier/plugin-xml`](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79) and [`@xml-tools/parser`](https://github.com/SAP/app-studio-toolkit/tree/main/projects/xml-tools/packages/parser) which are licensed under [MIT](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/LICENSE) and [Apache 2.0](https://github.com/SAP/app-studio-toolkit/blob/main/LICENSE), respectively.
 
-@xml-tools/parser distinguishes between two variants: "document" and "content". They correspond to the following in this AST:
+## High-level goals
 
-### Document
+- Children should be able to be iterated through in source order; Prettier must [sort element fragments by offset to do this](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L459).
+- Should adhere to the [XML 1.0 (fifth edition)](https://www.w3.org/TR/xml/) standard
 
-- XmlDeclaration `<?xml`
-- DocType `<!DOCTYPE`
-- Element
-- Comment `<!--`
-- ProcessingIntruction `<?`
-- Text (whitespace-only)
+## AST
 
-### Content
+`@prettier/plugin-xml` uses a [simplified AST representation](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/src/parser.js) derived from `@xml-tools/parser`'s CST. Prettier's simplified AST has ten nodes; this parser has nine.
 
-- Element
-- Text (with or without whitespace)
-- Reference `&*;` `%*;`
-- CDATA
-- ProcessingInstruction `<?`
-- Comment
+A table of the corresponding AST nodes for the three trees is shown:
 
-Since our AST doesn't have a separate type for whitespace, `skip_ws` will be used when appropriate in the document level. An observation you can gleam from this is that, excluding whitespace, all top-level nodes will be of format `<...>` (i.e. [markup](https://www.w3.org/TR/xml/#dt-markup) or [comments](https://www.w3.org/TR/xml/#dt-comment)). These nodes will be parsed in `Builder::markup`.
+<table><thead>
+  <tr>
+    <th>@prettier/plugin-xml</th>
+    <th>@xml-tools/parser</th>
+    <th>oxc-xml-parser</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>attribute</td>
+    <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L142">attribute</a></td>
+    <td>Attribute[2]</td>
+  </tr>
+  <tr>
+    <td rowspan="2">chardata</td>
+    <td>TEXT</td>
+    <td rowspan="2">Text[3]</td>
+  </tr>
+  <tr>
+    <td>SEA_WS</td>
+  </tr>
+  <tr>
+    <td rowspan="2">content</td>
+    <td rowspan="2"><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L87">content</a></td>
+    <td>Cdata</td>
+  </tr>
+  <tr>
+    <td>*[1]</td>
+  </tr>
+  <tr>
+    <td>docTypeDecl</td>
+    <td>DocType</td>
+    <td>DocType</td>
+  </tr>
+  <tr>
+    <td>document</td>
+    <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L16">document</a></td>
+    <td>Document</td>
+  </tr>
+  <tr>
+    <td>element</td>
+    <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L100">element</a></td>
+    <td>Element</td>
+  </tr>
+  <tr>
+    <td>externalId</td>
+    <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L64">externalID</a></td>
+    <td>ExternalId[2]</td>
+  </tr>
+  <tr>
+    <td rowspan="3">misc</td>
+    <td>Comment</td>
+    <td>Comment</td>
+  </tr>
+  <tr>
+    <td>PROCESSING_INSTRUCTION</td>
+    <td>ProcessingInstruction</td>
+  </tr>
+  <tr>
+    <td>SEA_WS</td>
+    <td>*[3]</td>
+  </tr>
+  <tr>
+    <td>prolog</td>
+    <td>XMLDeclOpen</td>
+    <td>XmlDeclaration</td>
+  </tr>
+  <tr>
+    <td rowspan="2">reference</td>
+    <td>CharRef</td>
+    <td rowspan="2">Reference[4]</td>
+  </tr>
+  <tr>
+    <td>EntityRef</td>
+  </tr>
+</tbody>
+</table>
 
-These nodes will need special handling:
+### Notes
 
-- XmlDeclaration:
-- CDATA - It can appear only as content despite being of format `<...>`. `Builder::markup` should accept an `in_element` argument and throw if it is false (i.e. called at `document_level`).
+1. `content` (which is a node consisting of any of the following: `Cdata`, `Comment`, `chardata`, `element`, `PROCESSING_INSTRUCTION`, `reference`) no longer exists. Instead, a state machine that follows [the grammar in @xml-tools/parser](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L16-L38) will be used. `Builder::stack` will keep track of the current open element. When the stack is empty, `Builder::document_level()` will parse the following nodes, `XmlDeclaration`, `DocType`, `Element` (root), `Comment`, `ProcessingInstruction`, skipping whitespace. According to the XML specification, there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root); it follows that all nodes of type `content` (i.e. parsed by `Builder::content()`) can only exist in this root. An observation you can gleam from this is that the only nodes that can exist in both the document level and the content level are of format `<...>` (i.e. [markup](https://www.w3.org/TR/xml/#dt-markup) or [comments](https://www.w3.org/TR/xml/#dt-comment)). These nodes will be parsed in `Builder::markup()`. Since CData can appear only as `content` despite being of format `<...>`, `Builder::markup()` should accept an `in_element` argument and throw if it is false (i.e. called at `document_level`).
 
-According to the XML specification, there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root). Since content can only appear inside an element, it follows that this root element contains all non-whitespace text, references, and CDATA.
+2. `attribute` and `externalID` will not be nodes in this tree. `Attribute` will must be a member of either [`Element`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L114) or [`XmlDeclaration`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L43). `externalID` will be a member of `DocType`.
+
+3. Text and whitespace will be stored as one node: `Text`, with members `content`, `leading`, `trailing`, as is `oxc-htmlish-parser`. Whitespace-only text has a zero-width span for content. This is necessary as [all whitespace has meaning in XML](https://www.w3.org/TR/xml/#sec-white-space). However, whitespace in the document level will be ignored as "\[t]he root element of any document is considered to have signaled no intentions as regards application space handling."
+
+4. References are their own node, as [prettier formats them as their own fragments](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L340-L351).
+
+## Changes to `oxc-htmlish-parser`
+
+- Since prettier can keep [at most one blank line between siblings](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L507), an additional `Whitespace::BlankLink` will denote two or more line breaks.
+- Since prettier makes formatting decisions [based on the kinds of content that can exist within an element](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L476-L500), a [bit field](https://en.wikipedia.org/wiki/Bit_field) can be used to store whatever children exist in an element. This will correspond to one byte and map to the different values of `content`: `TEXT`, `WHITESPACE`, `REFERENCE`, `CDATA`, `COMMENT`, `PI`, `ELEMENT`.
+- `AttributeValue` will be rename to `Quoted` since the XML standard considers literal data to be "any quoted string" and to represent internal entities, attributes, and external identifiers (`DocType::external_id`).
+- `Element::span()` will return the span corresponding to the text directly between the start and end tags of that element, so that [embedded text can be formatted with specific parsers](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/embed.js).
+- [Names](https://www.w3.org/TR/xml/#NT-Names) (e.g. `html:table`) are parsed with XML rules. The first character must be a [`NameStartChar`](https://www.w3.org/TR/xml/#NT-NameStartChar) and the following characters must be a [`NameChar`](https://www.w3.org/TR/xml/#NT-NameChar). Per [Common Syntactic Constructs](https://www.w3.org/TR/xml/#sec-common-syn), If a colon separates a name, it will denote the separator between the namespace and the local name.
+- [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a` unlike WHATWG which also includes CR.
