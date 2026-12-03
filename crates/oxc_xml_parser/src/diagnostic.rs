@@ -30,8 +30,6 @@ pub enum DiagnosticKind {
     UnterminatedStartTag,
     UnterminatedEndTag,
     UnterminatedAttributeValue,
-    /// A `/` that no `>` follows in a start tag, or a quote in an attribute name.
-    UnexpectedCharacterInTag,
     /// An end tag with no open element to close,
     /// or one that would close an element whose end tag cannot be omitted.
     UnexpectedEndTag,
@@ -74,7 +72,6 @@ impl Display for Diagnostic {
             DiagnosticKind::UnterminatedEndTag => "unterminated end tag",
             DiagnosticKind::MismatchedEndTag => "mismatched end tag",
             DiagnosticKind::UnterminatedAttributeValue => "unterminated attribute value",
-            DiagnosticKind::UnexpectedCharacterInTag => "unexpected character in tag",
             DiagnosticKind::UnexpectedEndTag => "unexpected end tag",
             DiagnosticKind::InvalidAttribute => "invalid attribute",
             DiagnosticKind::InvalidName => "invalid name",

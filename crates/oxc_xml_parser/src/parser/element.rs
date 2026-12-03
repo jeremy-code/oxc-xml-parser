@@ -33,18 +33,18 @@ impl Builder<'_> {
         }
         self.pos += 1;
         let tag = span(start, self.pos);
-        let Some(frame) = self.stack.last() else {
+        let Some(open) = self.stack.last() else {
             return error(DiagnosticKind::UnexpectedEndTag, tag);
         };
-        if frame.name.slice(self.source) != name.slice(self.source) {
+        if open.name.slice(self.source) != name.slice(self.source) {
             return error(DiagnosticKind::MismatchedEndTag, name);
         }
-        let frame = self.stack.pop().unwrap();
-        let node = &mut self.nodes[frame.id.index()];
+        let open = self.stack.pop().unwrap();
+        let node = &mut self.nodes[open.id.index()];
         node.span.end = tag.end;
         if let NodeKind::Element(element) = &mut node.kind {
             element.end_tag = Some(EndTag { span: tag, name });
-            element.kinds = frame.kinds;
+            element.kinds = open.kinds;
         }
         if self.stack.is_empty() {
             self.root_seen = true;

@@ -183,20 +183,18 @@ impl<'a> Builder<'a> {
 
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
-        let Some(byte) = self.byte(self.pos) else {
-            return error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag);
-        };
-        match byte {
-            b'&' => self.reference(),
-            b'<' => self.markup(true),
-            _ => self.text(),
+        match self.byte(self.pos) {
+            Some(b'&') => self.reference(),
+            Some(b'<') => self.markup(true),
+            Some(_) => self.text(),
+            None => error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag),
         }
     }
 
     /// Records a kind of child in the innermost open element.
     fn note(&mut self, kind: ContentKinds) {
-        if let Some(frame) = self.stack.last_mut() {
-            frame.kinds.insert(kind);
+        if let Some(open) = self.stack.last_mut() {
+            open.kinds.insert(kind);
         }
     }
 }
@@ -222,7 +220,6 @@ mod tests {
             ("<a></", DiagnosticKind::UnterminatedEndTag, (3, 5)),
             ("<a></a", DiagnosticKind::UnterminatedEndTag, (3, 6)),
             ("<a b=\"1>", DiagnosticKind::UnterminatedAttributeValue, (5, 6)),
-            // UnexpectedCharacterInTag
             ("</a>", DiagnosticKind::UnexpectedEndTag, (0, 4)),
             ("<a b/>", DiagnosticKind::InvalidAttribute, (3, 4)),
             ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
