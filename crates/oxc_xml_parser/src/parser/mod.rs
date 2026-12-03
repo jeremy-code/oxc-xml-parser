@@ -3,6 +3,7 @@
 //! One pass over the bytes builds the tree directly; there is no token stream.
 
 mod error;
+mod markup;
 mod names;
 
 use memchr::{memchr, memmem};
@@ -12,8 +13,9 @@ use oxc_allocator::{Allocator, ArenaVec};
 use crate::{
     ast::*,
     diagnostic::{Diagnostic, DiagnosticKind},
-    parser::error::PResult,
+    parser::error::{PResult, error},
     span::{Span, span},
+    utils::is_whitespace_char,
 };
 
 pub struct Parser<'a> {
@@ -46,70 +48,10 @@ impl<'a> Parser<'a> {
             first_child: None,
             last_child: None,
         });
-        loop {
-            let mut builder = Builder::new(self.allocator, self.source, nodes);
-            match builder.run() {
-                Ok(()) => return Ok(Root { nodes: builder.nodes }),
-                Err(diagnostic) => return Err(diagnostic),
-            }
-        }
+        let mut builder = Builder::new(self.allocator, self.source, nodes);
+        builder.run()?;
+        Ok(Root { nodes: builder.nodes })
     }
-}
-
-/// Where a tag name ends, as in the HTML tokenizer: quotes, `<` and `=` are part of it.
-fn is_tag_name_end(b: u8) -> bool {
-    b.is_ascii_whitespace() || matches!(b, b'>' | b'/')
-}
-
-/// Where an attribute name ends, past its first character and whitespace: as a tag name, at `=`, or at a quote (an error then).
-fn ends_attribute_name(b: u8) -> bool {
-    matches!(b, b'>' | b'/' | b'=' | b'"' | b'\'')
-}
-
-impl Builder<'_> {
-    /// `[from, to)` without ASCII whitespace at its edges; empty at `to` for whitespace only.
-    fn trimmed(&self, from: usize, to: usize) -> Span {
-        let (lead, trail) = trim(&self.bytes[from..to]);
-        span(from + lead, from + lead.max(trail))
-    }
-}
-
-/// JS's `\s` and `trim()`: Unicode's White_Space without U+0085, and U+FEFF.
-fn is_js_space(c: char) -> bool {
-    (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
-}
-
-/// Past the JS whitespace at `from`.
-fn skip_js_space(s: &str, from: usize) -> usize {
-    s.len() - s[from..].trim_start_matches(is_js_space).len()
-}
-
-/// `range` of `s` without JS whitespace at its edges.
-fn trim_js(s: &str, (start, end): (usize, usize)) -> (usize, usize) {
-    let part = &s[start..end];
-    let lead = part.len() - part.trim_start_matches(is_js_space).len();
-    let trail = part.trim_end_matches(is_js_space).len();
-    (start + lead, start + lead.max(trail))
-}
-
-/// A letter, digit, `_` or `$`: what an Angular expression's identifier holds.
-fn is_identifier_part(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$')
-}
-
-/// `<` followed by a letter, `/`, `!` or `?` at `at`: a tag, a comment, a declaration or a processing instruction starts
-/// (Angular's `_isTagStart`).
-fn is_tag_start(bytes: &[u8], at: usize) -> bool {
-    bytes[at] == b'<'
-        && bytes
-            .get(at + 1)
-            .is_some_and(|b| b.is_ascii_alphabetic() || matches!(b, b'/' | b'!' | b'?'))
-}
-
-/// Where the leading ASCII whitespace of `bytes` ends and the trailing one starts.
-/// For whitespace-only input they cross (`(len, 0)`): the content is `lead..lead.max(trail)`.
-fn trim(bytes: &[u8]) -> (usize, usize) {
-    (bytes.len() - bytes.trim_ascii_start().len(), bytes.trim_ascii_end().len())
 }
 
 struct Open<'a> {
@@ -127,6 +69,8 @@ struct Builder<'a> {
     pos: usize,
     stack: Vec<Open<'a>>,
     nodes: ArenaVec<'a, Node<'a>>,
+    /// root has been read (closed or self-closing).
+    root_seen: bool,
 }
 
 impl<'a> Builder<'a> {
@@ -140,54 +84,23 @@ impl<'a> Builder<'a> {
             pos: 0,
             stack: vec![],
             nodes,
+            root_seen: false,
         }
     }
 
     fn run(&mut self) -> PResult<()> {
-        while self.pos < self.bytes.len() {
-            // The text stops at markup, or at the end
-            if !self.at_markup(self.pos) {
-                // self.text(self.bytes.len(), true)?;
-                if self.pos == self.bytes.len() {
-                    break;
+        loop {
+            if self.stack.is_empty() {
+                if !self.document_level()? {
+                    return Ok(());
                 }
+            } else {
+                self.content()?;
             }
-            // self.markup()?;
         }
-        while let Some(open) = self.stack.pop() {
-            self.close(&open, None, self.bytes.len());
-            continue;
-        }
-        Ok(())
-    }
-
-    /// Parses `[start, end)` as the children of `parent`, from scratch, with what the current position inherits.
-    /// Returns whether it parsed; if not, nothing was added.
-    fn parse_within(&mut self, parent: NodeId, start: usize, end: usize) -> bool {
-        let len = self.nodes.len();
-        let mut sub = Builder {
-            allocator: self.allocator,
-            source: self.source,
-            bytes: &self.source.as_bytes()[..end],
-            base_parent: parent,
-            pos: start,
-            stack: vec![],
-            nodes: std::mem::replace(&mut self.nodes, ArenaVec::new_in(&self.allocator)),
-        };
-        let parsed = sub.run().is_ok();
-        self.nodes = sub.nodes;
-        if !parsed {
-            self.nodes.truncate(len);
-            let parent = &mut self.nodes[parent.index()];
-            parent.first_child = None;
-            parent.last_child = None;
-        }
-        parsed
     }
 
     // --- Scanning helpers
-    // The hot ones inline, with their dialect-only paths split out and the dialect checks of `at_markup` kept out of line:
-    // grown by those, they stop inlining
 
     fn byte(&self, at: usize) -> Option<u8> {
         self.bytes.get(at).copied()
@@ -198,35 +111,9 @@ impl<'a> Builder<'a> {
         self.bytes[at..].iter().position(|&b| !pred(b)).map_or(self.bytes.len(), |i| at + i)
     }
 
-    /// The length of the whitespace at `at` in a tag or a block's head, 0 for none: ASCII whitespace, as in the HTML tokenizer;
-    /// in Angular also VT, U+000E–U+001F and NBSP, as its compiler reads them (DIVERGENCES.md#whitespace-in-tags).
-    fn ws_len(&self, at: usize) -> usize {
-        match self.byte(at) {
-            Some(b) if b.is_ascii_whitespace() => 1,
-            _ => 0,
-        }
-    }
-
     #[inline]
     fn skip_ws(&self, at: usize) -> usize {
-        self.skip(at, |b| b.is_ascii_whitespace())
-    }
-
-    /// The first offset from `at` that is whitespace or a byte `end` takes.
-    #[inline]
-    fn until_ws_or(&self, at: usize, end: impl Fn(u8) -> bool) -> usize {
-        self.skip(at, |b| !b.is_ascii_whitespace() && !end(b))
-    }
-
-    #[inline]
-    fn tag_name_end(&self, at: usize) -> usize {
-        self.until_ws_or(at, |b| matches!(b, b'>' | b'/'))
-    }
-
-    /// Where an end tag's name starts after `</` at `start`:
-    /// right there, as in the HTML tokenizer; past whitespace, as Vue's and Angular's compilers read it (DIVERGENCES.md#end-tag-after-whitespace).
-    fn end_tag_name_start(&self, start: usize) -> usize {
-        self.skip_ws(start + 2)
+        self.skip(at, |b| is_whitespace_char(b))
     }
 
     /// The offset of `pat` in `[from, limit)`.
@@ -239,18 +126,6 @@ impl<'a> Builder<'a> {
         .map(|i| from + i)
     }
 
-    fn starts_with_ci(&self, at: usize, pat: &str) -> bool {
-        self.bytes[at..].get(..pat.len()).is_some_and(|b| b.eq_ignore_ascii_case(pat.as_bytes()))
-    }
-
-    /// `<` followed by what can start markup; any other `<` is text.
-    /// In a Vue SFC, a void element's end tag (`</br>`) is text too: Vue drops it (DIVERGENCES.md#void-element-end-tags).
-    #[inline]
-    fn at_markup(&self, at: usize) -> bool {
-        is_tag_start(self.bytes, at)
-    }
-
-    /// What the current element's next child inherits.
     /// Where the next node goes.
     fn parent(&self) -> NodeId {
         self.stack.last().map_or(self.base_parent, |open| open.id)
@@ -279,27 +154,24 @@ impl<'a> Builder<'a> {
         id
     }
 
-    fn element_mut(&mut self, id: NodeId) -> &mut Element<'a> {
-        match &mut self.nodes[id.index()].kind {
-            NodeKind::Element(el) => el,
-            _ => unreachable!("`id` is an element's"),
-        }
+    /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
+    /// <https://www.w3.org/TR/xml/#sec-prolog-dtd>
+    fn document_level(&mut self) -> PResult<bool> {
+        self.pos = self.skip_ws(self.pos);
+        let at = self.pos;
+        let Some(_byte) = self.byte(at) else {
+            if self.root_seen {
+                return Ok(false);
+            }
+            return error(DiagnosticKind::MissingRoot, span(at, at));
+        };
+        self.markup()?;
+        Ok(true)
     }
 
-    /// `at` is where the element's content ends when it has no end tag.
-    fn close(&mut self, open: &Open<'a>, end_tag: Option<EndTag>, at: usize) {
-        self.element_mut(open.id).end_tag = end_tag;
-        let node = &mut self.nodes[open.id.index()];
-        let end = end_tag.map_or(at, |tag| tag.span.end as usize);
-        node.span = span(node.span.start as usize, end);
-    }
-
-    /// Closes the open elements from `stack[len]` up at `at`, without end tags.
-    fn close_down_to(&mut self, len: usize, at: usize) {
-        while self.stack.len() > len {
-            let open = self.stack.pop().expect("len < stack.len()");
-            self.close(&open, None, at);
-        }
+    /// One step inside an element: text, a reference or markup.
+    fn content(&mut self) -> PResult<()> {
+        error(DiagnosticKind::MisplacedDocType, span(self.pos, self.pos))
     }
 }
 
@@ -310,31 +182,14 @@ mod tests {
     #[test]
     fn errors() {
         use DiagnosticKind::*;
-        for (source, kind, at) in [
-            ("<!-- a", UnterminatedComment, 0),
-            ("<!x", UnterminatedComment, 0),
-            ("<![CDATA[ a", UnterminatedCdata, 0),
-            ("<!doctype html", UnterminatedDocType, 0),
-            ("<div", UnterminatedStartTag, 0),
-            ("</div", UnterminatedEndTag, 0),
-            ("<div a /* c", UnterminatedStartTag, 0),
-            // The comment runs past the `>`, to the end
-            ("<div // c>x</div>", UnterminatedStartTag, 0),
-            ("<a b='c>", UnterminatedAttributeValue, 5),
-            ("</div>", UnexpectedEndTag, 0),
-            ("<div><span></div>", UnexpectedEndTag, 11),
-            ("a<//>", UnexpectedEndTag, 1),
-            // An omitted element's end tag where WHATWG reads it with an error
-            ("<div></body>", UnexpectedEndTag, 5),
-            ("<p>x</p></head>", UnexpectedEndTag, 8),
-            ("<body></body></body>", UnexpectedEndTag, 13),
-            ("<html></html></body>", UnexpectedEndTag, 13),
-            ("</html></body>", UnexpectedEndTag, 7),
-            ("</head></head>", UnexpectedEndTag, 7),
-        ] {
+        for (source, kind, (start, end)) in [("", DiagnosticKind::MissingRoot, (0, 0))] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
-            assert_eq!((diagnostic.kind, diagnostic.span.start), (kind, at), "{source:?}");
+            assert_eq!(
+                (diagnostic.kind, diagnostic.span),
+                (kind, Span::new(start, end)),
+                "{source:?}"
+            );
             assert!(diagnostic.span.end as usize <= source.len(), "{source:?}");
         }
     }
