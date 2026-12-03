@@ -108,6 +108,15 @@ impl<'a> Builder<'a> {
 
     // --- Scanning helpers
 
+    /// The first offset from `at` whose byte fails `pred`.
+    fn skip(&self, at: usize, mut pred: impl FnMut(u8) -> bool) -> usize {
+        self.bytes[at..].iter().position(|&b| !pred(b)).map_or(self.bytes.len(), |i| at + i)
+    }
+
+    fn skip_ws_2(&self, at: usize) -> usize {
+        self.skip(at, |b| is_whitespace_char(b))
+    }
+
     #[inline]
     fn skip_ws(&mut self) -> bool {
         let before = self.pos;
@@ -141,7 +150,7 @@ impl<'a> Builder<'a> {
     /// One step outside the root element (`misc*`, root, `misc*`); `false` at the end of a complete document.
     /// https://www.w3.org/TR/xml/#sec-prolog-dtd
     fn document_level(&mut self) -> PResult<bool> {
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos);
         let at = self.pos;
         let Some(&byte) = self.bytes.get(at) else {
             if self.root_seen {

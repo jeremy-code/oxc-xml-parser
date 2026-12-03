@@ -24,7 +24,7 @@ impl Builder<'_> {
             return error(DiagnosticKind::UnterminatedEndTag, span(start, start + 2));
         }
         let name = self.expect_name()?.span;
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos);
         match self.bytes.get(self.pos) {
             Some(b'>') => {}
             None => {
@@ -123,7 +123,7 @@ impl Builder<'_> {
         if !separated {
             return error(DiagnosticKind::InvalidAttribute, name.span);
         }
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos);
         match self.bytes.get(self.pos) {
             None => return Err(unterminated),
             Some(b'=') => {}
@@ -134,8 +134,7 @@ impl Builder<'_> {
                 );
             }
         }
-        self.pos += 1;
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos + 1);
         let Some(&byte) = self.bytes.get(self.pos) else { return Err(unterminated) };
         let Some(quote) = Quote::from_byte(byte) else {
             return error(DiagnosticKind::InvalidAttribute, span(start, self.pos));

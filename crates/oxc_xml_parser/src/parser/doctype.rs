@@ -22,13 +22,12 @@ impl Builder<'_> {
         let start = self.pos;
         let unterminated =
             Diagnostic::new(DiagnosticKind::UnterminatedDocType, span(start, start + 9));
-        self.pos += 9;
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos + 9);
         if self.pos >= self.bytes.len() {
             return Err(unterminated);
         }
         let name = self.expect_name()?.span;
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos);
 
         let external_id = if self.keyword(b"SYSTEM") {
             self.required_ws(unterminated)?;
@@ -43,13 +42,12 @@ impl Builder<'_> {
         } else {
             None
         };
-        self.skip_ws();
+        self.pos = self.skip_ws_2(self.pos);
 
         let internal_subset = if self.bytes.get(self.pos) == Some(&b'[') {
             let open = self.pos + 1;
             let close = self.scan_subset(open).ok_or(unterminated)?;
-            self.pos = close + 1;
-            self.skip_ws();
+            self.pos = self.skip_ws_2(close + 1);
             Some(span(open, close))
         } else {
             None
