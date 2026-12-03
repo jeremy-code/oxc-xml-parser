@@ -2,15 +2,16 @@
 //!
 //! - Every node lives in one list ([`Root::nodes`]), linked by [`NodeId`]s to its parent, next sibling and children:
 //!   a formatter walks up and down and keys its own tables by `NodeId`.
-//! - No cooked values: names, attribute values and text are [`Span`]s into the original source.
+//! - No cooked values: names, attribute values, text and references are [`Span`]s into the original source.
 //!   Entities are never decoded.
-//! - Facts a printer would otherwise re-derive from the source
+//! - Facts a printer would otherwise re-derive from the source or the tag table
 //!   (whitespace around text, how a tag was written) are fields; spans that follow from others are methods
-//!   ([`Attribute::span`]).
+//!   ([`Attribute::span`], [`Element::span`], [`Name::namespace_prefix`]).
 //! - Formatter policy (whitespace sensitivity) stays out.
 
 use std::num::NonZeroU32;
 
+use bitflags::bitflags;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::span::Span;
@@ -69,85 +70,122 @@ pub struct Node<'a> {
 
 #[derive(Debug)]
 pub enum NodeKind<'a> {
+    /// Holds: XML declaration (optional), comments, processing instructions,
+    /// DOCTYPE (optional), exactly one element. Whitespace-only text between
+    /// these are not a Node.
     Document,
+    /// `<?xml version="1.0"?>`, only at offset 0.
+    XmlDeclaration(ArenaBox<'a, XmlDeclaration<'a>>),
     Element(ArenaBox<'a, Element<'a>>),
     /// Character data between markup, never empty. Whitespace-only text is kept.
     Text(Text),
     Comment(Comment),
     DocType(DocType),
-    Cdata,
-    /// The end tag of an `html`, `head` or `body` whose start tag is omitted (`<title>t</title></head>`):
-    /// HTML inserts the element around the content, which stays where it is; the end tag follows it.
-    EndTag(ArenaBox<'a, EndTag>),
+    Cdata(Cdata),
+    ProcessingInstruction(ProcessingInstruction),
+    /// `&amp;`, `&#10;`, `&#x1F;`.
+    Reference(Reference),
+}
+
+/// <https://www.w3.org/TR/xml/#dt-xmldecl>
+#[derive(Debug)]
+pub struct XmlDeclaration<'a> {
+    /// The pseudo-attributes (`version`, `encoding`, `standalone`).
+    pub attributes: ArenaVec<'a, Attribute>,
 }
 
 #[derive(Debug)]
 pub struct Element<'a> {
     /// The tag name as written.
     pub name: Span,
-    /// The name the tag table is keyed by: lowercased in HTML and Angular, as written in a Vue SFC;
-    /// in Angular without its namespace prefix (`svg:rect` is `rect`).
-    pub key: &'a str,
-    /// In order, Angular's start-tag comments among them ([`AttributeKind::AngularComment`]).
     pub attributes: ArenaVec<'a, Attribute>,
-    /// `<name …>`, including the `/>` when written; in a Vue SFC, a start tag a `</` ends has no `>` (`<C a="b"</C>`).
+    /// `<name …>`, including the `/>` when written.
     pub start_tag: Span,
     /// The start tag ends with `/>`.
-    /// In HTML this closes only void and foreign elements; elsewhere the `/` is ignored and the element has children.
     pub self_closing: bool,
-    /// A void element: never has children or an end tag.
-    pub void: bool,
-    /// How the content between the tags was read.
-    pub content: Content,
-    /// HTML drops a line break right after the start tag (`pre` / `textarea` / `listing`, in the HTML namespace).
-    pub ignores_first_lf: bool,
-    /// That line break was there; it is not part of any child.
-    pub leading_lf: bool,
     /// The end tag as written.
     /// `None` for void and self-closed elements, and for elements closed implicitly or by EOF.
     pub end_tag: Option<EndTag>,
+    /// What kind of children this element contains.
+    pub kinds: ContentKinds,
+}
+
+impl Element<'_> {
+    /// The text between the start and end tag. Is empty and starts at
+    /// `start_tag` when `self_closing`.
+    pub fn span(&self) -> Span {
+        Span::new(
+            self.start_tag.end,
+            self.end_tag.map_or(self.start_tag.end, |end_tag| end_tag.span.start),
+        )
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
 pub struct EndTag {
     /// `</name>`.
     pub span: Span,
-    /// The name as written, which may differ in case from the start tag's; the `/` of htm's `<//>`.
+    /// The name as written, which may NOT differ in case from the start tag.
+    /// [`DiagnosticKind::MismatchedEndTag`]
     pub name: Span,
-    /// What follows the name before the `>`, trimmed, which HTML ignores (`foo` of `</div foo>`).
-    pub ignored: Option<Span>,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Content {
-    /// Markup.
-    #[default]
-    Normal,
-    /// No markup until the end tag: `script`, `style`, a Vue SFC block.
-    Raw,
-    /// No markup until the end tag, but `{{ }}` still splits (Vue, Angular): `textarea`, `title`.
-    Escapable,
+/// A qualified name, split by `:`
+/// <https://www.w3.org/TR/xml/#sec-common-syn>
+#[derive(Clone, Copy, Debug)]
+pub struct Name {
+    pub span: Span,
+    /// Where the local name starts or `span.start` when there is none.
+    pub local_start: u32,
+}
+
+impl Name {
+    /// The part before the first `:`; `None` when the name has no colon.
+    ///
+    /// `Some` exactly when there is a colon, so span can be empty (`:a`).
+    /// [`Name::local`] can also be empty (`b:`).
+    pub fn namespace_prefix(self) -> Option<Span> {
+        (self.local_start > self.span.start)
+            .then(|| Span::new(self.span.start, self.local_start - 1))
+    }
+
+    /// The part after the first `:`, or the whole name.
+    pub fn local(self) -> Span {
+        Span::new(self.local_start, self.span.end)
+    }
+}
+
+bitflags! {
+    /// chardata = TEXT or WHITESPACE
+    /// <https://github.com/SAP/app-studio-toolkit/blob/main/projects/xml-tools/packages/parser/lib/parser.js#L90-L95>
+    /// <https://www.w3.org/TR/xml/#NT-content>
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct ContentKinds: u8 {
+        const ELEMENT    = 0b0000_0001;
+        const TEXT       = 0b0000_0010;
+        const WHITESPACE = 0b0000_0100;
+        const REFERENCE  = 0b0000_1000;
+        const CDATA      = 0b0001_0000;
+        const PI         = 0b0010_0000;
+        const COMMENT    = 0b0100_0000;
+    }
 }
 
 #[derive(Debug)]
 pub struct Attribute {
-    pub name: Span,
-    pub value: Option<AttributeValue>,
-    pub kind: AttributeKind,
+    pub name: Name,
+    pub value: Quoted,
 }
 
 impl Attribute {
     /// From the name through the value's closing quote.
     pub fn span(&self) -> Span {
-        let end = self
-            .value
-            .map_or(self.name.end, |value| value.span.end + u32::from(value.quote != Quote::None));
-        Span::new(self.name.start, end)
+        Span::new(self.name.span.start, self.value.span.end + 1)
     }
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct AttributeValue {
+pub struct Quoted {
     /// The value without its quotes.
     pub span: Span,
     pub quote: Quote,
@@ -155,20 +193,14 @@ pub struct AttributeValue {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Quote {
-    None,
     Single,
     Double,
 }
 
-#[derive(Debug)]
-pub enum AttributeKind {
-    Plain,
-}
-
 #[derive(Clone, Copy, Debug)]
 pub struct Text {
-    /// The node's span without leading and trailing whitespace (HTML ASCII whitespace; NBSP is content).
-    /// Empty (at the span's end) for whitespace-only text.
+    /// The node's span without leading and trailing XML whitespace. Empty (at
+    /// the span's end) for whitespace-only text.
     pub content: Span,
     pub leading: Whitespace,
     pub trailing: Whitespace,
@@ -188,26 +220,84 @@ pub enum Whitespace {
     Space,
     /// Contains a line break.
     Newline,
+    /// Two or more blank lines.
+    BlankLine,
 }
 
+/// <https://www.w3.org/TR/xml/#dt-comment>
 #[derive(Clone, Copy, Debug)]
 pub struct Comment {
-    /// Between `<!--` and `-->`, or the bogus comment's data.
+    /// Between `<!--` and `-->`.
     pub content: Span,
-    /// `<!x>` / `<?x>`: not a real comment, printed verbatim.
-    pub bogus: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
+pub struct Cdata {
+    /// Between `<![CDATA[` and `]]>`.
+    pub content: Span,
+}
+
+/// <https://www.w3.org/TR/xml/#dt-pi>
+#[derive(Clone, Copy, Debug)]
+pub struct ProcessingInstruction {
+    /// End of the target, after `<?`.
+    pub target_end: u32,
+    /// Start of the data, ends before `?>`.
+    pub data_start: u32,
+}
+
+impl ProcessingInstruction {
+    pub fn target(self, node: Span) -> Span {
+        Span::new(node.start + 2, self.target_end)
+    }
+
+    pub fn data(self, node: Span) -> Span {
+        Span::new(self.data_start, node.end - 2)
+    }
+}
+
+/// <https://www.w3.org/TR/xml/#NT-doctypedecl>
+#[derive(Clone, Copy, Debug)]
 pub struct DocType {
-    /// After `<!doctype`, trimmed (`html`).
-    pub value: Span,
+    pub name: Span,
+    pub external_id: Option<ExternalId>,
+    /// Between `[` and `]`.
+    pub internal_subset: Option<Span>,
+}
+
+/// `PUBLIC` has both IDs; `SYSTEM` only has `system_id`.
+/// <https://www.w3.org/TR/xml/#NT-ExternalID>
+#[derive(Clone, Copy, Debug)]
+pub struct ExternalId {
+    pub kind: ExternalIdKind,
+    pub public_id: Option<Quoted>,
+    pub system_id: Quoted,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExternalIdKind {
+    System,
+    Public,
+}
+
+/// <https://www.w3.org/TR/xml/#NT-Reference>
+#[derive(Clone, Copy, Debug)]
+pub struct Reference {
+    pub kind: ReferenceKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReferenceKind {
+    /// `&name;`
+    Entity,
+    /// `&#10;`, `&#x1F;`
+    Char,
 }
 
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<Node<'static>>() == 40);
-    assert!(size_of::<NodeKind<'static>>() == 16);
-    assert!(size_of::<Element<'static>>() == 96);
-    assert!(size_of::<Attribute>() == 20);
+    assert!(size_of::<Node<'static>>() == 72);
+    assert!(size_of::<NodeKind<'static>>() == 48);
+    assert!(size_of::<Element<'static>>() == 64);
+    assert!(size_of::<Attribute>() == 24);
 };

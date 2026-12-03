@@ -16,6 +16,7 @@ exclude = ["/tests"]
 workspace = true
 
 [dependencies]
+bitflags = "2.13.2"
 memchr = "2"
 oxc_allocator = ">=0.137.0"
 
