@@ -5,14 +5,13 @@ use crate::{
     Diagnostic, Span,
     ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::DiagnosticKind,
-    parser::error::bad_open,
     span::span,
     utils::is_whitespace_char,
 };
 
 use super::{
     Builder,
-    error::{PResult, error},
+    error::{PResult, bad_open, error},
 };
 
 impl Builder<'_> {

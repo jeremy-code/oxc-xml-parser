@@ -15,10 +15,10 @@ use oxc_allocator::{Allocator, ArenaVec};
 use crate::{
     ast::*,
     diagnostic::{Diagnostic, DiagnosticKind},
-    parser::error::{PResult, error},
     span::{Span, span},
     utils::is_whitespace_char,
 };
+use error::{PResult, error};
 
 pub struct Parser<'a> {
     allocator: &'a Allocator,
