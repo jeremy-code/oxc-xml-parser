@@ -241,6 +241,8 @@ mod tests {
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
             ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
             ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<a><?pi x", DiagnosticKind::UnterminatedProcessingInstruction, (3, 7)),
+            ("<a><?pi", DiagnosticKind::UnterminatedProcessingInstruction, (3, 7)),
             ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
             ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),

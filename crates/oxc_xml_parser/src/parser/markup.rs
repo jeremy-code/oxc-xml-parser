@@ -1,8 +1,9 @@
+use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
     Diagnostic,
-    ast::{NodeKind, XmlDeclaration},
+    ast::{ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::DiagnosticKind,
     parser::error::bad_open,
     span::span,
@@ -38,8 +39,7 @@ impl Builder<'_> {
             }
             return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
         }
-        // TODO: Processing instruction
-        return error(DiagnosticKind::UnterminatedProcessingInstruction, span(at, at + 5));
+        self.processing_instruction()
     }
 
     /// `<?xml version="1.0" ...?>`.
@@ -67,6 +67,28 @@ impl Builder<'_> {
         let declaration = XmlDeclaration { attributes };
         let kind = NodeKind::XmlDeclaration(ArenaBox::new_in(declaration, &self.allocator));
         self.push(kind, span(start, self.pos));
+        Ok(())
+    }
+
+    /// `<?target data?>`; the data may span lines.
+    pub(super) fn processing_instruction(&mut self) -> PResult<()> {
+        let start = self.pos;
+        self.pos = start + 2;
+        let target_end = self.expect_name()?.span.end as usize;
+        let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
+        else {
+            return error(
+                DiagnosticKind::UnterminatedProcessingInstruction,
+                span(start, target_end),
+            );
+        };
+        let data_start = self.skip_ws(target_end);
+        self.pos = end + 2;
+        self.note(ContentKinds::PI);
+        #[expect(clippy::cast_possible_truncation)]
+        let pi =
+            ProcessingInstruction { target_end: target_end as u32, data_start: data_start as u32 };
+        self.push(NodeKind::ProcessingInstruction(pi), span(start, self.pos));
         Ok(())
     }
 }
