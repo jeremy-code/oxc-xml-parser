@@ -1,0 +1,5 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 46
+---
+Error: invalid name at 14..15

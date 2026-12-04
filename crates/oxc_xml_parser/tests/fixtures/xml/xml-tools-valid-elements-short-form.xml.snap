@@ -1,0 +1,12 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 46
+---
+  Element [1..5] "note" end_tag=[48..55] "</note>"
+    Text [6..11] "\n    " (nl|nl)
+    Element [12..14] "to" end_tag=[19..24] "</to>"
+      Text [15..19] "Bill" (-|-) content=[15..19] "Bill"
+    Text [24..29] "\n    " (nl|nl)
+    Element [30..34] "from" self_closing no_end_tag span_end=47
+      @[35..39] "name" =" [41..44] "tim"
+    Text [47..48] "\n" (nl|nl)

@@ -21,73 +21,20 @@ pub fn check(root: &Root<'_>, id: NodeId) -> Result<(), String> {
                     return Err(format!("attribute {span:?} after {at} in {:?}", el.start_tag));
                 }
                 at = span.end;
-                let value = attribute.value.map_or(Span::empty(name.end), |v| v.span);
-                if ![span.start, name.start, name.end, value.start, value.end, span.end].is_sorted()
+                let value = attribute.value.span;
+                if ![span.start, name.span.start, name.span.end, value.start, value.end, span.end]
+                    .is_sorted()
                 {
                     return Err(format!("name {name:?} and value {value:?} in {span:?}"));
                 }
                 // A new kind lists its own parts here
-                let parts: Vec<Span> = match &attribute.kind {
-                    AttributeKind::Plain | AttributeKind::AngularComment(_) => Vec::new(),
-                    AttributeKind::Angular(kind) => {
-                        if let AngularAttribute::Template(Some(bindings)) = kind {
-                            let parts = bindings.iter().flat_map(|binding| match binding {
-                                AngularTemplateBinding::Expression {
-                                    key,
-                                    expression,
-                                    alias,
-                                    ..
-                                } => [*key, *expression, *alias],
-                                AngularTemplateBinding::Let { name, value } => {
-                                    [Some(*name), *value, None]
-                                }
-                                AngularTemplateBinding::As { key, alias } => {
-                                    [Some(*key), Some(*alias), None]
-                                }
-                            });
-                            if bindings.is_empty()
-                                || !parts
-                                    .flatten()
-                                    .all(|part| value.start <= part.start && part.end <= value.end)
-                            {
-                                return Err(format!("template bindings {bindings:?} in {value:?}"));
-                            }
-                        }
-                        if let AngularAttribute::Interpolation(expressions) = kind
-                            && !expressions
-                                .iter()
-                                .map(|e| e.expression)
-                                .all(|e| value.start + 2 <= e.start && e.end + 2 <= value.end)
-                        {
-                            return Err(format!("interpolations {expressions:?} in {value:?}"));
-                        }
-                        vec![kind.target(name)]
-                    }
-                    AttributeKind::Vue(directive) => {
-                        if let Some(v_for) = &directive.for_expression {
-                            let aliases =
-                                [v_for.value, v_for.key, v_for.index].into_iter().flatten();
-                            let bounds = [value.start, v_for.aliases.start]
-                                .into_iter()
-                                .chain(aliases.flat_map(|part| [part.start, part.end]))
-                                .chain([
-                                    v_for.aliases.end,
-                                    v_for.operator.start,
-                                    v_for.operator.end,
-                                ])
-                                .chain([v_for.source.start, v_for.source.end, value.end]);
-                            if !bounds.is_sorted() {
-                                return Err(format!("v-for parts {v_for:?} in {value:?}"));
-                            }
-                        }
-                        std::iter::once(directive.name)
-                            .chain(directive.argument.map(|argument| argument.span))
-                            .chain(directive.modifiers.iter().copied())
-                            .collect()
-                    }
-                };
+                let parts: Vec<Span> = Vec::new();
                 let bounds = parts.iter().flat_map(|part| [part.start, part.end]);
-                if !std::iter::once(name.start).chain(bounds).chain([name.end]).is_sorted() {
+                if !std::iter::once(name.span.start)
+                    .chain(bounds)
+                    .chain([name.span.end])
+                    .is_sorted()
+                {
                     return Err(format!("directive parts {parts:?} in {name:?}"));
                 }
             }

@@ -1,0 +1,16 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 46
+---
+  Element [2..9] "f:table" end_tag=[134..144] "</f:table>"
+    @[10..17] "xmlns:f" =" [19..45] "https://blah.com/furniture"
+    Text [47..52] "\n    " (nl|nl)
+    Element [53..59] "f:name" end_tag=[70..79] "</f:name>"
+      Text [60..70] "Some Chair" (-|-) content=[60..70] "Some Chair"
+    Text [79..84] "\n    " (nl|nl)
+    Element [85..92] "f:width" end_tag=[95..105] "</f:width>"
+      Text [93..95] "50" (-|-) content=[93..95] "50"
+    Text [105..110] "\n    " (nl|nl)
+    Element [111..119] "f:length" end_tag=[122..133] "</f:length>"
+      Text [120..122] "67" (-|-) content=[120..122] "67"
+    Text [133..134] "\n" (nl|nl)

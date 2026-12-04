@@ -1,0 +1,272 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 46
+---
+  XmlDeclaration [0..21] "<?xml version=\"1.0\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+  Element [23..30] "catalog" end_tag=[4402..4412] "</catalog>"
+    Text [31..35] "\n   " (nl|nl)
+    Element [36..40] "book" end_tag=[338..345] "</book>"
+      @[41..43] "id" =" [45..51] "bk101 "
+      Text [53..60] "\n      " (nl|nl)
+      Element [61..67] "author" end_tag=[88..97] "</author>"
+        Text [68..88] "Gambardella, Matthew" (-|-) content=[68..88] "Gambardella, Matthew"
+      Text [97..104] "\n      " (nl|nl)
+      Element [105..110] "title" end_tag=[132..140] "</title>"
+        Text [111..132] "XML Developer's Guide" (-|-) content=[111..132] "XML Developer's Guide"
+      Text [140..147] "\n      " (nl|nl)
+      Element [148..153] "genre" end_tag=[162..170] "</genre>"
+        Text [154..162] "Computer" (-|-) content=[154..162] "Computer"
+      Text [170..177] "\n      " (nl|nl)
+      Element [178..183] "price" end_tag=[189..197] "</price>"
+        Text [184..189] "44.95" (-|-) content=[184..189] "44.95"
+      Text [197..204] "\n      " (nl|nl)
+      Element [205..217] "publish_date" end_tag=[228..243] "</publish_date>"
+        Text [218..228] "2000-10-01" (-|-) content=[218..228] "2000-10-01"
+      Text [243..250] "\n      " (nl|nl)
+      Element [251..262] "description" end_tag=[320..334] "</description>"
+        Text [263..320] "An in-depth look at creating applications\n      with XML." (-|-) content=[263..320] "An in-depth look at creating applications\n      with XML."
+      Text [334..338] "\n   " (nl|nl)
+    Text [345..349] "\n   " (nl|nl)
+    Element [350..354] "book" end_tag=[702..709] "</book>"
+      @[355..357] "id" =" [359..364] "bk102"
+      Text [366..373] "\n      " (nl|nl)
+      Element [374..380] "author" end_tag=[391..400] "</author>"
+        Text [381..391] "Ralls, Kim" (-|-) content=[381..391] "Ralls, Kim"
+      Text [400..407] "\n      " (nl|nl)
+      Element [408..413] "title" end_tag=[427..435] "</title>"
+        Text [414..427] "Midnight Rain" (-|-) content=[414..427] "Midnight Rain"
+      Text [435..442] "\n      " (nl|nl)
+      Element [443..448] "genre" end_tag=[456..464] "</genre>"
+        Text [449..456] "Fantasy" (-|-) content=[449..456] "Fantasy"
+      Text [464..471] "\n      " (nl|nl)
+      Element [472..477] "price" end_tag=[482..490] "</price>"
+        Text [478..482] "5.95" (-|-) content=[478..482] "5.95"
+      Text [490..497] "\n      " (nl|nl)
+      Element [498..510] "publish_date" end_tag=[521..536] "</publish_date>"
+        Text [511..521] "2000-12-16" (-|-) content=[511..521] "2000-12-16"
+      Text [536..543] "\n      " (nl|nl)
+      Element [544..555] "description" end_tag=[684..698] "</description>"
+        Text [556..684] "A former architect battles corporate zombies,\n      an evil sorceress, and her own childhood to become queen\n      of the world." (-|-) content=[556..684] "A former architect battles corporate zombies,\n      an evil sorceress, and her own childhood to become queen\n      of the world."
+      Text [698..702] "\n   " (nl|nl)
+    Text [709..713] "\n   " (nl|nl)
+    Element [714..718] "book" end_tag=[1069..1076] "</book>"
+      @[719..721] "id" =" [723..728] "bk103"
+      Text [730..737] "\n      " (nl|nl)
+      Element [738..744] "author" end_tag=[756..765] "</author>"
+        Text [745..756] "Corets, Eva" (-|-) content=[745..756] "Corets, Eva"
+      Text [765..772] "\n      " (nl|nl)
+      Element [773..778] "title" end_tag=[794..802] "</title>"
+        Text [779..794] "Maeve Ascendant" (-|-) content=[779..794] "Maeve Ascendant"
+      Text [802..809] "\n      " (nl|nl)
+      Element [810..815] "genre" end_tag=[823..831] "</genre>"
+        Text [816..823] "Fantasy" (-|-) content=[816..823] "Fantasy"
+      Text [831..838] "\n      " (nl|nl)
+      Element [839..844] "price" end_tag=[849..857] "</price>"
+        Text [845..849] "5.95" (-|-) content=[845..849] "5.95"
+      Text [857..864] "\n      " (nl|nl)
+      Element [865..877] "publish_date" end_tag=[888..903] "</publish_date>"
+        Text [878..888] "2000-11-17" (-|-) content=[878..888] "2000-11-17"
+      Text [903..910] "\n      " (nl|nl)
+      Element [911..922] "description" end_tag=[1051..1065] "</description>"
+        Text [923..1051] "After the collapse of a nanotechnology\n      society in England, the young survivors lay the\n      foundation for a new society." (-|-) content=[923..1051] "After the collapse of a nanotechnology\n      society in England, the young survivors lay the\n      foundation for a new society."
+      Text [1065..1069] "\n   " (nl|nl)
+    Text [1076..1080] "\n   " (nl|nl)
+    Element [1081..1085] "book" end_tag=[1480..1487] "</book>"
+      @[1086..1088] "id" =" [1090..1095] "bk104"
+      Text [1097..1104] "\n      " (nl|nl)
+      Element [1105..1111] "author" end_tag=[1123..1132] "</author>"
+        Text [1112..1123] "Corets, Eva" (-|-) content=[1112..1123] "Corets, Eva"
+      Text [1132..1139] "\n      " (nl|nl)
+      Element [1140..1145] "title" end_tag=[1161..1169] "</title>"
+        Text [1146..1161] "Oberon's Legacy" (-|-) content=[1146..1161] "Oberon's Legacy"
+      Text [1169..1176] "\n      " (nl|nl)
+      Element [1177..1182] "genre" end_tag=[1190..1198] "</genre>"
+        Text [1183..1190] "Fantasy" (-|-) content=[1183..1190] "Fantasy"
+      Text [1198..1205] "\n      " (nl|nl)
+      Element [1206..1211] "price" end_tag=[1216..1224] "</price>"
+        Text [1212..1216] "5.95" (-|-) content=[1212..1216] "5.95"
+      Text [1224..1231] "\n      " (nl|nl)
+      Element [1232..1244] "publish_date" end_tag=[1255..1270] "</publish_date>"
+        Text [1245..1255] "2001-03-10" (-|-) content=[1245..1255] "2001-03-10"
+      Text [1270..1277] "\n      " (nl|nl)
+      Element [1278..1289] "description" end_tag=[1462..1476] "</description>"
+        Text [1290..1462] "In post-apocalypse England, the mysterious\n      agent known only as Oberon helps to create a new life\n      for the inhabitants of London. Sequel to Maeve\n      Ascendant." (-|-) content=[1290..1462] "In post-apocalypse England, the mysterious\n      agent known only as Oberon helps to create a new life\n      for the inhabitants of London. Sequel to Maeve\n      Ascendant."
+      Text [1476..1480] "\n   " (nl|nl)
+    Text [1487..1491] "\n   " (nl|nl)
+    Element [1492..1496] "book" end_tag=[1845..1852] "</book>"
+      @[1497..1499] "id" =" [1501..1506] "bk105"
+      Text [1508..1515] "\n      " (nl|nl)
+      Element [1516..1522] "author" end_tag=[1534..1543] "</author>"
+        Text [1523..1534] "Corets, Eva" (-|-) content=[1523..1534] "Corets, Eva"
+      Text [1543..1550] "\n      " (nl|nl)
+      Element [1551..1556] "title" end_tag=[1575..1583] "</title>"
+        Text [1557..1575] "The Sundered Grail" (-|-) content=[1557..1575] "The Sundered Grail"
+      Text [1583..1590] "\n      " (nl|nl)
+      Element [1591..1596] "genre" end_tag=[1604..1612] "</genre>"
+        Text [1597..1604] "Fantasy" (-|-) content=[1597..1604] "Fantasy"
+      Text [1612..1619] "\n      " (nl|nl)
+      Element [1620..1625] "price" end_tag=[1630..1638] "</price>"
+        Text [1626..1630] "5.95" (-|-) content=[1626..1630] "5.95"
+      Text [1638..1645] "\n      " (nl|nl)
+      Element [1646..1658] "publish_date" end_tag=[1669..1684] "</publish_date>"
+        Text [1659..1669] "2001-09-10" (-|-) content=[1659..1669] "2001-09-10"
+      Text [1684..1691] "\n      " (nl|nl)
+      Element [1692..1703] "description" end_tag=[1827..1841] "</description>"
+        Text [1704..1827] "The two daughters of Maeve, half-sisters,\n      battle one another for control of England. Sequel to\n      Oberon's Legacy." (-|-) content=[1704..1827] "The two daughters of Maeve, half-sisters,\n      battle one another for control of England. Sequel to\n      Oberon's Legacy."
+      Text [1841..1845] "\n   " (nl|nl)
+    Text [1852..1856] "\n   " (nl|nl)
+    Element [1857..1861] "book" end_tag=[2179..2186] "</book>"
+      @[1862..1864] "id" =" [1866..1871] "bk106"
+      Text [1873..1880] "\n      " (nl|nl)
+      Element [1881..1887] "author" end_tag=[1904..1913] "</author>"
+        Text [1888..1904] "Randall, Cynthia" (-|-) content=[1888..1904] "Randall, Cynthia"
+      Text [1913..1920] "\n      " (nl|nl)
+      Element [1921..1926] "title" end_tag=[1938..1946] "</title>"
+        Text [1927..1938] "Lover Birds" (-|-) content=[1927..1938] "Lover Birds"
+      Text [1946..1953] "\n      " (nl|nl)
+      Element [1954..1959] "genre" end_tag=[1967..1975] "</genre>"
+        Text [1960..1967] "Romance" (-|-) content=[1960..1967] "Romance"
+      Text [1975..1982] "\n      " (nl|nl)
+      Element [1983..1988] "price" end_tag=[1993..2001] "</price>"
+        Text [1989..1993] "4.95" (-|-) content=[1989..1993] "4.95"
+      Text [2001..2008] "\n      " (nl|nl)
+      Element [2009..2021] "publish_date" end_tag=[2032..2047] "</publish_date>"
+        Text [2022..2032] "2000-09-02" (-|-) content=[2022..2032] "2000-09-02"
+      Text [2047..2054] "\n      " (nl|nl)
+      Element [2055..2066] "description" end_tag=[2161..2175] "</description>"
+        Text [2067..2161] "When Carla meets Paul at an ornithology\n      conference, tempers fly as feathers get ruffled." (-|-) content=[2067..2161] "When Carla meets Paul at an ornithology\n      conference, tempers fly as feathers get ruffled."
+      Text [2175..2179] "\n   " (nl|nl)
+    Text [2186..2190] "\n   " (nl|nl)
+    Element [2191..2195] "book" end_tag=[2498..2505] "</book>"
+      @[2196..2198] "id" =" [2200..2205] "bk107"
+      Text [2207..2214] "\n      " (nl|nl)
+      Element [2215..2221] "author" end_tag=[2236..2245] "</author>"
+        Text [2222..2236] "Thurman, Paula" (-|-) content=[2222..2236] "Thurman, Paula"
+      Text [2245..2252] "\n      " (nl|nl)
+      Element [2253..2258] "title" end_tag=[2272..2280] "</title>"
+        Text [2259..2272] "Splish Splash" (-|-) content=[2259..2272] "Splish Splash"
+      Text [2280..2287] "\n      " (nl|nl)
+      Element [2288..2293] "genre" end_tag=[2301..2309] "</genre>"
+        Text [2294..2301] "Romance" (-|-) content=[2294..2301] "Romance"
+      Text [2309..2316] "\n      " (nl|nl)
+      Element [2317..2322] "price" end_tag=[2327..2335] "</price>"
+        Text [2323..2327] "4.95" (-|-) content=[2323..2327] "4.95"
+      Text [2335..2342] "\n      " (nl|nl)
+      Element [2343..2355] "publish_date" end_tag=[2366..2381] "</publish_date>"
+        Text [2356..2366] "2000-11-02" (-|-) content=[2356..2366] "2000-11-02"
+      Text [2381..2388] "\n      " (nl|nl)
+      Element [2389..2400] "description" end_tag=[2480..2494] "</description>"
+        Text [2401..2480] "A deep sea diver finds true love twenty\n      thousand leagues beneath the sea." (-|-) content=[2401..2480] "A deep sea diver finds true love twenty\n      thousand leagues beneath the sea."
+      Text [2494..2498] "\n   " (nl|nl)
+    Text [2505..2509] "\n   " (nl|nl)
+    Element [2510..2514] "book" end_tag=[2831..2838] "</book>"
+      @[2515..2517] "id" =" [2519..2524] "bk108"
+      Text [2526..2533] "\n      " (nl|nl)
+      Element [2534..2540] "author" end_tag=[2554..2563] "</author>"
+        Text [2541..2554] "Knorr, Stefan" (-|-) content=[2541..2554] "Knorr, Stefan"
+      Text [2563..2570] "\n      " (nl|nl)
+      Element [2571..2576] "title" end_tag=[2592..2600] "</title>"
+        Text [2577..2592] "Creepy Crawlies" (-|-) content=[2577..2592] "Creepy Crawlies"
+      Text [2600..2607] "\n      " (nl|nl)
+      Element [2608..2613] "genre" end_tag=[2620..2628] "</genre>"
+        Text [2614..2620] "Horror" (-|-) content=[2614..2620] "Horror"
+      Text [2628..2635] "\n      " (nl|nl)
+      Element [2636..2641] "price" end_tag=[2646..2654] "</price>"
+        Text [2642..2646] "4.95" (-|-) content=[2642..2646] "4.95"
+      Text [2654..2661] "\n      " (nl|nl)
+      Element [2662..2674] "publish_date" end_tag=[2685..2700] "</publish_date>"
+        Text [2675..2685] "2000-12-06" (-|-) content=[2675..2685] "2000-12-06"
+      Text [2700..2707] "\n      " (nl|nl)
+      Element [2708..2719] "description" end_tag=[2813..2827] "</description>"
+        Text [2720..2813] "An anthology of horror stories about roaches,\n      centipedes, scorpions  and other insects." (-|-) content=[2720..2813] "An anthology of horror stories about roaches,\n      centipedes, scorpions  and other insects."
+      Text [2827..2831] "\n   " (nl|nl)
+    Text [2838..2842] "\n   " (nl|nl)
+    Element [2843..2847] "book" end_tag=[3208..3215] "</book>"
+      @[2848..2850] "id" =" [2852..2857] "bk109"
+      Text [2859..2866] "\n      " (nl|nl)
+      Element [2867..2873] "author" end_tag=[2886..2895] "</author>"
+        Text [2874..2886] "Kress, Peter" (-|-) content=[2874..2886] "Kress, Peter"
+      Text [2895..2902] "\n      " (nl|nl)
+      Element [2903..2908] "title" end_tag=[2921..2929] "</title>"
+        Text [2909..2921] "Paradox Lost" (-|-) content=[2909..2921] "Paradox Lost"
+      Text [2929..2936] "\n      " (nl|nl)
+      Element [2937..2942] "genre" end_tag=[2958..2966] "</genre>"
+        Text [2943..2958] "Science Fiction" (-|-) content=[2943..2958] "Science Fiction"
+      Text [2966..2973] "\n      " (nl|nl)
+      Element [2974..2979] "price" end_tag=[2984..2992] "</price>"
+        Text [2980..2984] "6.95" (-|-) content=[2980..2984] "6.95"
+      Text [2992..2999] "\n      " (nl|nl)
+      Element [3000..3012] "publish_date" end_tag=[3023..3038] "</publish_date>"
+        Text [3013..3023] "2000-11-02" (-|-) content=[3013..3023] "2000-11-02"
+      Text [3038..3045] "\n      " (nl|nl)
+      Element [3046..3057] "description" end_tag=[3190..3204] "</description>"
+        Text [3058..3190] "After an inadvertant trip through a Heisenberg\n      Uncertainty Device, James Salway discovers the problems\n      of being quantum." (-|-) content=[3058..3190] "After an inadvertant trip through a Heisenberg\n      Uncertainty Device, James Salway discovers the problems\n      of being quantum."
+      Text [3204..3208] "\n   " (nl|nl)
+    Text [3215..3219] "\n   " (nl|nl)
+    Element [3220..3224] "book" end_tag=[3564..3571] "</book>"
+      @[3225..3227] "id" =" [3229..3234] "bk110"
+      Text [3236..3243] "\n      " (nl|nl)
+      Element [3244..3250] "author" end_tag=[3263..3272] "</author>"
+        Text [3251..3263] "O'Brien, Tim" (-|-) content=[3251..3263] "O'Brien, Tim"
+      Text [3272..3279] "\n      " (nl|nl)
+      Element [3280..3285] "title" end_tag=[3323..3331] "</title>"
+        Text [3286..3323] "Microsoft .NET: The Programming Bible" (-|-) content=[3286..3323] "Microsoft .NET: The Programming Bible"
+      Text [3331..3338] "\n      " (nl|nl)
+      Element [3339..3344] "genre" end_tag=[3353..3361] "</genre>"
+        Text [3345..3353] "Computer" (-|-) content=[3345..3353] "Computer"
+      Text [3361..3368] "\n      " (nl|nl)
+      Element [3369..3374] "price" end_tag=[3380..3388] "</price>"
+        Text [3375..3380] "36.95" (-|-) content=[3375..3380] "36.95"
+      Text [3388..3395] "\n      " (nl|nl)
+      Element [3396..3408] "publish_date" end_tag=[3419..3434] "</publish_date>"
+        Text [3409..3419] "2000-12-09" (-|-) content=[3409..3419] "2000-12-09"
+      Text [3434..3441] "\n      " (nl|nl)
+      Element [3442..3453] "description" end_tag=[3546..3560] "</description>"
+        Text [3454..3546] "Microsoft's .NET initiative is explored in\n      detail in this deep programmer's reference." (-|-) content=[3454..3546] "Microsoft's .NET initiative is explored in\n      detail in this deep programmer's reference."
+      Text [3560..3564] "\n   " (nl|nl)
+    Text [3571..3575] "\n   " (nl|nl)
+    Element [3576..3580] "book" end_tag=[3950..3957] "</book>"
+      @[3581..3583] "id" =" [3585..3590] "bk111"
+      Text [3592..3599] "\n      " (nl|nl)
+      Element [3600..3606] "author" end_tag=[3619..3628] "</author>"
+        Text [3607..3619] "O'Brien, Tim" (-|-) content=[3607..3619] "O'Brien, Tim"
+      Text [3628..3635] "\n      " (nl|nl)
+      Element [3636..3641] "title" end_tag=[3671..3679] "</title>"
+        Text [3642..3671] "MSXML3: A Comprehensive Guide" (-|-) content=[3642..3671] "MSXML3: A Comprehensive Guide"
+      Text [3679..3686] "\n      " (nl|nl)
+      Element [3687..3692] "genre" end_tag=[3701..3709] "</genre>"
+        Text [3693..3701] "Computer" (-|-) content=[3693..3701] "Computer"
+      Text [3709..3716] "\n      " (nl|nl)
+      Element [3717..3722] "price" end_tag=[3728..3736] "</price>"
+        Text [3723..3728] "36.95" (-|-) content=[3723..3728] "36.95"
+      Text [3736..3743] "\n      " (nl|nl)
+      Element [3744..3756] "publish_date" end_tag=[3767..3782] "</publish_date>"
+        Text [3757..3767] "2000-12-01" (-|-) content=[3757..3767] "2000-12-01"
+      Text [3782..3789] "\n      " (nl|nl)
+      Element [3790..3801] "description" end_tag=[3932..3946] "</description>"
+        Text [3802..3932] "The Microsoft MSXML3 parser is covered in\n      detail, with attention to XML DOM interfaces, XSLT processing,\n      SAX and more." (-|-) content=[3802..3932] "The Microsoft MSXML3 parser is covered in\n      detail, with attention to XML DOM interfaces, XSLT processing,\n      SAX and more."
+      Text [3946..3950] "\n   " (nl|nl)
+    Text [3957..3961] "\n   " (nl|nl)
+    Element [3962..3966] "book" end_tag=[4394..4401] "</book>"
+      @[3967..3969] "id" =" [3971..3976] "bk112"
+      Text [3978..3985] "\n      " (nl|nl)
+      Element [3986..3992] "author" end_tag=[4004..4013] "</author>"
+        Text [3993..4004] "Galos, Mike" (-|-) content=[3993..4004] "Galos, Mike"
+      Text [4013..4020] "\n      " (nl|nl)
+      Element [4021..4026] "title" end_tag=[4065..4073] "</title>"
+        Text [4027..4065] "Visual Studio 7: A Comprehensive Guide" (-|-) content=[4027..4065] "Visual Studio 7: A Comprehensive Guide"
+      Text [4073..4080] "\n      " (nl|nl)
+      Element [4081..4086] "genre" end_tag=[4095..4103] "</genre>"
+        Text [4087..4095] "Computer" (-|-) content=[4087..4095] "Computer"
+      Text [4103..4110] "\n      " (nl|nl)
+      Element [4111..4116] "price" end_tag=[4122..4130] "</price>"
+        Text [4117..4122] "49.95" (-|-) content=[4117..4122] "49.95"
+      Text [4130..4137] "\n      " (nl|nl)
+      Element [4138..4150] "publish_date" end_tag=[4161..4176] "</publish_date>"
+        Text [4151..4161] "2001-04-16" (-|-) content=[4151..4161] "2001-04-16"
+      Text [4176..4183] "\n      " (nl|nl)
+      Element [4184..4195] "description" end_tag=[4376..4390] "</description>"
+        Text [4196..4376] "Microsoft Visual Studio 7 is explored in depth,\n      looking at how Visual Basic, Visual C++, C#, and ASP+ are\n      integrated into a comprehensive development\n      environment." (-|-) content=[4196..4376] "Microsoft Visual Studio 7 is explored in depth,\n      looking at how Visual Basic, Visual C++, C#, and ASP+ are\n      integrated into a comprehensive development\n      environment."
+      Text [4390..4394] "\n   " (nl|nl)
+    Text [4401..4402] "\n" (nl|nl)
