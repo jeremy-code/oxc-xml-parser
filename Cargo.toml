@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/oxc_xml_parser"]
+members = ["crates/oxc_xml_parser", "tasks/sig"]
 
 [workspace.package]
 rust-version = "1.98.0"
