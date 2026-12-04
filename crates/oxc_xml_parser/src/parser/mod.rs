@@ -2,6 +2,7 @@
 //!
 //! One pass over the bytes builds the tree directly; there is no token stream.
 
+mod doctype;
 mod element;
 mod error;
 mod markup;
@@ -76,6 +77,8 @@ struct Builder<'a> {
     nodes: ArenaVec<'a, Node<'a>>,
     /// root has been read (closed or self-closing).
     root_seen: bool,
+    /// DOCTYPE has been read.
+    doctype_seen: bool,
 }
 
 impl<'a> Builder<'a> {
@@ -90,6 +93,7 @@ impl<'a> Builder<'a> {
             stack: vec![],
             nodes,
             root_seen: false,
+            doctype_seen: false,
         }
     }
 
@@ -208,6 +212,12 @@ mod tests {
         for (source, kind, (start, end)) in [
             ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
             ("<a><![CDATA[x", DiagnosticKind::UnterminatedCdata, (3, 12)),
+            ("<!DOCTYPE", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ ] ", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ \"]", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a [ <!-- ]", DiagnosticKind::UnterminatedDocType, (0, 9)),
+            ("<!DOCTYPE a SYSTEM \"x", DiagnosticKind::UnterminatedDocType, (0, 9)),
             ("<a b=\"1\"", DiagnosticKind::UnterminatedStartTag, (0, 2)),
             ("<a><", DiagnosticKind::UnterminatedStartTag, (3, 4)),
             ("<a>< ", DiagnosticKind::UnterminatedStartTag, (3, 4)),
@@ -229,6 +239,7 @@ mod tests {
             ("<a $/>", DiagnosticKind::InvalidName, (3, 4)),
             ("<a></a $>", DiagnosticKind::InvalidName, (7, 8)),
             ("<a><?1?></a>", DiagnosticKind::InvalidName, (5, 6)),
+            ("<!DOCTYPE >", DiagnosticKind::InvalidName, (10, 11)),
             ("<?xml version=\"1.0\" $?><a/>", DiagnosticKind::InvalidName, (20, 21)),
             ("x<a/>", DiagnosticKind::UnexpectedText, (0, 1)),
             ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
@@ -248,7 +259,14 @@ mod tests {
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
             ("<!ELEMENT a>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("<a><!ELEMENT a></a>", DiagnosticKind::UnexpectedDeclaration, (3, 5)),
+            ("<!DOCTYPEx a><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
+            ("<a/><!DOCTYPE a>", DiagnosticKind::MisplacedDocType, (4, 13)),
+            ("<!DOCTYPE a><!DOCTYPE b><a/>", DiagnosticKind::MisplacedDocType, (12, 21)),
+            ("<a><!DOCTYPE a></a>", DiagnosticKind::MisplacedDocType, (3, 12)),
+            ("<!DOCTYPE a b><a/>", DiagnosticKind::InvalidDocType, (12, 13)),
+            ("<!DOCTYPE a SYSTEM x><a/>", DiagnosticKind::InvalidDocType, (19, 20)),
+            ("<!DOCTYPE a PUBLIC \"p\"><a/>", DiagnosticKind::InvalidDocType, (22, 23)),
             ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
             ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
             ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),

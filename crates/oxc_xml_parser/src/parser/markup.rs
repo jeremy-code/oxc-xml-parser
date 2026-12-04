@@ -64,7 +64,11 @@ impl Builder<'_> {
             && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
         // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
-            error(DiagnosticKind::MisplacedDocType, span(at, at + 9))
+            if in_element || self.root_seen || self.doctype_seen {
+                return error(DiagnosticKind::MisplacedDocType, span(at, at + 9));
+            }
+            self.doctype_seen = true;
+            self.doctype()
         } else if in_element && rest.starts_with(b"<![CDATA[") {
             self.cdata()
         } else {

@@ -2,4 +2,5 @@
 source: crates/oxc_xml_parser/tests/ast.rs
 assertion_line: 46
 ---
-Error: misplaced doctype at 0..9
+  DocType [0..38] "<!DOCTYPE greeting SYSTEM \"hello.dtd\">" name=[10..18] "greeting"  System    literal [27..36] "hello.dtd" Double [27..36] "hello.dtd"
+  Element [40..44] "note" end_tag=[45..52] "</note>"
