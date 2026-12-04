@@ -206,6 +206,7 @@ mod tests {
     #[test]
     fn errors() {
         for (source, kind, (start, end)) in [
+            ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
             ("<a b=\"1\"", DiagnosticKind::UnterminatedStartTag, (0, 2)),
             ("<a><", DiagnosticKind::UnterminatedStartTag, (3, 4)),
             ("<a>< ", DiagnosticKind::UnterminatedStartTag, (3, 4)),
@@ -234,6 +235,7 @@ mod tests {
             ("<a/>x y \n", DiagnosticKind::UnexpectedText, (4, 7)),
             ("\u{feff}<a/>", DiagnosticKind::UnexpectedText, (0, 3)),
             ("", DiagnosticKind::MissingRoot, (0, 0)),
+            ("  <!-- c -->\n", DiagnosticKind::MissingRoot, (13, 13)),
             ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
             ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),

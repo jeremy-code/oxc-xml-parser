@@ -3,7 +3,7 @@ use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
     Diagnostic,
-    ast::{ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
+    ast::{Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::DiagnosticKind,
     parser::error::bad_open,
     span::span,
@@ -23,6 +23,7 @@ impl Builder<'_> {
         match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
             Some(b'?') => self.processing_instruction_or_xml_declaration(),
+            Some(b'!') => self.declaration(),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, start),
@@ -40,6 +41,27 @@ impl Builder<'_> {
             return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
         }
         self.processing_instruction()
+    }
+
+    /// Starts with `<!`; a comment, a DOCTYPE, or (in an element) CDATA. Not
+    /// equivalent to XML's definition of [markup
+    /// declaration](https://www.w3.org/TR/xml/#dt-markupdecl), which excludes
+    /// Doctype and CData and includes processing instructions.
+    fn declaration(&mut self) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if rest.starts_with(b"<!--") {
+            self.comment()
+        } else if rest.starts_with(b"<!DOCTYPE")
+            && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
+        // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
+        {
+            error(DiagnosticKind::MisplacedDocType, span(at, at + 9))
+        } else if rest.starts_with(b"<![CDATA[") {
+            error(DiagnosticKind::UnterminatedCdata, span(at, at + 9))
+        } else {
+            error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
+        }
     }
 
     /// `<?xml version="1.0" ...?>`.
@@ -89,6 +111,23 @@ impl Builder<'_> {
         let pi =
             ProcessingInstruction { target_end: target_end as u32, data_start: data_start as u32 };
         self.push(NodeKind::ProcessingInstruction(pi), span(start, self.pos));
+        Ok(())
+    }
+
+    /// `<!-- ... -->`.
+    pub(super) fn comment(&mut self) -> PResult<()> {
+        let open = 4;
+        let start = self.pos;
+        let content_start = start + open;
+        let Some(end) = self.find(content_start, self.bytes.len(), b"-->") else {
+            return error(DiagnosticKind::UnterminatedComment, span(start, content_start));
+        };
+        self.pos = end + 3;
+
+        let content = span(content_start, end);
+        let span = span(start, self.pos);
+        self.note(ContentKinds::COMMENT);
+        self.push(NodeKind::Comment(Comment { content }), span);
         Ok(())
     }
 }
