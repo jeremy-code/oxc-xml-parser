@@ -2,4 +2,8 @@
 source: crates/oxc_xml_parser/tests/ast.rs
 assertion_line: 46
 ---
-Error: invalid name at 5..6
+  ProcessingInstruction [0..68] "<?xml-stylesheet type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\"?>" target=[2..16] "xml-stylesheet" data=[17..66] "type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\""
+  Element [70..74] "note" end_tag=[149..156] "</note>"
+    Text [75..80] "\n    " (nl|nl)
+    ProcessingInstruction [80..148] "<?xml-stylesheet type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\"?>" target=[82..96] "xml-stylesheet" data=[97..146] "type=\"text/xsl\" href=\"/Content/Glossary/main.xsl\""
+    Text [148..149] "\n" (nl|nl)
