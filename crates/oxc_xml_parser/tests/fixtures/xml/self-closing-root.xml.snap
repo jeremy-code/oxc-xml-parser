@@ -1,0 +1,6 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..5] "root" self_closing no_end_tag span_end=7 start_tag=[0..7] kinds=-

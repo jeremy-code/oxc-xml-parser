@@ -1,0 +1,15 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "r" self_closing no_end_tag span_end=81 start_tag=[0..81] kinds=-
+    @[3..4] "a" =" [6..6] ""
+    @[8..9] "b" =' [11..11] ""
+    @[13..14] "c" =" [16..17] "'"
+    @[19..20] "d" =' [22..23] "\""
+    @[25..26] "e" =" [28..31] "a>b"
+    @[33..34] "f" =" [36..39] "a\nb"
+    @[41..42] "a" =" [44..47] "dup"
+    @[49..58] "xml:space" =" [60..68] "preserve"
+    @[70..75] "x:y:z" =" [77..78] "1"

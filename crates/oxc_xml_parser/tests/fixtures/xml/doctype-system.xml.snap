@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  DocType [0..33] "<!DOCTYPE note SYSTEM \"note.dtd\">" name=[10..14] "note"
+    % SYSTEM system " [23..31] "note.dtd"
+  Element [35..39] "note" self_closing no_end_tag span_end=41 start_tag=[34..41] kinds=-

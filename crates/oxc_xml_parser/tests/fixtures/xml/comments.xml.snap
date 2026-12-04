@@ -1,0 +1,18 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "r" end_tag=[132..136] "</r>" start_tag=[0..3] kinds=WHITESPACE|COMMENT|ELEMENT
+    Text [3..6] "\n  " (nl|nl)
+    Comment content=[10..33] " prettier-ignore-start "
+    Text [36..39] "\n  " (nl|nl)
+    Element [40..41] "a" self_closing no_end_tag span_end=54 start_tag=[39..54] kinds=-
+      @[44..45] "b" =" [49..50] "1"
+    Text [54..57] "\n  " (nl|nl)
+    Comment content=[61..82] " prettier-ignore-end "
+    Text [85..88] "\n  " (nl|nl)
+    Comment content=[92..92] ""
+    Text [95..98] "\n  " (nl|nl)
+    Comment content=[102..128] " -- ]]> multi\n       line "
+    Text [131..132] "\n" (nl|nl)

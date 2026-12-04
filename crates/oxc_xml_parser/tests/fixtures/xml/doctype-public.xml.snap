@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  DocType [0..114] "<!DOCTYPE html\n  PUBLIC '-//W3C//DTD XHTML 1.0 Strict//EN'\n  \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\" >" name=[10..14] "html"
+    % PUBLIC public ' [25..57] "-//W3C//DTD XHTML 1.0 Strict//EN"
+    % PUBLIC system " [62..111] "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
+  Element [116..120] "html" self_closing no_end_tag span_end=122 start_tag=[115..122] kinds=-

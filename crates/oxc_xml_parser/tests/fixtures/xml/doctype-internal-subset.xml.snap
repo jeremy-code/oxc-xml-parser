@@ -1,0 +1,13 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..21] "<?xml version=\"1.0\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+  Comment content=[26..110] " the subset ends at the last bracket: ] in a literal, comment or PI does not end it "
+  DocType [114..267] "<!DOCTYPE r SYSTEM \"r.dtd\" [\n  <!ELEMENT r (#PCDATA)>\n  <!ENTITY e \"a ] b\">\n  <!ENTITY f 'c ] d'>\n  <!-- ] -->\n  <?pi ] ?>\n  <!ATTLIST r a CDATA \"x]\">\n]>" name=[124..125] "r"
+    % SYSTEM system " [134..139] "r.dtd"
+    % internal_subset [142..265] "\n  <!ELEMENT r (#PCDATA)>\n  <!ENTITY e \"a ] b\">\n  <!ENTITY f 'c ] d'>\n  <!-- ] -->\n  <?pi ] ?>\n  <!ATTLIST r a CDATA \"x]\">\n"
+  Element [269..270] "r" end_tag=[274..278] "</r>" start_tag=[268..271] kinds=REFERENCE
+    Reference [271..274] "&e;" Entity

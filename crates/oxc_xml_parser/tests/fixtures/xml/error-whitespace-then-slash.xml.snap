@@ -1,0 +1,4 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Error: invalid name at 5..6

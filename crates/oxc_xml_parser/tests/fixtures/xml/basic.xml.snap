@@ -1,0 +1,31 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  ProcessingInstruction target=[2..4] "pi" data=[5..11] "before"
+  Comment content=[18..35] " before the root "
+  Element [40..47] "catalog" end_tag=[240..250] "</catalog>" start_tag=[39..94] kinds=WHITESPACE|ELEMENT
+    @[48..53] "xmlns" =" [55..64] "urn:books"
+    @[66..73] "xmlns:x" =' [75..84] "urn:extra"
+    @[86..88] "id" =" [90..92] "c1"
+    Text [94..97] "\n  " (nl|nl)
+    Element [98..102] "book" end_tag=[232..239] "</book>" start_tag=[97..140] kinds=WHITESPACE|ELEMENT
+      @[103..107] "x:id" =' [109..111] "b1"
+      @[113..117] "lang" =" [119..121] "en"
+      @[123..128] "title" =' [130..138] "Say \"hi\""
+      Text [140..145] "\n    " (nl|nl)
+      Element [146..151] "title" end_tag=[169..177] "</title>" start_tag=[145..152] kinds=TEXT|REFERENCE
+        Text [152..156] "XML " (-|sp) content=[152..155] "XML"
+        Reference [156..161] "&amp;" Entity
+        Text [161..169] " Friends" (sp|-) content=[162..169] "Friends"
+      Text [177..182] "\n    " (nl|nl)
+      Element [183..187] "note" self_closing no_end_tag span_end=209 start_tag=[182..209] kinds=-
+        @[190..191] "a" =" [195..196] "1"
+        @[200..201] "b" =' [204..205] "2"
+      Text [209..214] "\n    " (nl|nl)
+      Element [215..220] "empty" end_tag=[221..229] "</empty>" start_tag=[214..221] kinds=-
+      Text [229..232] "\n  " (nl|nl)
+    Text [239..240] "\n" (nl|nl)
+  Comment content=[255..271] " after the root "
+  ProcessingInstruction target=[277..279] "pi" data=[280..285] "after"

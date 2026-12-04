@@ -1,0 +1,7 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Comment content=[5..6] "c"
+  Element [11..12] "a" self_closing no_end_tag span_end=14 start_tag=[10..14] kinds=-

@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  DocType [0..29] "<!DOCTYPE a SYSTEM \"a<b.dtd\">" name=[10..11] "a"
+    % SYSTEM system " [20..27] "a<b.dtd"
+  Element [31..32] "a" self_closing no_end_tag span_end=34 start_tag=[30..34] kinds=-

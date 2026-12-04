@@ -1,0 +1,19 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "r" end_tag=[117..121] "</r>" start_tag=[0..3] kinds=WHITESPACE|PI
+    Text [3..6] "\n  " (nl|nl)
+    ProcessingInstruction target=[8..14] "target" data=[15..24] "data here"
+    Text [26..29] "\n  " (nl|nl)
+    ProcessingInstruction target=[31..36] "empty" data=[36..36] ""
+    Text [38..41] "\n  " (nl|nl)
+    ProcessingInstruction target=[43..49] "spaced" data=[52..52] ""
+    Text [54..57] "\n  " (nl|nl)
+    ProcessingInstruction target=[59..64] "multi" data=[65..79] "line\n     data"
+    Text [81..84] "\n  " (nl|nl)
+    ProcessingInstruction target=[86..100] "XML-stylesheet" data=[101..102] "x"
+    Text [104..107] "\n  " (nl|nl)
+    ProcessingInstruction target=[109..110] "a" data=[111..114] "b?c"
+    Text [116..117] "\n" (nl|nl)

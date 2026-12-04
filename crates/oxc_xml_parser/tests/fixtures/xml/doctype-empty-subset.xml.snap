@@ -1,0 +1,8 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  DocType [0..15] "<!DOCTYPE a []>" name=[10..11] "a"
+    % internal_subset [13..13] ""
+  Element [17..18] "a" self_closing no_end_tag span_end=20 start_tag=[16..20] kinds=-

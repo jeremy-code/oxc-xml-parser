@@ -1,0 +1,26 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..50] "<?xml version=\"1.0\" standalone=\"maybe\" extra=\"x\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..30] "standalone" =" [32..37] "maybe"
+    @[39..44] "extra" =" [46..47] "x"
+  DocType [51..86] "<!DOCTYPE a PUBLIC \"café\" \"a.dtd\">" name=[61..62] "a"
+    % PUBLIC public " [71..76] "café"
+    % PUBLIC system " [79..84] "a.dtd"
+  Element [88..89] "a" end_tag=[183..187] "</a>" start_tag=[87..117] kinds=TEXT|WHITESPACE|REFERENCE|COMMENT|PI
+    @[90..91] "b" =" [93..94] "1"
+    @[96..97] "b" =" [99..100] "2"
+    @[102..103] "c" =" [105..106] "&"
+    @[108..109] "d" =" [111..115] "x&y;"
+    Comment content=[121..129] " a -- b "
+    Comment content=[136..138] "c-"
+    Text [141..147] "]]> \u{1} " (-|sp) content=[141..146] "]]> \u{1}"
+    Reference [147..151] "&#0;" Char
+    Text [151..152] " " (sp|sp)
+    Reference [152..157] "&#xB;" Char
+    ProcessingInstruction target=[159..162] "XML" data=[163..164] "x"
+    ProcessingInstruction target=[168..170] "pi" data=[170..175] "$data"
+    ProcessingInstruction target=[179..180] "x" data=[180..181] "?"

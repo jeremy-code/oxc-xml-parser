@@ -1,0 +1,10 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "r" end_tag=[52..56] "</r>" start_tag=[0..3] kinds=CDATA|COMMENT|PI
+    Comment content=[7..10] "a\rb"
+    Cdata [13..28] "<![CDATA[c\rd]]>" content=[22..25] "c\rd"
+    ProcessingInstruction target=[30..32] "pi" data=[33..38] "e\u{2028}f"
+    Comment content=[44..49] "g\u{2029}h"

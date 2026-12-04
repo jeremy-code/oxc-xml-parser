@@ -1,0 +1,24 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..5] "root" end_tag=[87..94] "</root>" start_tag=[0..6] kinds=WHITESPACE|ELEMENT
+    Text [6..8] "\n\t" (nl|nl)
+    Element [9..10] "a" end_tag=[21..25] "</a>" start_tag=[8..11] kinds=TEXT
+      Text [11..21] "  padded  " (sp|sp) content=[13..19] "padded"
+    Text [25..29] "\n\n\n\t" (bl|bl)
+    Element [30..31] "b" end_tag=[33..37] "</b>" start_tag=[29..32] kinds=TEXT
+      Text [32..33] "x" (-|-) content=[32..33] "x"
+    Text [37..39] "\n\t" (nl|nl)
+    Element [40..41] "c" end_tag=[52..56] "</c>" start_tag=[39..42] kinds=TEXT
+      Text [42..52] " one\n\ntwo " (sp|sp) content=[43..51] "one\n\ntwo"
+    Text [56..57] "\n" (nl|nl)
+    Element [58..59] "d" end_tag=[62..66] "</d>" start_tag=[57..60] kinds=WHITESPACE
+      Text [60..62] "\n\n" (bl|bl)
+    Text [66..67] "\n" (nl|nl)
+    Element [68..69] "e" end_tag=[82..86] "</e>" start_tag=[67..70] kinds=TEXT|ELEMENT
+      Text [70..74] "text" (-|-) content=[70..74] "text"
+      Element [75..76] "f" self_closing no_end_tag span_end=78 start_tag=[74..78] kinds=-
+      Text [78..82] "tail" (-|-) content=[78..82] "tail"
+    Text [86..87] "\n" (nl|nl)
