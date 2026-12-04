@@ -177,7 +177,7 @@ impl<'a> Builder<'a> {
                 at + self.bytes[at..end].iter().rposition(|&b| !is_whitespace_char(b)).unwrap() + 1;
             return error(DiagnosticKind::UnexpectedText, span(at, end));
         }
-        self.markup()?;
+        self.markup(false)?;
         Ok(true)
     }
 
@@ -185,7 +185,7 @@ impl<'a> Builder<'a> {
     fn content(&mut self) -> PResult<()> {
         match self.byte(self.pos) {
             Some(b'&') => self.reference(),
-            Some(b'<') => self.markup(),
+            Some(b'<') => self.markup(true),
             Some(_) => self.text(),
             None => error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag),
         }
@@ -207,6 +207,7 @@ mod tests {
     fn errors() {
         for (source, kind, (start, end)) in [
             ("<a><!-- x", DiagnosticKind::UnterminatedComment, (3, 7)),
+            ("<a><![CDATA[x", DiagnosticKind::UnterminatedCdata, (3, 12)),
             ("<a b=\"1\"", DiagnosticKind::UnterminatedStartTag, (0, 2)),
             ("<a><", DiagnosticKind::UnterminatedStartTag, (3, 4)),
             ("<a>< ", DiagnosticKind::UnterminatedStartTag, (3, 4)),
@@ -247,6 +248,7 @@ mod tests {
             ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
             ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
+            ("<![CDATA[x]]><a/>", DiagnosticKind::UnexpectedDeclaration, (0, 2)),
             ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
             ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
             ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),

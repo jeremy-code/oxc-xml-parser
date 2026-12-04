@@ -2,8 +2,8 @@ use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
-    Diagnostic,
-    ast::{Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
+    Diagnostic, Span,
+    ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::DiagnosticKind,
     parser::error::bad_open,
     span::span,
@@ -18,12 +18,13 @@ use super::{
 impl Builder<'_> {
     /// Starts with `<`: a processing instruction, XML declaration, tag,
     /// comment, doctype, or CDATA. <https://www.w3.org/TR/xml/#dt-markup>
-    pub(super) fn markup(&mut self) -> PResult<()> {
+    pub(super) fn markup(&mut self, in_element: bool) -> PResult<()> {
         let start = self.pos;
         match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
             Some(b'?') => self.processing_instruction_or_xml_declaration(),
-            Some(b'!') => self.declaration(),
+            // CDATA is format `<!` but MUST be inside an element
+            Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, start),
@@ -47,7 +48,7 @@ impl Builder<'_> {
     /// equivalent to XML's definition of [markup
     /// declaration](https://www.w3.org/TR/xml/#dt-markupdecl), which excludes
     /// Doctype and CData and includes processing instructions.
-    fn declaration(&mut self) -> PResult<()> {
+    fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
         if rest.starts_with(b"<!--") {
@@ -57,8 +58,8 @@ impl Builder<'_> {
         // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
             error(DiagnosticKind::MisplacedDocType, span(at, at + 9))
-        } else if rest.starts_with(b"<![CDATA[") {
-            error(DiagnosticKind::UnterminatedCdata, span(at, at + 9))
+        } else if in_element && rest.starts_with(b"<![CDATA[") {
+            self.cdata()
         } else {
             error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
         }
@@ -116,18 +117,37 @@ impl Builder<'_> {
 
     /// `<!-- ... -->`.
     pub(super) fn comment(&mut self) -> PResult<()> {
-        let open = 4;
-        let start = self.pos;
-        let content_start = start + open;
-        let Some(end) = self.find(content_start, self.bytes.len(), b"-->") else {
-            return error(DiagnosticKind::UnterminatedComment, span(start, content_start));
-        };
-        self.pos = end + 3;
-
-        let content = span(content_start, end);
-        let span = span(start, self.pos);
+        let (content, span) = self.markup_until(4, b"-->", DiagnosticKind::UnterminatedComment)?;
         self.note(ContentKinds::COMMENT);
         self.push(NodeKind::Comment(Comment { content }), span);
         Ok(())
+    }
+
+    /// `<![CDATA[ ... ]]>`.
+    pub(super) fn cdata(&mut self) -> PResult<()> {
+        let (content, span) = self.markup_until(9, b"]]>", DiagnosticKind::UnterminatedCdata)?;
+        self.note(ContentKinds::CDATA);
+        self.push(NodeKind::Cdata(Cdata { content }), span);
+        Ok(())
+    }
+
+    // --- Helpers
+
+    /// `open` bytes, then content up to `close`; returns the span
+    /// correspondings to the inner part and the whole node. `unterminated` is
+    /// reported on the opening when `close` is missing.
+    fn markup_until(
+        &mut self,
+        open: usize,
+        close: &[u8],
+        unterminated: DiagnosticKind,
+    ) -> PResult<(Span, Span)> {
+        let start = self.pos;
+        let content_start = start + open;
+        let Some(end) = self.find(content_start, self.bytes.len(), close) else {
+            return error(unterminated, span(start, content_start));
+        };
+        self.pos = end + close.len();
+        Ok((span(content_start, end), span(start, self.pos)))
     }
 }
