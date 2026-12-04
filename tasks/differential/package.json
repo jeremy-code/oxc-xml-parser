@@ -1,0 +1,19 @@
+{
+  "name": "differential",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "node ./src/run.ts",
+    "probe": "node ./src/probe.ts",
+    "compare": "node ./src/compare.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@prettier/plugin-xml": "3.4.2",
+    "@xml-tools/parser": "1.0.11",
+    "prettier": "3.10.1",
+    "saxes": "6.0.0"
+  }
+}
