@@ -6,6 +6,7 @@ mod element;
 mod error;
 mod markup;
 mod names;
+mod text;
 
 use memchr::{memchr, memmem};
 
@@ -182,14 +183,10 @@ impl<'a> Builder<'a> {
 
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
-        let at = self.pos;
-        let Some(&byte) = self.bytes.get(at) else {
-            let open = self.stack.last().unwrap();
-            return error(DiagnosticKind::UnclosedElement, open.start_tag);
-        };
-        match byte {
-            b'<' => self.markup(),
-            _ => error(DiagnosticKind::MisplacedDocType, span(self.pos, self.pos)),
+        match self.byte(self.pos) {
+            Some(b'<') => self.markup(),
+            Some(_) => self.text(),
+            None => error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag),
         }
     }
 
