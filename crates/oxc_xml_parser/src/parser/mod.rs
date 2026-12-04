@@ -19,7 +19,7 @@ use crate::{
     utils::is_whitespace_char,
 };
 
-use error::{PResult, bad_open, error};
+use error::{PResult, error};
 
 pub struct Parser<'a> {
     allocator: &'a Allocator,
@@ -80,6 +80,7 @@ struct Builder<'a> {
 }
 
 impl<'a> Builder<'a> {
+    /// `nodes` holds the document node.
     fn new(allocator: &'a Allocator, source: &'a str, nodes: ArenaVec<'a, Node<'a>>) -> Self {
         Self {
             allocator,
@@ -118,7 +119,7 @@ impl<'a> Builder<'a> {
 
     #[inline]
     fn skip_ws(&self, at: usize) -> usize {
-        self.skip(at, |b| is_whitespace_char(b))
+        self.skip(at, is_whitespace_char)
     }
 
     /// The offset of `pat` in `[from, limit)`.
@@ -221,9 +222,9 @@ mod tests {
             ("<a></a", DiagnosticKind::UnterminatedEndTag, (3, 6)),
             ("<a b=\"1>", DiagnosticKind::UnterminatedAttributeValue, (5, 6)),
             ("</a>", DiagnosticKind::UnexpectedEndTag, (0, 4)),
-            ("<a b/>", DiagnosticKind::InvalidAttribute, (3, 4)),
-            ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
             ("<a/></a >", DiagnosticKind::UnexpectedEndTag, (4, 9)),
+            ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
+            ("<a b/>", DiagnosticKind::InvalidAttribute, (3, 4)),
             ("<a b=1/>", DiagnosticKind::InvalidAttribute, (3, 5)),
             ("<a /x>", DiagnosticKind::InvalidAttribute, (3, 4)),
             ("<a b=\"<\"/>", DiagnosticKind::InvalidAttribute, (3, 6)),

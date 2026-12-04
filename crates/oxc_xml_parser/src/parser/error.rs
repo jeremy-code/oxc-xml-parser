@@ -1,7 +1,6 @@
 use crate::{
     diagnostic::{Diagnostic, DiagnosticKind},
     span::{Span, span},
-    utils::is_whitespace_char,
 };
 
 pub(super) type PResult<T> = Result<T, Diagnostic>;

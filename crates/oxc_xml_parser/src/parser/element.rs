@@ -55,7 +55,6 @@ impl Builder<'_> {
     /// A start tag; opens the element unless self-closing.
     pub(super) fn start_tag(&mut self) -> PResult<()> {
         let start = self.pos;
-        // Whitespace after `<` is accepted (DIVERGENCES.md).
         self.pos = self.skip_ws(start + 1);
         let name = self.read_name();
         let unterminated = Diagnostic::new(
@@ -86,6 +85,7 @@ impl Builder<'_> {
                     }
                     None => return Err(unterminated),
                 },
+                // Non-whitespace text beside start tag name must be an attribute
                 Some(_) => attributes.push(self.attribute(self.pos > at, unterminated)?),
             }
         };
@@ -143,7 +143,6 @@ impl Builder<'_> {
         let Some(value) = self.literal(quote) else {
             return error(DiagnosticKind::UnterminatedAttributeValue, span(open, open + 1));
         };
-
         if let Some(lt) = self.find(value.span.start as usize, value.span.end as usize, b"<") {
             return error(DiagnosticKind::InvalidAttribute, span(start, lt));
         }

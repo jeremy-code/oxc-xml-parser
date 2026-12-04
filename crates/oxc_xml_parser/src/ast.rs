@@ -11,10 +11,10 @@
 
 use std::num::NonZeroU32;
 
+use bitflags::bitflags;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::span::Span;
-use bitflags::bitflags;
 
 /// The parsed document.
 #[derive(Debug)]
@@ -72,7 +72,7 @@ pub struct Node<'a> {
 pub enum NodeKind<'a> {
     /// Holds: XML declaration (optional), comments, processing instructions,
     /// DOCTYPE (optional), exactly one element. Whitespace-only text between
-    /// these are not a Node
+    /// these are not a Node.
     Document,
     /// `<?xml version="1.0"?>`, only at offset 0.
     XmlDeclaration(ArenaBox<'a, XmlDeclaration<'a>>),
@@ -94,23 +94,6 @@ pub struct XmlDeclaration<'a> {
     pub attributes: ArenaVec<'a, Attribute>,
 }
 
-bitflags! {
-    // https://github.com/SAP/app-studio-toolkit/blob/main/projects/xml-tools/packages/parser/lib/parser.js#L90-L95
-    // chardata = TEXT or WHITESPACE
-    // https://www.w3.org/TR/xml/#NT-content
-    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-    pub struct ContentKinds: u8 {
-        const ELEMENT    = 0b0000_0001;
-        const TEXT       = 0b0000_0010;
-        const WHITESPACE = 0b0000_0100;
-        const REFERENCE  = 0b0000_1000;
-        const CDATA      = 0b0001_0000;
-        const PI         = 0b0010_0000;
-        const COMMENT    = 0b0100_0000;
-    }
-}
-
-/// <https://www.w3.org/TR/xml/#sec-starttags>
 #[derive(Debug)]
 pub struct Element<'a> {
     /// The tag name as written.
@@ -120,7 +103,8 @@ pub struct Element<'a> {
     pub start_tag: Span,
     /// The start tag ends with `/>`.
     pub self_closing: bool,
-    /// The end tag as written. `None` for self-closed elements.
+    /// The end tag as written.
+    /// `None` for void and self-closed elements, and for elements closed implicitly or by EOF.
     pub end_tag: Option<EndTag>,
     /// What kind of children this element contains.
     pub kinds: ContentKinds,
@@ -137,7 +121,6 @@ impl Element<'_> {
     }
 }
 
-/// <https://www.w3.org/TR/xml/#dt-etag>
 #[derive(Clone, Copy, Debug)]
 pub struct EndTag {
     /// `</name>`.
@@ -172,22 +155,35 @@ impl Name {
     }
 }
 
-/// <https://www.w3.org/TR/xml/#NT-Attribute>
-#[derive(Clone, Copy, Debug)]
+bitflags! {
+    /// chardata = TEXT or WHITESPACE
+    /// <https://github.com/SAP/app-studio-toolkit/blob/main/projects/xml-tools/packages/parser/lib/parser.js#L90-L95>
+    /// <https://www.w3.org/TR/xml/#NT-content>
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct ContentKinds: u8 {
+        const ELEMENT    = 0b0000_0001;
+        const TEXT       = 0b0000_0010;
+        const WHITESPACE = 0b0000_0100;
+        const REFERENCE  = 0b0000_1000;
+        const CDATA      = 0b0001_0000;
+        const PI         = 0b0010_0000;
+        const COMMENT    = 0b0100_0000;
+    }
+}
+
+#[derive(Debug)]
 pub struct Attribute {
     pub name: Name,
     pub value: Literal,
 }
 
 impl Attribute {
-    /// The name to the value's closing quote.
+    /// From the name through the value's closing quote.
     pub fn span(&self) -> Span {
         Span::new(self.name.span.start, self.value.span.end + 1)
     }
 }
 
-/// A quoted literal.
-/// <https://www.w3.org/TR/xml/#d0e888>
 #[derive(Clone, Copy, Debug)]
 pub struct Literal {
     /// The value without its quotes.
@@ -220,7 +216,8 @@ impl Quote {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Text {
-    /// The node's span without leading and trailing XML whitespace.
+    /// The node's span without leading and trailing XML whitespace. Empty (at
+    /// the span's end) for whitespace-only text.
     pub content: Span,
     pub leading: Whitespace,
     pub trailing: Whitespace,
@@ -244,7 +241,7 @@ pub enum Whitespace {
     BlankLine,
 }
 
-/// <https://www.w3.org/TR/xml/#NT-CData>
+/// <https://www.w3.org/TR/xml/#dt-comment>
 #[derive(Clone, Copy, Debug)]
 pub struct Comment {
     /// Between `<!--` and `-->`.
@@ -316,15 +313,13 @@ pub enum ReferenceKind {
 
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<NodeId>() == 4);
-    assert!(size_of::<Option<NodeId>>() == 4);
-    assert!(size_of::<Span>() == 8);
+    assert!(size_of::<Node<'static>>() == 40);
+    assert!(size_of::<NodeKind<'static>>() == 16);
+    assert!(size_of::<Element<'static>>() == 72);
+    assert!(size_of::<Attribute>() == 24);
     assert!(size_of::<Text>() == 12);
     assert!(size_of::<Comment>() == 8);
     assert!(size_of::<Cdata>() == 8);
     assert!(size_of::<ProcessingInstruction>() == 8);
-    assert!(size_of::<Attribute>() == 24);
-    assert!(size_of::<NodeKind>() == 16);
-    assert!(size_of::<Node>() == 40);
     assert!(size_of::<Reference>() == 1);
 };

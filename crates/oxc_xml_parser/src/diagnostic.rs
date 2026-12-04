@@ -6,8 +6,7 @@ use std::fmt::Display;
 
 use crate::span::Span;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
+#[derive(Clone, Copy, Debug)]
 pub struct Diagnostic {
     pub kind: DiagnosticKind,
     pub span: Span,
@@ -70,9 +69,9 @@ impl Display for Diagnostic {
             DiagnosticKind::UnterminatedDocType => "unterminated doctype",
             DiagnosticKind::UnterminatedStartTag => "unterminated start tag",
             DiagnosticKind::UnterminatedEndTag => "unterminated end tag",
-            DiagnosticKind::MismatchedEndTag => "mismatched end tag",
             DiagnosticKind::UnterminatedAttributeValue => "unterminated attribute value",
             DiagnosticKind::UnexpectedEndTag => "unexpected end tag",
+            DiagnosticKind::MismatchedEndTag => "mismatched end tag",
             DiagnosticKind::InvalidAttribute => "invalid attribute",
             DiagnosticKind::InvalidName => "invalid name",
             DiagnosticKind::UnexpectedText => "unexpected text outside the root element",

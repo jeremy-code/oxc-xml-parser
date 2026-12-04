@@ -5,15 +5,18 @@ use memchr::memchr2;
 use crate::{
     DiagnosticKind,
     ast::{ContentKinds, NodeKind, Reference, ReferenceKind, Text, Whitespace},
-    parser::{PResult, error},
     span::span,
     utils::is_whitespace_char,
 };
 
-use super::Builder;
+use super::{
+    Builder,
+    error::{PResult, error},
+};
 
 impl Builder<'_> {
     /// Character data up to the next `<` or `&` as one `Text`; nothing when empty.
+    #[expect(clippy::unnecessary_wraps)]
     pub(super) fn text(&mut self) -> PResult<()> {
         let start = self.pos;
         let stop =
@@ -74,10 +77,9 @@ impl Builder<'_> {
         if self.byte(end) != Some(b';') {
             return error(DiagnosticKind::InvalidReference, span(start, start + 1));
         }
-        let end = end + 1;
-        self.pos = end;
+        self.pos = end + 1;
         self.note(ContentKinds::REFERENCE);
-        self.push(NodeKind::Reference(Reference { kind }), span(start, end));
+        self.push(NodeKind::Reference(Reference { kind }), span(start, self.pos));
         Ok(())
     }
 }
