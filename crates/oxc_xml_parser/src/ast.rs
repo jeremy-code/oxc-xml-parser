@@ -80,7 +80,7 @@ pub enum NodeKind<'a> {
     /// Character data between markup, never empty. Whitespace-only text is kept.
     Text(Text),
     Comment(Comment),
-    DocType(DocType),
+    DocType(ArenaBox<'a, DocType>),
     Cdata(Cdata),
     ProcessingInstruction(ProcessingInstruction),
     /// `&amp;`, `&#10;`, `&#x1F;`.
@@ -313,8 +313,8 @@ pub enum ReferenceKind {
 
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<Node<'static>>() == 72);
-    assert!(size_of::<NodeKind<'static>>() == 48);
+    assert!(size_of::<Node<'static>>() == 40);
+    assert!(size_of::<NodeKind<'static>>() == 16);
     assert!(size_of::<Element<'static>>() == 72);
     assert!(size_of::<Attribute>() == 24);
     assert!(size_of::<Text>() == 12);
