@@ -1,8 +1,9 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
-  Element [1..5] "note" end_tag=[58..65] "</note>"
+Root
+  Element [1..5] "note" end_tag=[58..65] "</note>" start_tag=[0..6] kinds=WHITESPACE|CDATA
     Text [6..11] "\n    " (nl|nl)
     Cdata [11..57] "<![CDATA[<greeting>Hello, world!</greeting>]]>" content=[20..54] "<greeting>Hello, world!</greeting>"
     Text [57..58] "\n" (nl|nl)

@@ -1,12 +1,13 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
-  Element [1..5] "note" end_tag=[46..53] "</note>"
+Root
+  Element [1..5] "note" end_tag=[46..53] "</note>" start_tag=[0..6] kinds=WHITESPACE|ELEMENT
     Text [6..11] "\n    " (nl|nl)
-    Element [12..14] "to" end_tag=[19..24] "</to>"
+    Element [12..14] "to" end_tag=[19..24] "</to>" start_tag=[11..15] kinds=TEXT
       Text [15..19] "Bill" (-|-) content=[15..19] "Bill"
     Text [24..29] "\n    " (nl|nl)
-    Element [30..34] "from" end_tag=[38..45] "</from>"
+    Element [30..34] "from" end_tag=[38..45] "</from>" start_tag=[29..35] kinds=TEXT
       Text [35..38] "Tim" (-|-) content=[35..38] "Tim"
     Text [45..46] "\n" (nl|nl)

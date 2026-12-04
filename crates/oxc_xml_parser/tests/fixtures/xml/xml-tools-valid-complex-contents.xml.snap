@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
+Root
   XmlDeclaration [0..8] "<?xml ?>"
-  Element [10..14] "note" end_tag=[15..22] "</note>"
+  Element [10..14] "note" end_tag=[15..22] "</note>" start_tag=[9..15] kinds=-

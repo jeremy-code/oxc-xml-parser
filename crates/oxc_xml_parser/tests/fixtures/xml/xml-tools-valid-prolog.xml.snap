@@ -1,8 +1,9 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
+Root
   XmlDeclaration [0..38] "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
     @[6..13] "version" =" [15..18] "1.0"
     @[20..28] "encoding" =" [30..35] "UTF-8"
-  Element [40..44] "note" end_tag=[45..52] "</note>"
+  Element [40..44] "note" end_tag=[45..52] "</note>" start_tag=[39..45] kinds=-

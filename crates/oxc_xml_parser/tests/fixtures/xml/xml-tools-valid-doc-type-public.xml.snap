@@ -1,6 +1,9 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
-  DocType [0..63] "<!DOCTYPE task PUBLIC \"-//OASIS//DTD DITA Task//EN\" \"task.dtd\">" name=[10..14] "task"  Public    literal [23..50] "-//OASIS//DTD DITA Task//EN" Double [23..50] "-//OASIS//DTD DITA Task//EN"    literal [53..61] "task.dtd" Double [53..61] "task.dtd"
-  Element [65..69] "note" end_tag=[70..77] "</note>"
+Root
+  DocType [0..63] "<!DOCTYPE task PUBLIC \"-//OASIS//DTD DITA Task//EN\" \"task.dtd\">" name=[10..14] "task"
+    % PUBLIC public " [23..50] "-//OASIS//DTD DITA Task//EN"
+    % PUBLIC system " [53..61] "task.dtd"
+  Element [65..69] "note" end_tag=[70..77] "</note>" start_tag=[64..70] kinds=-

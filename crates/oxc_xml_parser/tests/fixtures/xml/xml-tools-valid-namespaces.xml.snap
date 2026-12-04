@@ -1,16 +1,17 @@
 ---
 source: crates/oxc_xml_parser/tests/ast.rs
-assertion_line: 46
+assertion_line: 49
 ---
-  Element [2..9] "f:table" end_tag=[134..144] "</f:table>"
+Root
+  Element [2..9] "f:table" prefix=[2..3] "f" end_tag=[134..144] "</f:table>" start_tag=[1..47] kinds=WHITESPACE|ELEMENT
     @[10..17] "xmlns:f" =" [19..45] "https://blah.com/furniture"
     Text [47..52] "\n    " (nl|nl)
-    Element [53..59] "f:name" end_tag=[70..79] "</f:name>"
+    Element [53..59] "f:name" prefix=[53..54] "f" end_tag=[70..79] "</f:name>" start_tag=[52..60] kinds=TEXT
       Text [60..70] "Some Chair" (-|-) content=[60..70] "Some Chair"
     Text [79..84] "\n    " (nl|nl)
-    Element [85..92] "f:width" end_tag=[95..105] "</f:width>"
+    Element [85..92] "f:width" prefix=[85..86] "f" end_tag=[95..105] "</f:width>" start_tag=[84..93] kinds=TEXT
       Text [93..95] "50" (-|-) content=[93..95] "50"
     Text [105..110] "\n    " (nl|nl)
-    Element [111..119] "f:length" end_tag=[122..133] "</f:length>"
+    Element [111..119] "f:length" prefix=[111..112] "f" end_tag=[122..133] "</f:length>" start_tag=[110..120] kinds=TEXT
       Text [120..122] "67" (-|-) content=[120..122] "67"
     Text [133..134] "\n" (nl|nl)
