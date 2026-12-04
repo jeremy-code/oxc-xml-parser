@@ -3,8 +3,9 @@
 use memchr::memchr2;
 
 use crate::{
-    ast::{ContentKinds, NodeKind, Text, Whitespace},
-    parser::PResult,
+    DiagnosticKind,
+    ast::{ContentKinds, NodeKind, Reference, ReferenceKind, Text, Whitespace},
+    parser::{PResult, error},
     span::span,
     utils::is_whitespace_char,
 };
@@ -44,6 +45,39 @@ impl Builder<'_> {
         };
         self.note(kind);
         self.push(NodeKind::Text(Text { content, leading, trailing }), span(start, stop));
+        Ok(())
+    }
+
+    /// `&name;`, `&#digits;` or `&#xhex;`.
+    pub(super) fn reference(&mut self) -> PResult<()> {
+        let start = self.pos;
+        let at = start + 1;
+
+        let (kind, end) = if self.byte(at) == Some(b'#') {
+            let hex = self.byte(at + 1) == Some(b'x');
+            let digits = at + 1 + usize::from(hex);
+            let count = self.bytes[digits..]
+                .iter()
+                .take_while(|b| if hex { b.is_ascii_hexdigit() } else { b.is_ascii_digit() })
+                .count();
+
+            if count == 0 {
+                return error(DiagnosticKind::InvalidReference, span(start, start + 1));
+            }
+
+            (ReferenceKind::Char, digits + count)
+        } else if self.name_starts_at(at) {
+            self.pos = at;
+            (ReferenceKind::Entity, self.read_name().span.end as usize)
+        } else {
+            return error(DiagnosticKind::InvalidReference, span(start, start + 1));
+        };
+        if self.byte(end) != Some(b';') {
+            return error(DiagnosticKind::InvalidReference, span(start, start + 1));
+        }
+        self.pos = end + 1;
+        self.note(ContentKinds::REFERENCE);
+        self.push(NodeKind::Reference(Reference { kind }), span(start, self.pos));
         Ok(())
     }
 }

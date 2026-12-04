@@ -184,6 +184,7 @@ impl<'a> Builder<'a> {
     /// One step inside an element: text, a reference or markup.
     fn content(&mut self) -> PResult<()> {
         match self.byte(self.pos) {
+            Some(b'&') => self.reference(),
             Some(b'<') => self.markup(),
             Some(_) => self.text(),
             None => error(DiagnosticKind::UnclosedElement, self.stack.last().unwrap().start_tag),
@@ -236,6 +237,7 @@ mod tests {
             ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
             ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
+            ("<a>x&amp;", DiagnosticKind::UnclosedElement, (0, 3)),
             ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
             ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
             ("<a><?pi x", DiagnosticKind::UnterminatedProcessingInstruction, (3, 7)),
@@ -243,6 +245,10 @@ mod tests {
             ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
             ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
             (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
+            ("<a>&</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&x</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#;</a>", DiagnosticKind::InvalidReference, (3, 4)),
+            ("<a>&#x;</a>", DiagnosticKind::InvalidReference, (3, 4)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
