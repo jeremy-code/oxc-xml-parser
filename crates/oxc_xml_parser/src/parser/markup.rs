@@ -1,4 +1,13 @@
-use crate::{diagnostic::DiagnosticKind, parser::error::bad_open, span::span};
+use oxc_allocator::{ArenaBox, ArenaVec};
+
+use crate::{
+    Diagnostic,
+    ast::{NodeKind, XmlDeclaration},
+    diagnostic::DiagnosticKind,
+    parser::error::bad_open,
+    span::span,
+    utils::is_whitespace_char,
+};
 
 use super::{
     Builder,
@@ -12,9 +21,52 @@ impl Builder<'_> {
         let start = self.pos;
         match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
+            Some(b'?') => self.processing_instruction_or_xml_declaration(),
             Some(b'/') => self.end_tag(),
             Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
             Some(_) => bad_open(self.source, start),
         }
+    }
+
+    /// `<?`: a processing instruction or XML declaration.
+    fn processing_instruction_or_xml_declaration(&mut self) -> PResult<()> {
+        let at = self.pos;
+        let rest = &self.bytes[at..];
+        if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
+            if at == 0 {
+                return self.xml_declaration();
+            }
+            return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
+        }
+        // TODO: Processing instruction
+        return error(DiagnosticKind::UnterminatedProcessingInstruction, span(at, at + 5));
+    }
+
+    /// `<?xml version="1.0" ...?>`.
+    pub(super) fn xml_declaration(&mut self) -> PResult<()> {
+        let start = self.pos;
+        self.pos += 5;
+        let unterminated = Diagnostic::new(
+            DiagnosticKind::UnterminatedProcessingInstruction,
+            span(start, start + 5),
+        );
+        let mut attributes = ArenaVec::new_in(&self.allocator);
+        loop {
+            let at = self.pos;
+            self.pos = self.skip_ws(at);
+            let rest = &self.bytes[self.pos..];
+            if rest.starts_with(b"?>") {
+                self.pos += 2;
+                break;
+            }
+            if rest.is_empty() || rest == b"?" {
+                return Err(unterminated);
+            }
+            attributes.push(self.attribute(self.pos > at, unterminated)?);
+        }
+        let declaration = XmlDeclaration { attributes };
+        let kind = NodeKind::XmlDeclaration(ArenaBox::new_in(declaration, &self.allocator));
+        self.push(kind, span(start, self.pos));
+        Ok(())
     }
 }

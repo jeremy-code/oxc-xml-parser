@@ -221,6 +221,7 @@ mod tests {
             ("<a /x>", DiagnosticKind::InvalidAttribute, (3, 4)),
             ("<a b=\"<\"/>", DiagnosticKind::InvalidAttribute, (3, 6)),
             ("<a b=\"1\"c=\"2\"/>", DiagnosticKind::InvalidAttribute, (8, 9)),
+            ("<?xml version?><a/>", DiagnosticKind::InvalidAttribute, (6, 13)),
             ("<a></b>", DiagnosticKind::MismatchedEndTag, (5, 6)),
             ("<a b=1/>", DiagnosticKind::InvalidAttribute, (3, 5)),
             ("<a /x>", DiagnosticKind::InvalidAttribute, (3, 4)),
@@ -238,6 +239,11 @@ mod tests {
             ("<a/><b/>", DiagnosticKind::MultipleRoots, (4, 8)),
             ("<a></a> <b c=\"d\">", DiagnosticKind::MultipleRoots, (8, 17)),
             ("<a><b>", DiagnosticKind::UnclosedElement, (3, 6)),
+            ("<?xml version=\"1.0\"", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<?xml ?", DiagnosticKind::UnterminatedProcessingInstruction, (0, 5)),
+            ("<a/><?xml version=\"1.0\"?>", DiagnosticKind::MisplacedXmlDeclaration, (4, 9)),
+            ("<a><?xml\tx?></a>", DiagnosticKind::MisplacedXmlDeclaration, (3, 8)),
+            (" <?xml version=\"1.0\"?><a/>", DiagnosticKind::MisplacedXmlDeclaration, (1, 6)),
         ] {
             let allocator = Allocator::default();
             let diagnostic = Parser::new(&allocator, source).parse().unwrap_err();
