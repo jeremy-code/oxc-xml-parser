@@ -5,13 +5,14 @@ use crate::{
     Diagnostic, Span,
     ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::DiagnosticKind,
+    parser::error::unexpected_char,
     span::span,
     utils::is_whitespace_char,
 };
 
 use super::{
     Builder,
-    error::{PResult, bad_open, error},
+    error::{PResult, error},
 };
 
 impl Builder<'_> {
@@ -25,8 +26,13 @@ impl Builder<'_> {
             // CDATA is format `<!` but MUST be inside an element
             Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
-            Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
-            Some(_) => bad_open(self.source, start),
+            Some(_) => match self.skip_ws(start + 1) {
+                next if self.name_starts_at(next) => self.start_tag(),
+                next if next < self.bytes.len() => {
+                    unexpected_char(self.source, next, DiagnosticKind::InvalidName)
+                }
+                _ => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
+            },
         }
     }
 
