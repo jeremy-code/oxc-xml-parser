@@ -71,7 +71,6 @@ struct Builder<'a> {
     source: &'a str,
     /// The source up to where the current parse stops.
     bytes: &'a [u8],
-    base_parent: NodeId,
     pos: usize,
     stack: Vec<Open>,
     nodes: ArenaVec<'a, Node<'a>>,
@@ -88,7 +87,6 @@ impl<'a> Builder<'a> {
             allocator,
             source,
             bytes: source.as_bytes(),
-            base_parent: NodeId::DOCUMENT,
             pos: 0,
             stack: vec![],
             nodes,
@@ -137,7 +135,7 @@ impl<'a> Builder<'a> {
 
     /// Where the next node goes.
     fn parent(&self) -> NodeId {
-        self.stack.last().map_or(self.base_parent, |open| open.id)
+        self.stack.last().map_or(NodeId::DOCUMENT, |open| open.id)
     }
 
     // --- Tree
