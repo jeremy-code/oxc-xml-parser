@@ -1,0 +1,12 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  ProcessingInstruction target=[2..3] "a" data=[3..3] ""
+  ProcessingInstruction target=[8..9] "b" data=[10..10] ""
+  Element [14..15] "a" end_tag=[64..68] "</a>" start_tag=[13..16] kinds=PI
+    ProcessingInstruction target=[18..19] "c" data=[20..25] "d?e?f"
+    ProcessingInstruction target=[29..30] "g" data=[31..36] "<h/> "
+    ProcessingInstruction target=[40..41] "i" data=[44..56] "two\n  lines\n"
+    ProcessingInstruction target=[60..61] "j" data=[62..62] ""

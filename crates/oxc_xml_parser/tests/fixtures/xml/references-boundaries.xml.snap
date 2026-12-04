@@ -1,0 +1,15 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "a" end_tag=[60..64] "</a>" start_tag=[0..3] kinds=REFERENCE
+    Reference [3..13] "&#x10FFFF;" Char
+    Reference [13..23] "&#1114111;" Char
+    Reference [23..28] "&#xD;" Char
+    Reference [28..32] "&#9;" Char
+    Reference [32..37] "&#xa;" Char
+    Reference [37..42] "&#xA;" Char
+    Reference [42..47] "&#65;" Char
+    Reference [47..54] "&a.b-c;" Entity
+    Reference [54..60] "&_x:y;" Entity

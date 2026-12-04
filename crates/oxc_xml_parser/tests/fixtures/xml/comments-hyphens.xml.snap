@@ -1,0 +1,11 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Comment content=[4..4] ""
+  Comment content=[12..19] " a - b "
+  Element [24..25] "a" end_tag=[59..63] "</a>" start_tag=[23..26] kinds=COMMENT
+    Comment content=[30..31] "x"
+    Comment content=[38..41] " - "
+    Comment content=[48..56] " <b/> & "

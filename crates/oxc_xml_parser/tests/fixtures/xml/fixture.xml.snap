@@ -11,7 +11,7 @@ Root
     % PUBLIC system " [122..175] "https://www.puppycrawl.com/dtds/configuration_1_3.dtd"
   ProcessingInstruction target=[180..189] "xml-model" data=[190..251] "href=\"project.rnc\" type=\"application/relax-ng-compact-syntax\""
   Comment content=[258..263] " foo "
-  Element [268..271] "svg" end_tag=[3022..3028] "</svg>" start_tag=[267..408] kinds=WHITESPACE|COMMENT|PI|ELEMENT
+  Element [268..271] "svg" end_tag=[3023..3029] "</svg>" start_tag=[267..408] kinds=WHITESPACE|COMMENT|PI|ELEMENT
     @[274..279] "xmlns" =" [281..307] "http://www.w3.org/2000/svg"
     @[311..322] "xmlns:xlink" =" [324..352] "http://www.w3.org/1999/xlink"
     @[356..361] "width" =" [363..366] "200"
@@ -116,11 +116,11 @@ Root
       @[2131..2132] "y" =" [2134..2140] "second"
       @[2142..2143] "x" =" [2145..2150] "first"
     Text [2154..2158] "\n\n  " (bl|bl)
-    Element [2159..2168] "container" end_tag=[2749..2761] "</container>" start_tag=[2158..2215] kinds=WHITESPACE|ELEMENT
+    Element [2159..2168] "container" end_tag=[2750..2762] "</container>" start_tag=[2158..2215] kinds=WHITESPACE|ELEMENT
       @[2169..2178] "xmlns:ios" =" [2180..2186] "iosURI"
       @[2188..2201] "xmlns:android" =" [2203..2213] "androidURI"
       Text [2215..2220] "\n    " (nl|nl)
-      Element [2221..2224] "foo" end_tag=[2656..2662] "</foo>" start_tag=[2220..2440] kinds=WHITESPACE|ELEMENT
+      Element [2221..2224] "foo" end_tag=[2657..2663] "</foo>" start_tag=[2220..2440] kinds=WHITESPACE|ELEMENT
         @[2231..2242] "xmlns:tools" =" [2244..2252] "toolsURI"
         @[2260..2269] "android:d" =" [2271..2272] "d"
         @[2280..2289] "android:c" =" [2291..2292] "c"
@@ -130,40 +130,40 @@ Root
         @[2375..2384] "android:b" =" [2386..2387] "b"
         @[2395..2400] "xmlns" =" [2402..2418] "highest priority"
         @[2426..2435] "android:a" =" [2437..2438] "a"
-        Text [2440..2447] "\n      " (nl|nl)
-        Element [2448..2451] "bar" self_closing no_end_tag span_end=2651 start_tag=[2447..2651] kinds=-
-          @[2460..2476] "xmlns:otherTools" =" [2478..2491] "otherToolsURI"
-          @[2501..2506] "ios:d" =" [2508..2509] "d"
-          @[2519..2524] "ios:c" =" [2526..2527] "c"
-          @[2537..2548] "tools:other" =" [2550..2555] "thing"
-          @[2565..2572] "another" =" [2574..2577] "one"
-          @[2587..2596] "android:b" =" [2598..2599] "b"
-          @[2609..2623] "otherTools:baz" =" [2625..2629] "bing"
-          @[2639..2644] "ios:a" =" [2646..2647] "a"
-        Text [2651..2656] "\n    " (nl|nl)
-      Text [2662..2667] "\n    " (nl|nl)
-      Element [2668..2671] "foo" self_closing no_end_tag span_end=2704 start_tag=[2667..2704] kinds=-
-        @[2672..2681] "xmlns:foo" =" [2683..2686] "foo"
-        @[2688..2695] "foo:foo" =" [2697..2700] "foo"
-      Text [2704..2709] "\n    " (nl|nl)
-      Element [2710..2713] "foo" self_closing no_end_tag span_end=2746 start_tag=[2709..2746] kinds=-
-        @[2714..2721] "foo:foo" =" [2723..2726] "foo"
-        @[2728..2737] "xmlns:foo" =" [2739..2742] "foo"
-      Text [2746..2749] "\n  " (nl|nl)
-    Text [2761..2764] "\n  " (nl|nl)
-    Element [2765..2777] "EscapeNeeded" self_closing no_end_tag span_end=2821 start_tag=[2764..2821] kinds=-
-      @[2778..2782] "name" =" [2784..2818] "Pete &quot;Maverick&quot; Mitchell"
-    Text [2821..2825] "\n\n  " (bl|bl)
-    Element [2826..2840] "NoEscapeNeeded" end_tag=[2867..2884] "</NoEscapeNeeded>" start_tag=[2825..2841] kinds=TEXT
-      Text [2841..2867] "He said, \"Don't quote me.\"" (-|-) content=[2841..2867] "He said, \"Don't quote me.\""
-    Text [2884..2888] "\n\n  " (bl|bl)
-    Element [2889..2903] "NoEscapeNeeded" self_closing no_end_tag span_end=2937 start_tag=[2888..2937] kinds=-
-      @[2904..2908] "name" =' [2910..2934] "Pete \"Maverick\" Mitchell"
-    Text [2937..2941] "\n\n  " (bl|bl)
-    Element [2942..2956] "NoEscapeNeeded" self_closing no_end_tag span_end=2990 start_tag=[2941..2990] kinds=-
-      @[2957..2961] "name" =" [2963..2987] "Pete 'Maverick' Mitchell"
-    Text [2990..2994] "\n\n  " (bl|bl)
-    Element [2995..3003] "xsl:text" prefix=[2995..2998] "xsl" end_tag=[3010..3021] "</xsl:text>" start_tag=[2994..3004] kinds=TEXT
-      Text [3004..3010] "slide " (-|sp) content=[3004..3009] "slide"
-    Text [3021..3022] "\n" (nl|nl)
-  Comment content=[3033..3038] " bar "
+        Text [2440..2448] " \n      " (nl|nl)
+        Element [2449..2452] "bar" self_closing no_end_tag span_end=2652 start_tag=[2448..2652] kinds=-
+          @[2461..2477] "xmlns:otherTools" =" [2479..2492] "otherToolsURI"
+          @[2502..2507] "ios:d" =" [2509..2510] "d"
+          @[2520..2525] "ios:c" =" [2527..2528] "c"
+          @[2538..2549] "tools:other" =" [2551..2556] "thing"
+          @[2566..2573] "another" =" [2575..2578] "one"
+          @[2588..2597] "android:b" =" [2599..2600] "b"
+          @[2610..2624] "otherTools:baz" =" [2626..2630] "bing"
+          @[2640..2645] "ios:a" =" [2647..2648] "a"
+        Text [2652..2657] "\n    " (nl|nl)
+      Text [2663..2668] "\n    " (nl|nl)
+      Element [2669..2672] "foo" self_closing no_end_tag span_end=2705 start_tag=[2668..2705] kinds=-
+        @[2673..2682] "xmlns:foo" =" [2684..2687] "foo"
+        @[2689..2696] "foo:foo" =" [2698..2701] "foo"
+      Text [2705..2710] "\n    " (nl|nl)
+      Element [2711..2714] "foo" self_closing no_end_tag span_end=2747 start_tag=[2710..2747] kinds=-
+        @[2715..2722] "foo:foo" =" [2724..2727] "foo"
+        @[2729..2738] "xmlns:foo" =" [2740..2743] "foo"
+      Text [2747..2750] "\n  " (nl|nl)
+    Text [2762..2765] "\n  " (nl|nl)
+    Element [2766..2778] "EscapeNeeded" self_closing no_end_tag span_end=2822 start_tag=[2765..2822] kinds=-
+      @[2779..2783] "name" =" [2785..2819] "Pete &quot;Maverick&quot; Mitchell"
+    Text [2822..2826] "\n\n  " (bl|bl)
+    Element [2827..2841] "NoEscapeNeeded" end_tag=[2868..2885] "</NoEscapeNeeded>" start_tag=[2826..2842] kinds=TEXT
+      Text [2842..2868] "He said, \"Don't quote me.\"" (-|-) content=[2842..2868] "He said, \"Don't quote me.\""
+    Text [2885..2889] "\n\n  " (bl|bl)
+    Element [2890..2904] "NoEscapeNeeded" self_closing no_end_tag span_end=2938 start_tag=[2889..2938] kinds=-
+      @[2905..2909] "name" =' [2911..2935] "Pete \"Maverick\" Mitchell"
+    Text [2938..2942] "\n\n  " (bl|bl)
+    Element [2943..2957] "NoEscapeNeeded" self_closing no_end_tag span_end=2991 start_tag=[2942..2991] kinds=-
+      @[2958..2962] "name" =" [2964..2988] "Pete 'Maverick' Mitchell"
+    Text [2991..2995] "\n\n  " (bl|bl)
+    Element [2996..3004] "xsl:text" prefix=[2996..2999] "xsl" end_tag=[3011..3022] "</xsl:text>" start_tag=[2995..3005] kinds=TEXT
+      Text [3005..3011] "slide " (-|sp) content=[3005..3010] "slide"
+    Text [3022..3023] "\n" (nl|nl)
+  Comment content=[3034..3039] " bar "

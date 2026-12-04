@@ -1,0 +1,12 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "a" self_closing no_end_tag span_end=66 start_tag=[0..66] kinds=-
+    @[3..4] "b" =" [6..12] "&#5~0;"
+    @[14..15] "c" =" [17..25] "&#x006G;"
+    @[27..28] "d" =" [30..36] "&#51);"
+    @[38..39] "e" =" [41..48] "&#56.0;"
+    @[50..51] "f" =" [53..55] "&;"
+    @[57..58] "g" =" [60..63] "&#;"

@@ -1,0 +1,10 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..58] "<?xml version=\"1.0\" encoding='UTF-8' standalone = \"yes\" ?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..28] "encoding" =' [30..35] "UTF-8"
+    @[37..47] "standalone" =" [51..54] "yes"
+  Element [60..61] "a" self_closing no_end_tag span_end=63 start_tag=[59..63] kinds=-

@@ -1,0 +1,17 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..21] "<?xml version=\"1.0\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+  Comment content=[26..125] " XML 1.0 names may start with or contain colons; they are read as written, with no namespace rules "
+  Element [130..132] ":a" prefix=[130..130] "" end_tag=[184..189] "</:a>" start_tag=[129..157] kinds=WHITESPACE|ELEMENT
+    @[133..138] "a:b:c" =" [140..141] "1"
+    @[143..145] ":d" =" [147..148] "2"
+    @[150..152] "e:" =" [154..155] "3"
+    Text [157..160] "\n  " (nl|nl)
+    Element [161..163] "b:" prefix=[161..162] "b" self_closing no_end_tag span_end=165 start_tag=[160..165] kinds=-
+    Text [165..168] "\n  " (nl|nl)
+    Element [169..174] "c:d:e" prefix=[169..170] "c" end_tag=[175..183] "</c:d:e>" start_tag=[168..175] kinds=-
+    Text [183..184] "\n" (nl|nl)

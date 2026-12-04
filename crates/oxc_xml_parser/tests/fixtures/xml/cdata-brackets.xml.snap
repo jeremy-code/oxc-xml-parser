@@ -1,0 +1,11 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..2] "a" end_tag=[86..90] "</a>" start_tag=[0..3] kinds=CDATA
+    Cdata [3..17] "<![CDATA[]]]]>" content=[12..14] "]]"
+    Cdata [17..30] "<![CDATA[>]]>" content=[26..27] ">"
+    Cdata [30..48] "<![CDATA[a]b]]c]]>" content=[39..45] "a]b]]c"
+    Cdata [48..60] "<![CDATA[]]>" content=[57..57] ""
+    Cdata [60..86] "<![CDATA[ <b>&amp;</b> ]]>" content=[69..83] " <b>&amp;</b> "

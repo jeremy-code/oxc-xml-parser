@@ -169,9 +169,10 @@ character that is no name character, and the rest, up to the first `?>`, is data
 
 ### `&` in an attribute value
 
-`c="&"` is an error in the norm. Attribute values are never validated beyond `<`; references are not checked anywhere.
+`c="&"` is an error in the norm, and so is a malformed reference in a value (`c="&#5~0;"`, `c="&#x006G;"`, `c="&#51);"`). Attribute values are never validated beyond `<`;
+references are not checked in them (outside them a `&` that starts no reference is an error).
 `decided by: 4`
-`fixture: kept.xml`
+`fixture: kept.xml`, `fixture: kept-malformed-reference-in-attribute.xml`
 `runner: ampersand-in-attribute-value`
 
 ### XML declaration contents
