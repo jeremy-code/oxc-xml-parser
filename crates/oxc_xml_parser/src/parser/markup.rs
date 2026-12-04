@@ -35,7 +35,7 @@ impl Builder<'_> {
     fn processing_instruction_or_xml_declaration(&mut self) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
-        if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
+        if rest.starts_with(b"<?xml") && self.byte(at + 5).is_none_or(is_whitespace_char) {
             if at == 0 {
                 return self.xml_declaration();
             }
@@ -53,8 +53,7 @@ impl Builder<'_> {
         let rest = &self.bytes[at..];
         if rest.starts_with(b"<!--") {
             self.comment()
-        } else if rest.starts_with(b"<!DOCTYPE")
-            && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
+        } else if rest.starts_with(b"<!DOCTYPE") && self.byte(at + 9).is_none_or(is_whitespace_char)
         // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
             error(DiagnosticKind::MisplacedDocType, span(at, at + 9))
