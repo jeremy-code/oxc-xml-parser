@@ -1,4 +1,3 @@
-use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
@@ -38,15 +37,11 @@ impl Builder<'_> {
 
     /// `<?`: a processing instruction or XML declaration.
     fn processing_instruction_or_xml_declaration(&mut self) -> PResult<()> {
-        let at = self.pos;
-        let rest = &self.bytes[at..];
-        if rest.starts_with(b"<?xml") && self.byte(at + 5).is_none_or(is_whitespace_char) {
-            if at == 0 {
-                return self.xml_declaration();
-            }
-            return error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5));
+        match self.find(self.pos, self.bytes.len(), b"<?xml") {
+            Some(0) => self.xml_declaration(),
+            Some(at) => error(DiagnosticKind::MisplacedXmlDeclaration, span(at, at + 5)),
+            None => self.processing_instruction(),
         }
-        self.processing_instruction()
     }
 
     /// Starts with `<!`; a comment, a DOCTYPE, or (in an element) CDATA. Not
@@ -55,14 +50,15 @@ impl Builder<'_> {
     /// Doctype and CData and includes processing instructions.
     fn declaration(&mut self, in_element: bool) -> PResult<()> {
         let at = self.pos;
-        let rest = &self.bytes[at..];
-        if rest.starts_with(b"<!--") {
+        let limit = self.bytes.len();
+        if self.find(at, limit, b"<!--") == Some(at) {
             self.comment()
-        } else if rest.starts_with(b"<!DOCTYPE") && self.byte(at + 9).is_none_or(is_whitespace_char)
+        } else if self.find(at, limit, b"<!DOCTYPE") == Some(at)
+            && self.byte(at + 9).is_none_or(is_whitespace_char)
         // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
             error(DiagnosticKind::MisplacedDocType, span(at, at + 9))
-        } else if in_element && rest.starts_with(b"<![CDATA[") {
+        } else if in_element && self.find(at, limit, b"<![CDATA[") == Some(at) {
             self.cdata()
         } else {
             error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
@@ -102,8 +98,7 @@ impl Builder<'_> {
         let start = self.pos;
         self.pos = start + 2;
         let target_end = self.expect_name()?.span.end as usize;
-        let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
-        else {
+        let Some(end) = self.find(target_end, self.bytes.len(), b"?>") else {
             return error(
                 DiagnosticKind::UnterminatedProcessingInstruction,
                 span(start, target_end),
