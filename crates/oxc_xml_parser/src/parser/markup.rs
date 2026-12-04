@@ -6,7 +6,7 @@ use oxc_allocator::{ArenaBox, ArenaVec};
 use crate::{
     ast::{Cdata, Comment, ContentKinds, NodeKind, ProcessingInstruction, XmlDeclaration},
     diagnostic::{Diagnostic, DiagnosticKind},
-    parser::bad_open,
+    parser::error::unexpected_char,
     span::{Span, span},
     utils::is_whitespace_char,
 };
@@ -24,96 +24,17 @@ impl Builder<'_> {
         match self.byte(start + 1) {
             None => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
             Some(b'?') => self.processing_instruction_or_xml_declaration(),
+            // CDATA is format `<!` but MUST be inside an element
             Some(b'!') => self.declaration(in_element),
             Some(b'/') => self.end_tag(),
-            Some(_) if self.name_starts_at(self.skip_ws(start + 1)) => self.start_tag(),
-            Some(_) => bad_open(self.source, start),
+            Some(_) => match self.skip_ws(start + 1) {
+                next if self.name_starts_at(next) => self.start_tag(),
+                next if next < self.bytes.len() => {
+                    unexpected_char(self.source, next, DiagnosticKind::InvalidName)
+                }
+                _ => error(DiagnosticKind::UnterminatedStartTag, span(start, start + 1)),
+            },
         }
-    }
-
-    /// `<!-- ... -->`.
-    pub(super) fn comment(&mut self) -> PResult<()> {
-        let (content, whole) = self.until(4, b"-->", DiagnosticKind::UnterminatedComment)?;
-        self.note(ContentKinds::COMMENT);
-        self.push(NodeKind::Comment(Comment { content }), whole);
-        Ok(())
-    }
-
-    /// `<![CDATA[ ... ]]>`.
-    pub(super) fn cdata(&mut self) -> PResult<()> {
-        let (content, whole) = self.until(9, b"]]>", DiagnosticKind::UnterminatedCdata)?;
-        self.note(ContentKinds::CDATA);
-        self.push(NodeKind::Cdata(Cdata { content }), whole);
-        Ok(())
-    }
-
-    /// `open` bytes, then content up to `close`; returns the content and the whole construct.
-    /// `unterminated` is reported on the opening when `close` is missing.
-    fn until(
-        &mut self,
-        open: usize,
-        close: &[u8],
-        unterminated: DiagnosticKind,
-    ) -> PResult<(Span, Span)> {
-        let start = self.pos;
-        let content_start = start + open;
-        let Some(end) = self.find(content_start, self.bytes.len(), close) else {
-            return error(unterminated, span(start, content_start));
-        };
-        self.pos = end + close.len();
-        Ok((span(content_start, end), span(start, self.pos)))
-    }
-
-    /// `<?target data?>`; the data may span lines.
-    pub(super) fn processing_instruction(&mut self) -> PResult<()> {
-        let start = self.pos;
-        self.pos = start + 2;
-        let target_end = self.expect_name()?.span.end as usize;
-        // As in the oracle, the target ends at the first non-name character and the rest is data up to `?>`,
-        // even without separating whitespace (DIVERGENCES.md).
-        let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
-        else {
-            return error(
-                DiagnosticKind::UnterminatedProcessingInstruction,
-                span(start, target_end),
-            );
-        };
-        let data_start = self.skip_ws(target_end);
-        self.pos = end + 2;
-        self.note(ContentKinds::PI);
-        #[expect(clippy::cast_possible_truncation)]
-        let pi =
-            ProcessingInstruction { target_end: target_end as u32, data_start: data_start as u32 };
-        self.push(NodeKind::ProcessingInstruction(pi), span(start, self.pos));
-        Ok(())
-    }
-
-    /// `<?xml version="1.0" ...?>`.
-    pub(super) fn xml_declaration(&mut self) -> PResult<()> {
-        let start = self.pos;
-        self.pos += 5;
-        let unterminated = Diagnostic::new(
-            DiagnosticKind::UnterminatedProcessingInstruction,
-            span(start, start + 5),
-        );
-        let mut attributes = ArenaVec::new_in(&self.allocator);
-        loop {
-            let at = self.pos;
-            self.pos = self.skip_ws(at);
-            let rest = &self.bytes[self.pos..];
-            if rest.starts_with(b"?>") {
-                self.pos += 2;
-                break;
-            }
-            if rest.is_empty() || rest == b"?" {
-                return Err(unterminated);
-            }
-            attributes.push(self.attribute(self.pos > at, unterminated)?);
-        }
-        let declaration = XmlDeclaration { attributes };
-        let kind = NodeKind::XmlDeclaration(ArenaBox::new_in(declaration, &self.allocator));
-        self.push(kind, span(start, self.pos));
-        Ok(())
     }
 
     /// `<?`: a processing instruction, or the XML declaration (`<?xml` and whitespace), which only offset 0 may hold.
@@ -152,5 +73,90 @@ impl Builder<'_> {
         } else {
             error(DiagnosticKind::UnexpectedDeclaration, span(at, at + 2))
         }
+    }
+
+    /// `<?xml version="1.0" ...?>`.
+    pub(super) fn xml_declaration(&mut self) -> PResult<()> {
+        let start = self.pos;
+        self.pos += 5;
+        let unterminated = Diagnostic::new(
+            DiagnosticKind::UnterminatedProcessingInstruction,
+            span(start, start + 5),
+        );
+        let mut attributes = ArenaVec::new_in(&self.allocator);
+        loop {
+            let at = self.pos;
+            self.pos = self.skip_ws(at);
+            let rest = &self.bytes[self.pos..];
+            if rest.starts_with(b"?>") {
+                self.pos += 2;
+                break;
+            }
+            if rest.is_empty() || rest == b"?" {
+                return Err(unterminated);
+            }
+            attributes.push(self.attribute(self.pos > at, unterminated)?);
+        }
+        let declaration = XmlDeclaration { attributes };
+        let kind = NodeKind::XmlDeclaration(ArenaBox::new_in(declaration, &self.allocator));
+        self.push(kind, span(start, self.pos));
+        Ok(())
+    }
+
+    /// `<?target data?>`; the data may span lines.
+    pub(super) fn processing_instruction(&mut self) -> PResult<()> {
+        let start = self.pos;
+        self.pos = start + 2;
+        let target_end = self.expect_name()?.span.end as usize;
+        let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
+        else {
+            return error(
+                DiagnosticKind::UnterminatedProcessingInstruction,
+                span(start, target_end),
+            );
+        };
+        let data_start = self.skip_ws(target_end);
+        self.pos = end + 2;
+        self.note(ContentKinds::PI);
+        #[expect(clippy::cast_possible_truncation)]
+        let pi =
+            ProcessingInstruction { target_end: target_end as u32, data_start: data_start as u32 };
+        self.push(NodeKind::ProcessingInstruction(pi), span(start, self.pos));
+        Ok(())
+    }
+
+    /// `<!-- ... -->`.
+    pub(super) fn comment(&mut self) -> PResult<()> {
+        let (content, span) = self.markup_until(4, b"-->", DiagnosticKind::UnterminatedComment)?;
+        self.note(ContentKinds::COMMENT);
+        self.push(NodeKind::Comment(Comment { content }), span);
+        Ok(())
+    }
+
+    /// `<![CDATA[ ... ]]>`.
+    pub(super) fn cdata(&mut self) -> PResult<()> {
+        let (content, span) = self.markup_until(9, b"]]>", DiagnosticKind::UnterminatedCdata)?;
+        self.note(ContentKinds::CDATA);
+        self.push(NodeKind::Cdata(Cdata { content }), span);
+        Ok(())
+    }
+
+    // --- Helpers
+
+    /// `open` bytes, then content up to `close`; returns the content and the whole construct.
+    /// `unterminated` is reported on the opening when `close` is missing.
+    fn markup_until(
+        &mut self,
+        open: usize,
+        close: &[u8],
+        unterminated: DiagnosticKind,
+    ) -> PResult<(Span, Span)> {
+        let start = self.pos;
+        let content_start = start + open;
+        let Some(end) = self.find(content_start, self.bytes.len(), close) else {
+            return error(unterminated, span(start, content_start));
+        };
+        self.pos = end + close.len();
+        Ok((span(content_start, end), span(start, self.pos)))
     }
 }
