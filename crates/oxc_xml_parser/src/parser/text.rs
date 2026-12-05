@@ -55,21 +55,21 @@ impl Builder<'_> {
     /// `&name;`, `&#digits;` or `&#xhex;`.
     pub(super) fn reference(&mut self) -> PResult<()> {
         let start = self.pos;
-        let at = start + 1;
 
-        let (kind, end) = if self.byte(at) == Some(b'#') {
-            let hex = self.byte(at + 1) == Some(b'x');
-            let digits = at + 1 + usize::from(hex);
-            let end =
-                self.skip(digits, |b| if hex { b.is_ascii_hexdigit() } else { b.is_ascii_digit() });
+        let (kind, end) = if self.byte(start + 1) == Some(b'#') {
+            let is_hex = self.byte(start + 2) == Some(b'x');
+            let digits_start = if is_hex { start + 3 } else { start + 2 };
+            let end = self.skip(digits_start, |b| {
+                if is_hex { b.is_ascii_hexdigit() } else { b.is_ascii_digit() }
+            });
 
-            if end == digits {
+            if end == digits_start {
                 return error(DiagnosticKind::InvalidReference, span(start, start + 1));
             }
 
             (ReferenceKind::Char, end)
-        } else if self.name_starts_at(at) {
-            self.pos = at;
+        } else if self.name_starts_at(start + 1) {
+            self.pos = start + 1;
             (ReferenceKind::Entity, self.read_name().span.end as usize)
         } else {
             return error(DiagnosticKind::InvalidReference, span(start, start + 1));

@@ -62,7 +62,7 @@ impl Builder<'_> {
             span(start, name.span.end as usize),
         );
         let mut attributes = ArenaVec::new_in(&self.allocator);
-        let self_closing = loop {
+        let is_self_closing = loop {
             let at = self.pos;
             self.pos = self.skip_ws(at);
 
@@ -98,13 +98,13 @@ impl Builder<'_> {
             name,
             attributes,
             start_tag,
-            self_closing,
+            self_closing: is_self_closing,
             end_tag: None,
             kinds: ContentKinds::empty(),
         };
         let id =
             self.push(NodeKind::Element(ArenaBox::new_in(element, &self.allocator)), start_tag);
-        if self_closing {
+        if is_self_closing {
             self.root_seen |= self.stack.is_empty();
         } else {
             self.stack.push(Open { id, name: name.span, start_tag, kinds: ContentKinds::empty() });
@@ -112,15 +112,15 @@ impl Builder<'_> {
         Ok(())
     }
 
-    /// `name="value"`. `separated`: whitespace came before it. `unterminated`: the error at end of input.
+    /// `name="value"`. `is_separated`: whitespace came before it. `unterminated`: the error at end of input.
     pub(super) fn attribute(
         &mut self,
-        separated: bool,
+        is_separated: bool,
         unterminated: Diagnostic,
     ) -> PResult<Attribute> {
         let start = self.pos;
         let name = self.expect_name()?;
-        if !separated {
+        if !is_separated {
             return error(DiagnosticKind::InvalidAttribute, name.span);
         }
         self.pos = self.skip_ws(self.pos);

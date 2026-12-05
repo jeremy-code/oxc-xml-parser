@@ -38,8 +38,8 @@ impl Builder<'_> {
         let mut end = None;
         let mut local_start = None;
         for (i, c) in self.source[start..].char_indices() {
-            let ok = if i == 0 { is_name_start_char(c) } else { is_name_char(c) };
-            if !ok {
+            let is_valid_char = if i == 0 { is_name_start_char(c) } else { is_name_char(c) };
+            if !is_valid_char {
                 end = Some(start + i);
                 break;
             }

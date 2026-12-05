@@ -64,11 +64,11 @@ impl Builder<'_> {
 
     /// Skips `word` if it is here.
     fn keyword(&mut self, word: &[u8]) -> bool {
-        let found = self.bytes[self.pos..].starts_with(word);
-        if found {
+        let is_found = self.bytes[self.pos..].starts_with(word);
+        if is_found {
             self.pos += word.len();
         }
-        found
+        is_found
     }
 
     /// Skips at least one whitespace byte.
