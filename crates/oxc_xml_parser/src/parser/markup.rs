@@ -1,6 +1,5 @@
 //! Comments, CDATA, processing instructions and the XML declaration.
 
-use memchr::memmem;
 use oxc_allocator::{ArenaBox, ArenaVec};
 
 use crate::{
@@ -42,7 +41,7 @@ impl Builder<'_> {
     fn processing_instruction_or_xml_declaration(&mut self) -> PResult<()> {
         let at = self.pos;
         let rest = &self.bytes[at..];
-        if rest.starts_with(b"<?xml") && rest.get(5).copied().is_some_and(is_whitespace_char) {
+        if rest.starts_with(b"<?xml") && self.byte(at + 5).is_some_and(is_whitespace_char) {
             if at == 0 {
                 return self.xml_declaration();
             }
@@ -64,6 +63,8 @@ impl Builder<'_> {
             && rest.get(9).is_none_or(|&b| is_whitespace_char(b))
         // Per https://www.w3.org/TR/xml/#NT-doctypedecl, must be followed by whitespace
         {
+            // Must appear before root and be in prolog
+            // https://www.w3.org/TR/xml/#NT-prolog
             if in_element || self.root_seen || self.doctype_seen {
                 return error(DiagnosticKind::MisplacedDocType, span(at, at + 9));
             }
@@ -109,8 +110,7 @@ impl Builder<'_> {
         let start = self.pos;
         self.pos = start + 2;
         let target_end = self.expect_name()?.span.end as usize;
-        let Some(end) = memmem::find(&self.bytes[target_end..], b"?>").map(|i| target_end + i)
-        else {
+        let Some(end) = self.find(target_end, self.bytes.len(), b"?>") else {
             return error(
                 DiagnosticKind::UnterminatedProcessingInstruction,
                 span(start, target_end),
@@ -119,14 +119,21 @@ impl Builder<'_> {
         let data_start = self.skip_ws(target_end);
         self.pos = end + 2;
         self.note(ContentKinds::PI);
-        #[expect(clippy::cast_possible_truncation)]
-        let pi =
-            ProcessingInstruction { target_end: target_end as u32, data_start: data_start as u32 };
-        self.push(NodeKind::ProcessingInstruction(pi), span(start, self.pos));
+        self.push(
+            #[expect(clippy::cast_possible_truncation)]
+            NodeKind::ProcessingInstruction(ProcessingInstruction {
+                target_end: target_end as u32,
+                data_start: data_start as u32,
+            }),
+            span(start, self.pos),
+        );
         Ok(())
     }
 
     /// `<!-- ... -->`.
+    ///
+    /// Unlike actual XML, This does not check for whitespace immediately
+    /// preceiding '-->' (i.e. '--->' is not allowed).
     pub(super) fn comment(&mut self) -> PResult<()> {
         let (content, span) = self.markup_until(4, b"-->", DiagnosticKind::UnterminatedComment)?;
         self.note(ContentKinds::COMMENT);

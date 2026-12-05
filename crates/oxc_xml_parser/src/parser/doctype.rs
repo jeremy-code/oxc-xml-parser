@@ -2,7 +2,6 @@
 //!
 //! The internal subset is one opaque span. Finding its `]` skips literals, comments and processing instructions.
 
-use memchr::memmem;
 use oxc_allocator::ArenaBox;
 
 use crate::{
@@ -95,7 +94,7 @@ impl Builder<'_> {
             let rest = &self.bytes[at..];
             // How far to move past a literal, comment or processing instruction.
             let skip = |open: &[u8], close: &[u8]| {
-                memmem::find(&rest[open.len()..], close).map(|i| open.len() + i + close.len())
+                self.find(at + open.len(), self.bytes.len(), close).map(|i| i + close.len() - at)
             };
             at += match rest.first()? {
                 b']' => return Some(at),

@@ -26,8 +26,8 @@ impl Builder<'_> {
             return Ok(());
         }
         let run = &self.bytes[start..stop];
-        let lead = run.iter().take_while(|&&b| is_whitespace_char(b)).count();
-        let (content, leading, trailing, kind) = if lead == run.len() {
+        let content_start = self.skip_ws(start).min(stop);
+        let (content, leading, trailing, kind) = if content_start == stop {
             // Whitespace only: empty content at the end, the whole run on both edges.
             (
                 span(stop, stop),
@@ -36,12 +36,14 @@ impl Builder<'_> {
                 ContentKinds::WHITESPACE,
             )
         } else {
-            let trail = run.iter().rev().take_while(|&&b| is_whitespace_char(b)).count();
-            let content = span(start + lead, stop - trail);
+            let content_end = self.bytes[content_start..stop]
+                .iter()
+                .rposition(|&b| !is_whitespace_char(b))
+                .map_or(content_start, |i| content_start + i + 1);
             (
-                content,
-                classify_whitespace(&run[..lead]),
-                classify_whitespace(&run[run.len() - trail..]),
+                span(content_start, content_end),
+                classify_whitespace(&self.bytes[start..content_start]),
+                classify_whitespace(&self.bytes[content_end..stop]),
                 ContentKinds::TEXT,
             )
         };
@@ -58,16 +60,14 @@ impl Builder<'_> {
         let (kind, end) = if self.byte(at) == Some(b'#') {
             let hex = self.byte(at + 1) == Some(b'x');
             let digits = at + 1 + usize::from(hex);
-            let count = self.bytes[digits..]
-                .iter()
-                .take_while(|b| if hex { b.is_ascii_hexdigit() } else { b.is_ascii_digit() })
-                .count();
+            let end =
+                self.skip(digits, |b| if hex { b.is_ascii_hexdigit() } else { b.is_ascii_digit() });
 
-            if count == 0 {
+            if end == digits {
                 return error(DiagnosticKind::InvalidReference, span(start, start + 1));
             }
 
-            (ReferenceKind::Char, digits + count)
+            (ReferenceKind::Char, end)
         } else if self.name_starts_at(at) {
             self.pos = at;
             (ReferenceKind::Entity, self.read_name().span.end as usize)
