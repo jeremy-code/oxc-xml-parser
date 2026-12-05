@@ -206,8 +206,35 @@ const element = (e: Cst): unknown => {
 
 // ---- the norm ---------------------------------------------------------------------------------
 
+// The quirks below are based on libxml2 2.9. 2.14 and later:
+// - accept some content after the root (a trailing comment or processing
+//   instruction)
+// - read `a:b:c` as a name that must match its end tag.
+const LIBXML_VERSION = 209;
+let libxmlChecked = false;
+const checkLibxml = (): void => {
+  if (libxmlChecked) {
+    return;
+  }
+  libxmlChecked = true;
+  const version = /libxml version (\d+)/.exec(
+    spawnSync("xmllint", ["--version"], { encoding: "utf8" }).stderr,
+  )?.[1];
+  // 20914 is 2.9.14
+  if (
+    version !== undefined &&
+    Math.floor(Number(version) / 100) !== LIBXML_VERSION
+  ) {
+    console.error(
+      `warning: xmllint is libxml2 ${version}, the quirks are calibrated against 2.9.x: ` +
+        "mismatches with the norm may be the norm's (NORM=saxes is another)",
+    );
+  }
+};
+
 const NORMS = {
   xmllint: (source: string): boolean => {
+    checkLibxml();
     const run = spawnSync("xmllint", ["--noout", "-"], {
       input: source,
       encoding: "utf8",
