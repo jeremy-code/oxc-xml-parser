@@ -1,6 +1,6 @@
 // What a parser change does to real files: this tree against `rev`, file by file.
 //
-//   node compare.ts <rev> <file>...
+//   node src/compare.ts <rev> <file>...
 //
 // Lists the files that now fail (parsed at `rev`), now parse (failed there), or read differently.
 // A file that parsed and now fails is a regression to explain. `CARGO_ARGS` adds arguments to the cargo builds (for example `--ignore-rust-version`).

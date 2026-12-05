@@ -1,7 +1,7 @@
 // The differential: our signature against the oracle's, and error-or-accept agreement with the norm.
 //
-//   node run.ts [count=5000] [seed=0]     generated and mutated inputs
-//   node run.ts --files <file>...         the same comparison on real files
+//   node src/run.ts [count=5000] [seed=0]     generated and mutated inputs
+//   node src/run.ts --files <file>...         the same comparison on real files
 //
 // Env: NO_QUIRKS=1 shows the exempted mismatches too, ALL=1 every failure (default: a few per kind),
 // ERRORS=1 the oracle's and our error messages by count. SIG_BIN points at a prebuilt `sig-batch`.

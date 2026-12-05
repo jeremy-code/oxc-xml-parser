@@ -1,8 +1,8 @@
 // One input through every reader: ours, the oracle, the norm, and Prettier with the plugin at the pin.
 //
-//   node probe.ts '<a>x</a>'      the source as an argument (JSON escapes are not interpreted: use a real newline)
-//   node probe.ts @file.xml       the source from a file
-//   node probe.ts -               the source from stdin
+//   node src/probe.ts '<a>x</a>'      the source as an argument (JSON escapes are not interpreted: use a real newline)
+//   node src/probe.ts @file.xml       the source from a file
+//   node src/probe.ts -               the source from stdin
 
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
