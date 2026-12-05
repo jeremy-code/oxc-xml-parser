@@ -24,9 +24,8 @@ const sources =
     args.slice(1).map((f) => readFileSync(f, "utf8"))
   : (() => {
       const [count = "5000", seed = "0"] = args;
-      return Array.from({ length: Number(count) }, () =>
-        generate(rng(Number(seed))),
-      );
+      const random = rng(Number(seed));
+      return Array.from({ length: Number(count) }, () => generate(random));
     })();
 const labels = files ? args.slice(1) : sources.map((_, i) => `#${i}`);
 
