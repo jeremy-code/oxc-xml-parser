@@ -2,4 +2,4 @@
 * text=auto eol=lf
 
 # CRLF fixtures: the line endings are the test
-crates/oxc_xml_parser/tests/fixtures/xml/crlf.html -text
+crates/oxc_xml_parser/tests/fixtures/xml/crlf.xml -text

@@ -40,10 +40,9 @@ impl<'a> Parser<'a> {
         if u32::try_from(self.source.len()).is_err() {
             return Err(Diagnostic::new(DiagnosticKind::SourceTooLong, Span::empty(0)));
         }
-        // About one node per 16 bytes: the median of 994 real-world HTML and Angular templates (vscode, mdn-content, ecosystem-ci).
-        // Vue SFCs are sparser (a `<script>` is one text node); reserving too much costs less than growing in the arena.
-        // TODO: Update this for XML
-        let mut nodes = ArenaVec::with_capacity_in(self.source.len() / 16 + 1, &self.allocator);
+        // About one node per 55 bytes: the median of 3.8k XML, SVG, XSL and XSD
+        // files. Reserving too much costs less than growing in the arena.
+        let mut nodes = ArenaVec::with_capacity_in(self.source.len() / 32 + 1, &self.allocator);
         nodes.push(Node {
             kind: NodeKind::Document,
             span: span(0, self.source.len()),

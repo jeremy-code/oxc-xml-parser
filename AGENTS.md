@@ -18,20 +18,20 @@ Parse behavior targets the oracle, judged against the norm.
 
 A difference is ours against the oracle, or the oracle against the norm where ours follows the oracle (a keep, once weighed).
 It is never matched by reflex.
-Check every claim with `just probe <dialect> <source>` (ours, the oracle, the norm's errors, what browsers build, Prettier's output at the pin),
-and back the entry with what it prints; `just probe all <source>` shows every dialect's reading, for step 4.
+Check every claim with `just probe <source>` (ours, the oracle, the norm's errors, Prettier's output at the pin),
+and back the entry with what it prints.
 Only a difference a printer could carry into its output is a reading to decide;
 one in how the AST holds a part printed as written (a node kind, a dropped part kept as text) is recorded as `representation`.
 Decide a reading in order; the first step that applies settles it:
 
 1. Would a printer working from the oracle's reading change what the norm reads? Follow the norm.
-   - What the norm reads is its tokens (tags, comments, text, attributes), always, and its tree, as "Trees" says.
+   - What the norm reads is its tokens (tags, comments, text, attributes), always.
      Whitespace a printer adds or removes is the formatter's to judge (its whitespace rules), not a reading.
 2. Does the oracle deviate from the norm by accident? Drop it.
    - Intent is backed by a test, a declared table entry, an issue or explicit code: keep.
    - Accident is a by-product of the machinery (a lookup that misses, a token left on a stack, a branch the norm has and the oracle lacks)
      with an unambiguous reading under the norm.
-3. Does the norm read the input without an error, where the oracle reports one, or ours would by the reading another dialect has? Parse it, as the norm reads it.
+3. Does the norm read the input without an error, where the oracle reports one? Parse it, as the norm reads it.
    - An error is safe (the input is left as written), but a gap.
      Leaving one needs an entry for its cost: a rare shape, and a branch to read it.
 4. Otherwise a reading already followed wins, and a shape that would let a printer alter what the user wrote stays an error.
@@ -40,18 +40,17 @@ Decide a reading in order; the first step that applies settles it:
 When unsure which step applies, keep the oracle's reading: a drop needs grounds, a keep does not.
 
 Every drop is an entry in `DIVERGENCES.md` naming the deciding step (`decided by:`), its fixtures (`fixture:`)
-and (if the differential generates the shape) its `quirks` exemption in `tasks/differential/dialects.ts` (`runner:`).
-`decided by:` is the step that settled the reading, `Trees`, or `representation`; a step 3 parse that keeps as text what the norm drops is `3, representation`.
+and (if the differential generates the shape) its `quirks` exemption in `tasks/differential/src/oracle.ts` (`runner:`).
+`decided by:` is the step that settled the reading, or `representation`; a step 3 parse that keeps as text what the norm drops is `3, representation`.
 A keep that was weighed goes in its last section, with the step that kept it, so that it is not reopened.
 `cargo test` holds the file to this (`tests/divergences.rs`): the lines, the fixtures they name, the runner names against the quirks,
 and every `DIVERGENCES.md#slug` the sources cite.
-A gap left for its cost (step 3) is an entry in its dialect's section too (`decided by: 3, cost`, its fixture the input that errors);
+A gap left for its cost (step 3) is an entry in "Rejected" too (`decided by: 3, cost`, its fixture the input that errors);
 one not parsed yet is in "The one rule" and the differential's `pending`.
 
 ### Bumping the oracles
 
-Prettier's pin moves the oracles: `angular-html-parser` follows its `package.json`, the rest the versions that ship with it.
-`@angular/compiler` is the latest patch of the minor that fork is cut from: the `version` in `git show v<fork's version>:package.json` of `prettier/angular-html-parser`.
+Prettier's pin moves the oracle: `@xml-tools/parser` is the version `@prettier/plugin-xml` depends on (its `package.json`).
 
 1. Bump `tasks/differential/package.json` (exact versions, excluded from Renovate) and the table above.
 2. Run `just differential` over several seeds and `just differential-files` on local repos, with `NO_QUIRKS=1` too.
@@ -60,17 +59,16 @@ Prettier's pin moves the oracles: `angular-html-parser` follows its `package.jso
 ## Scope
 
 - No cooked values: spans into the original source; entities are never decoded.
-  An Angular expression's tokens are read as its compiler reads the text, a character reference as its character (`&quot;` a quote), their spans as written.
 - Facts that need no formatting option belong here (whitespace around text, how a tag was written);
   formatter policy (CSS display, whitespace sensitivity) does not.
-- No dependency on `oxc_parser`: expressions are spans.
+- No dependency on `oxc_parser`.
 
 ## Testing
 
 | Command | Covers |
 | --- | --- |
 | `cargo test` | error table (`src/parser/mod.rs`), AST snapshots + invariants (`tests/ast.rs`, `tests/check`), `DIVERGENCES.md` against what it names (`tests/divergences.rs`) |
-| `just probe <source>` | one input through every reader: ours (normalized, and raw where it differs), the oracle, the norm, browsers (html), Prettier at the pin |
+| `just probe <source>` | one input through every reader: ours (normalized, and raw where it differs), the oracle, the norm, Prettier at the pin |
 | `cargo insta review` | accept snapshot changes after an intentional AST change |
 | `just differential [count] [seed]` | structural fuzz against the oracle (`@prettier/plugin-xml`) |
 | `just differential-files <file>...` | the same comparison on real files |

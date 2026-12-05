@@ -65,12 +65,12 @@ jobs:
       - name: Install the oracles
         run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: tasks/differential
-      # Counts mirror the justfile default (`just differential <dialect>`);
+      - name: Install xmllint
+        run: sudo apt-get install -y --no-install-recommends libxml2-utils
+      # Counts mirror the justfile default (`just differential`);
       # several seeds, since the shape-based exemptions are only as good as the corpus that hit them.
-      - name: Differential fuzz vs the oracles
+      - name: Differential fuzz vs the oracle
         run: |
-          for dialect in html vue angular; do
-            for seed in 0 1 2; do
-              node tasks/differential/run.ts $dialect 5000 $seed
-            done
+          for seed in 0 1 2; do
+            node tasks/differential/src/run.ts 5000 $seed
           done
