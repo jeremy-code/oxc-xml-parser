@@ -1,6 +1,17 @@
 # oxc-xml-parser
 
-This parser is based on the implementation of [`@prettier/plugin-xml`](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79) and [`@xml-tools/parser`](https://github.com/SAP/app-studio-toolkit/tree/main/projects/xml-tools/packages/parser) which are licensed under [MIT](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/LICENSE) and [Apache 2.0](https://github.com/SAP/app-studio-toolkit/blob/main/LICENSE), respectively.
+This parser is based on the implementation of [`@prettier/plugin-xml`](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79) and [`@xml-tools/parser`](https://github.com/SAP/app-studio-toolkit/tree/main/projects/xml-tools/packages/parser), which are licensed under [MIT](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/LICENSE) and [Apache 2.0](https://github.com/SAP/app-studio-toolkit/blob/main/LICENSE), respectively.
+
+## Why a separate parser from `oxc-htmlish-parser`?
+
+- In XML, [all elements must be closed](https://www.w3.org/TR/xml/#sec-logical-struct), which is not true in HTML.
+- In XML, `<div />` is equivalent to `<div></div>`. In HTML, [this is false](https://github.com/sveltejs/svelte/issues/11052).
+- Element and attribute names are case-sensitive in XML (e.g. `<DIV>` and `<div>` are different).
+- In HTML, attribute values may be unquoted, such as numeric values (`<td rowspan=3>`) or [minimized attributes](https://www.w3.org/TR/xhtml1/#h-4.5) (`<dl compact>`). This is not true in XML.
+- [Overlapping elements](https://www.w3.org/TR/xhtml1/#h-4.1) (`<p>a<em>bc</p></em>`) are allowed in HTML, but not in XML.
+- In XML, [all whitespace holds semantic meaning](https://github.com/prettier/plugin-xml#whitespace).
+- Processing instructions do not exist in HTML.
+- In general, XML has much stricter requirements than HTML. The standard claims that [parsers must abort upon reaching fatal errors](https://www.w3.org/TR/xml/#dt-error).
 
 ## High-level goals
 
@@ -15,8 +26,8 @@ A table of the corresponding AST nodes for the three trees is shown:
 
 <table><thead>
   <tr>
-    <th>@prettier/plugin-xml</th>
-    <th>@xml-tools/parser</th>
+    <th><code>@prettier/plugin-xml</code></th>
+    <th><code>@xml-tools/parser</code></th>
     <th>oxc-xml-parser</th>
   </tr>
 </thead>
@@ -24,12 +35,12 @@ A table of the corresponding AST nodes for the three trees is shown:
   <tr>
     <td>attribute</td>
     <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L142">attribute</a></td>
-    <td>Attribute[2]</td>
+    <td>Attribute<sup>[2]</sup></td>
   </tr>
   <tr>
     <td rowspan="2">chardata</td>
     <td>TEXT</td>
-    <td rowspan="2">Text[3]</td>
+    <td rowspan="2">Text<sup>[3]</sup></td>
   </tr>
   <tr>
     <td>SEA_WS</td>
@@ -40,7 +51,7 @@ A table of the corresponding AST nodes for the three trees is shown:
     <td>Cdata</td>
   </tr>
   <tr>
-    <td>*[1]</td>
+    <td>*<sup>[1]</sup></td>
   </tr>
   <tr>
     <td>docTypeDecl</td>
@@ -60,7 +71,7 @@ A table of the corresponding AST nodes for the three trees is shown:
   <tr>
     <td>externalId</td>
     <td><a href="https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L64">externalID</a></td>
-    <td>ExternalId[2]</td>
+    <td>ExternalId<sup>[2]</sup></td>
   </tr>
   <tr>
     <td rowspan="3">misc</td>
@@ -73,7 +84,7 @@ A table of the corresponding AST nodes for the three trees is shown:
   </tr>
   <tr>
     <td>SEA_WS</td>
-    <td>*[3]</td>
+    <td>*<sup>[3]</sup></td>
   </tr>
   <tr>
     <td>prolog</td>
@@ -83,7 +94,7 @@ A table of the corresponding AST nodes for the three trees is shown:
   <tr>
     <td rowspan="2">reference</td>
     <td>CharRef</td>
-    <td rowspan="2">Reference[4]</td>
+    <td rowspan="2">Reference<sup>[4]</sup></td>
   </tr>
   <tr>
     <td>EntityRef</td>
@@ -112,7 +123,7 @@ A table of the corresponding AST nodes for the three trees is shown:
 
 ## Additional errors
 
-- `MismatchedEndTag`: Unlike oxc-htmlish-parser, a mismatched end tag is an error since XML claims ["the end of every element that begins with a start-tag MUST be marked by an end-tag containing a name that echoes the element's type as given in the start-tag."](https://www.w3.org/TR/xml/#sec-starttags)
+- `MismatchedEndTag`: Unlike `oxc-htmlish-parser`, a mismatched end tag is an error since XML claims ["the end of every element that begins with a start-tag MUST be marked by an end-tag containing a name that echoes the element's type as given in the start-tag."](https://www.w3.org/TR/xml/#sec-starttags)
 - `InvalidAttribute`
 - `InvalidName`
 - `MissingRoot`/`MultipleRoots`: there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root)
@@ -121,7 +132,7 @@ A table of the corresponding AST nodes for the three trees is shown:
 - `MisplacedXmlDeclaration`: [XML declaration is not at offset 0](https://www.w3.org/TR/xml/#sec-prolog-dtd).
 - `MisplacedDocType`: [Doctype must appear before the first element](https://www.w3.org/TR/xml/#sec-prolog-dtd) and there can only be at most one.
 - `InvalidDocType`: Doctype has something other than a `Doctype::name`, `Doctype::external_id` and `Doctype::internal_subset`.
-- `InvalidReference`: "&" does not denote the start of either [a CharRef or EntityRef](https://www.w3.org/TR/xml/#NT-Reference).
+- `InvalidReference`: "&" does not denote the start of either [a CharRef or EntityRef](https://www.w3.org/TR/xml/#NT-Reference). Per the spec, the [literal character "&"](https://www.w3.org/TR/xml/#syntax) must always be escaped by either an entity or `&amp`.
 - `UnexpectedText`
 
 ## Tests
