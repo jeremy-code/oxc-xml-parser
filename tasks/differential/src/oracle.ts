@@ -206,35 +206,42 @@ const element = (e: Cst): unknown => {
 
 // ---- the norm ---------------------------------------------------------------------------------
 
-// The quirks below are based on libxml2 2.9. 2.14 and later:
-// - accept some content after the root (a trailing comment or processing
-//   instruction)
-// - read `a:b:c` as a name that must match its end tag.
-const LIBXML_VERSION = 209;
-let libxmlChecked = false;
-const checkLibxml = (): void => {
-  if (libxmlChecked) {
-    return;
+// The quirks are based on libxml2 2.14+ (see DIVERGENCES.md).
+//
+// 2.14 and later:
+// - skips checking for leading content once an error was found, such as
+//   namespace errors (an undeclared prefix, a malformed QName) and undeclared
+//   entities (which the norm does not count). Content after the root is then
+//   ignored
+// - report `<a:b:c\r\n>` (a carriage return in the start tag) as a tag
+//   mismatch.
+let libxmlVersion: number | undefined;
+
+/** `xmllint`'s version as libxml2 numbers it (21501 is 2.15.1); 0 if unknown. */
+export const getLibxmlVersion = (): number => {
+  if (libxmlVersion === undefined) {
+    const version = /libxml version (\d+)/.exec(
+      spawnSync("xmllint", ["--version"], { encoding: "utf8" }).stderr,
+    )?.[1];
+    libxmlVersion = version === undefined ? 0 : Number(version);
   }
-  libxmlChecked = true;
-  const version = /libxml version (\d+)/.exec(
-    spawnSync("xmllint", ["--version"], { encoding: "utf8" }).stderr,
-  )?.[1];
-  // 20914 is 2.9.14
-  if (
-    version !== undefined &&
-    Math.floor(Number(version) / 100) !== LIBXML_VERSION
-  ) {
-    console.error(
-      `warning: xmllint is libxml2 ${version}, the quirks are calibrated against 2.9.x: ` +
-        "mismatches with the norm may be the norm's (NORM=saxes is another)",
-    );
-  }
+  return libxmlVersion;
 };
 
 const NORMS = {
   xmllint: (source: string): boolean => {
-    checkLibxml();
+    const libxmlVersion = getLibxmlVersion();
+    if (libxmlVersion === 0) {
+      console.error(
+        "warning: xmllint is not installed, set NORM=saxes to use saxes XML parser",
+      );
+    } else if (Math.floor(libxmlVersion / 100) < 214) {
+      console.error(
+        `warning: xmllint is libxml2 ${libxmlVersion}, the quirks are based on 2.14+: ` +
+          "mismatches with the norm may be the norm's (NORM=saxes is another)",
+      );
+    }
+
     const run = spawnSync("xmllint", ["--noout", "-"], {
       input: source,
       encoding: "utf8",
@@ -560,6 +567,22 @@ export const oracleDefinition = {
                   !XML_DECLARATION_VALUE[name]?.test(literal),
               )),
         ),
+    },
+    // libxml2 2.14+ stops checking after the root once an error was recorded (see `libxml`)
+    "error-hides-tail": {
+      kinds: ["norm-accepts"],
+      applies: (source) =>
+        getLibxmlVersion() >= 21400 &&
+        // a colon in a tag, attribute or PI target name, or an entity that is not predefined
+        /<\/?[^\s<>\/!?=]*:|<\?[^\s?>]*:|\s[^\s=<>'"\/]*:[^\s=<>]*\s*=|&(?!(?:lt|gt|amp|quot|apos);)[^;\s&<]*;/.test(
+          source,
+        ),
+    },
+    "start-tag-cr-mismatch": {
+      kinds: ["norm-rejects", "tree", "ours-accepts"],
+      applies: (source) =>
+        getLibxmlVersion() >= 21400 &&
+        /<[^\s<>\/]*:[^\s<>\/]*:[^\s<>\/]*\r\n?/.test(source),
     },
     // the caller's job
     "byte-order-mark": {
