@@ -195,3 +195,19 @@ The norm reads a leading U+FEFF; we do not, and neither does the oracle. oxfmt s
 `decided by: 4`
 `fixture: error-byte-order-mark.xml`
 `runner: byte-order-mark`
+
+### Content after the root, after an earlier namespace error (libxml2 2.14+)
+
+The norm from libxml2 2.14 on skips its "Extra content at the end of the document" check once any error was recorded.
+Namespace errors (`<a:b/>` with `a` undeclared, a name like `a:b:c`, a PI target with a colon) and undeclared entities (`&e;`) are recorded
+but are not the `parser error` lines the norm counts, so `<a:b/>text` is accepted. We and the oracle reject the text; 2.9 rejects it too.
+Only a norm of 2.14 or later is exempted.
+`decided by: 4`
+`runner: error-hides-tail`
+
+### A carriage return in a start tag with two colons (libxml2 2.14+)
+
+libxml2 2.15 reports `<a:b:c\r\n></a:b:c>` as an opening and ending tag mismatch, and accepts it with `\n`, a space or no break.
+We and the oracle read the tag as well-formed. Only a norm of 2.14 or later is exempted.
+`decided by: 4`
+`runner: start-tag-cr-mismatch`
