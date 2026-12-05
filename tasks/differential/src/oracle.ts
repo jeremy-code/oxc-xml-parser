@@ -219,29 +219,27 @@ let libxmlVersion: number | undefined;
 
 /** `xmllint`'s version as libxml2 numbers it (21501 is 2.15.1); 0 if unknown. */
 export const getLibxmlVersion = (): number => {
-  if (libxmlVersion === undefined) {
-    const version = /libxml version (\d+)/.exec(
-      spawnSync("xmllint", ["--version"], { encoding: "utf8" }).stderr,
-    )?.[1];
-    libxmlVersion = version === undefined ? 0 : Number(version);
-  }
-  return libxmlVersion;
+  const version = /libxml version (\d+)/.exec(
+    spawnSync("xmllint", ["--version"], { encoding: "utf8" }).stderr,
+  )?.[1];
+  return version === undefined ? 0 : Number(version);
 };
 
 const NORMS = {
   xmllint: (source: string): boolean => {
-    const libxmlVersion = getLibxmlVersion();
-    if (libxmlVersion === 0) {
-      console.error(
-        "warning: xmllint is not installed, set NORM=saxes to use saxes XML parser",
-      );
-    } else if (Math.floor(libxmlVersion / 100) < 214) {
-      console.error(
-        `warning: xmllint is libxml2 ${libxmlVersion}, the quirks are based on 2.14+: ` +
-          "mismatches with the norm may be the norm's (NORM=saxes is another)",
-      );
+    if (libxmlVersion === undefined) {
+      libxmlVersion = getLibxmlVersion();
+      if (libxmlVersion === 0) {
+        console.error(
+          "warning: xmllint is not installed, set NORM=saxes to use saxes XML parser",
+        );
+      } else if (Math.floor(libxmlVersion / 100) < 214) {
+        console.error(
+          `warning: xmllint is libxml2 ${libxmlVersion}, the quirks are based on 2.14+: ` +
+            "mismatches with the norm may be the norm's (NORM=saxes is another)",
+        );
+      }
     }
-
     const run = spawnSync("xmllint", ["--noout", "-"], {
       input: source,
       encoding: "utf8",
