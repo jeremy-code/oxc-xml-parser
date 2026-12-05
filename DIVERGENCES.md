@@ -1,29 +1,24 @@
 # Divergences from the oracle
 
 The oracle and its norm are AGENTS.md's "The one rule": `@xml-tools/parser` 1.0.11 (through `@prettier/plugin-xml`'s `simplifyCST`),
-judged against XML 1.0 (Fifth Edition) well-formedness as `xmllint` reads it.
+judged against [XML 1.0](https://www.w3.org/TR/xml/) (Fifth Edition) well-formedness as `xmllint` reads it.
 
 Each entry is a place where we deliberately do not read as the oracle does: its heading names the concern, `Ours:` says what we do,
 and the rest what the oracle does and why, with the input that shows it.
 `decided by:` names the step of AGENTS.md's "Deciding a difference" that settled it.
 `fixture:` names the fixtures under `crates/oxc_xml_parser/tests/fixtures/xml/` that pin it.
-`runner:` names the exemption `tasks/differential/oracle.ts` makes (a shape in the input, and the mismatch kinds it covers:
+`runner:` names the exemption `tasks/differential/src/oracle.ts` makes (a shape in the input, and the mismatch kinds it covers:
 `tree`, `ours-accepts`, `ours-rejects` against the oracle; `norm-rejects`, `norm-accepts` against the norm).
 `cargo test` checks these lines (`tests/divergences.rs`).
 The keeps that were weighed close the file.
-
-Every entry below was confirmed against the running oracle by the differential fuzz (`just differential`, seeds 0 to 4 clean),
-which also found three the design's table did not list: the greedy processing instruction, the `<` in a DOCTYPE literal and the
-`&#x4`-without-`;` reading of hex references.
 
 ## Parsed: the oracle rejects or misreads it
 
 ### Names
 
 Ours: names follow XML 1.0 (Fifth Edition) `NameStartChar` and `NameChar`, so `<é>`, `<日本>` and `ñ:ü='1'` parse.
-The oracle's `NameStartChar` fragment writes `⁰-↏|Ⰰ-⿯|…` without brackets, so those are literal sequences, not ranges:
-only ASCII letters, `_` and `:` start a name, and `<é/>` is a lexer error. The same regex reads entity names and processing instruction targets,
-so `&é;` and `<?é x?>` fail, and a target like `tar日get` splits as target `tar` and data `日get`.
+The oracle's `NameStartChar` fragment writes ranges `\\u2070-\\u218F` without brackets, so they are treated as literal sequences. Only ASCII letters, `_` and `:` start a name; `<é/>` is a lexer error. The same regex is used for entities and processing instruction,
+so `&é;` and `<?é x?>` fail, and a PI target like `tar日get` splits as target `tar` and data `日get`.
 `decided by: 2`
 `fixture: non-ascii-names.xml`
 `runner: non-ascii-names`
@@ -40,7 +35,7 @@ The oracle's `CharRef` pattern is `&#\d+;|&#x[a-fA-F0-9]`: one hex digit and no 
 ### A lone CR is whitespace
 
 Ours: space, tab, LF and CR are XML whitespace, including a CR with no LF after it.
-The oracle's `SEA_WS` is ` |\t|\n|\r\n`, so a lone CR is text: `\r<a/>` fails ("redundant input") and `<a/>\r` fails the same way.
+The oracle's `SEA_WS` is ` |\t|\n|\r\n` (i.e. a carriage return must precede a newline), so a lone CR is text: `\r<a/>` fails ("redundant input") and `<a/>\r` fails the same way.
 The norm treats CR as whitespace (it is normalized to LF before parsing).
 `decided by: 2`
 `fixture: lone-cr-outside-root.xml`, `fixture: crlf.xml`
@@ -49,8 +44,8 @@ The norm treats CR as whitespace (it is normalized to LF before parsing).
 ### Line breaks in comments, CDATA sections and processing instructions
 
 Ours: a processing instruction runs to the first `?>` across lines, and comments and CDATA sections run to their closers, whatever they hold.
-The oracle's processing instruction pattern is `<\?Name.*\?>`, and `.` does not match a line break: any LF, CR, U+2028 or U+2029 in it is an error.
-Its comment and CDATA patterns are `(.|\r?\n)*?`, which allow LF and CRLF but not a lone CR, U+2028 or U+2029: such a comment does not lex,
+The oracle's processing instruction pattern is `<\?Name.*\?>`, and `.` does not match a line break in JavaScript without the `dotAll` flag: any LF, CR, U+2028 or U+2029 in it is an error.
+Its comment and CDATA patterns are `(.|\r?\n)*?`, which allow LF and CRLF but not a lone CR, U+2028 or U+2029: this comment does not lex,
 and the generic `<!.*?>` rule then drops a piece of it or the lexer fails.
 `decided by: 2`
 `fixture: processing-instructions.xml`, `fixture: markup-line-breaks.xml`
