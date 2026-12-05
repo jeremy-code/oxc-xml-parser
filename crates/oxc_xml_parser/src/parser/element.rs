@@ -152,7 +152,7 @@ impl Builder<'_> {
     /// The value after the opening `quote` here (no escapes); `None` when the closing one is missing.
     pub(super) fn literal(&mut self, quote: Quote) -> Option<Literal> {
         let start = self.pos + 1;
-        let end = self.find(start, self.bytes.len(), &[quote.byte()])?;
+        let end = self.find(start, self.bytes.len(), &[quote.as_byte()])?;
         self.pos = end + 1;
         Some(Literal { span: span(start, end), quote })
     }

@@ -206,7 +206,7 @@ impl Quote {
         }
     }
 
-    pub(crate) const fn byte(self) -> u8 {
+    pub(crate) const fn as_byte(self) -> u8 {
         match self {
             Self::Single => b'\'',
             Self::Double => b'"',
