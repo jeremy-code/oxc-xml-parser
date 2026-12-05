@@ -119,7 +119,7 @@ A table of the corresponding AST nodes for the three trees is shown:
 - `AttributeValue` will be renamed to `Literal` since the XML standard considers literal data to be ["any quoted string"](https://www.w3.org/TR/xml/#d0e888) and can represent internal entities, attributes, and external identifiers (`DocType::external_id`).
 - `Element::span()` will return the span corresponding to the text directly between the start and end tags of that element, so that [embedded text can be formatted with specific parsers](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/embed.js).
 - [Names](https://www.w3.org/TR/xml/#NT-Names) (e.g. `html:table`) are parsed with XML rules. The first character must be a [`NameStartChar`](https://www.w3.org/TR/xml/#NT-NameStartChar) and the following characters must be a [`NameChar`](https://www.w3.org/TR/xml/#NT-NameChar). Per [Common Syntactic Constructs](https://www.w3.org/TR/xml/#sec-common-syn), If a colon separates a name, it will denote the separator between the namespace and the local name.
-- [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a` unlike WHATWG which also includes CR.
+- [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a` unlike WHATWG which also includes U+000C (Form Feed).
 
 ## Additional errors
 
