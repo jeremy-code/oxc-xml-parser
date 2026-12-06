@@ -567,6 +567,7 @@ export const oracleDefinition = {
         ),
     },
     // libxml2 2.14+ stops checking after the root once an error was recorded (see `libxml`)
+    // https://gitlab.gnome.org/GNOME/libxml2/-/commit/53050b1dd8277b7990f98482638d8f5dbf30a11b
     "error-hides-tail": {
       kinds: ["norm-accepts"],
       applies: (source) =>
@@ -576,6 +577,8 @@ export const oracleDefinition = {
           source,
         ),
     },
+    // https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1243
+    // https://gitlab.gnome.org/GNOME/libxml2/-/commit/a873191cd259a0e0c16c82026c1b4b11ed968966
     "start-tag-cr-mismatch": {
       kinds: ["norm-rejects", "tree", "ours-accepts"],
       applies: (source) =>
