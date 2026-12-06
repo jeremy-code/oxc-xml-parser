@@ -1,0 +1,4 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Error: unexpected declaration at 0..2

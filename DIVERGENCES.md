@@ -102,6 +102,14 @@ Ours: `<a b="1"c="2">` is `InvalidAttribute`. The oracle skips whitespace betwee
 `fixture: error-attributes-without-whitespace.xml`
 `runner: attributes-without-whitespace`
 
+### `DOCTYPE` without separating whitespace
+
+Ours: `<!DOCTYPEdoc>` is `UnexpectedDeclaration`: the keyword must be followed by whitespace, as in `<!DOCTYPE doc>`.
+The oracle skips whitespace between tokens, so it never notices it is missing and reads a DOCTYPE named `doc`; a printer then writes `<!DOCTYPE doc>`,
+which repairs a malformed document silently. The norm rejects it (libxml2 2.15: `Space required after 'DOCTYPE'`; its `errors/doctype2.xml`).
+`decided by: 4`
+`fixture: error-doctype-keyword-without-space.xml`
+
 ## Kept: the oracle over the norm
 
 Shapes the norm rejects, that we accept because the oracle does and a printer can print them as written.
