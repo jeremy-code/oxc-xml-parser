@@ -4,13 +4,14 @@ This parser is based on the implementation of [`@prettier/plugin-xml`](https://g
 
 ## Why a separate parser from `oxc-htmlish-parser`?
 
-- In XML, [all elements must be closed](https://www.w3.org/TR/xml/#sec-logical-struct), which is not true in HTML.
+- In XML, [all elements must be closed](https://www.w3.org/TR/xml/#sec-logical-struct), which is not true in HTML (e.g. `<br>`).
 - In XML, `<div />` is equivalent to `<div></div>`. In HTML, [this is false](https://github.com/sveltejs/svelte/issues/11052).
 - Element and attribute names are case-sensitive in XML (e.g. `<DIV>` and `<div>` are different).
-- In HTML, attribute values may be unquoted, such as numeric values (`<td rowspan=3>`) or [minimized attributes](https://www.w3.org/TR/xhtml1/#h-4.5) (`<dl compact>`). This is not true in XML.
+- In HTML, attribute values may be unquoted, such as numeric values (`<td rowspan=3>`) or [minimized attributes](https://www.w3.org/TR/xhtml1/#h-4.5) (`<dl compact>`). In XML, attribute values are ALWAYS quoted. They also cannot include the character "<".
 - [Overlapping elements](https://www.w3.org/TR/xhtml1/#h-4.1) (`<p>a<em>bc</p></em>`) are allowed in HTML, but not in XML.
 - In XML, [all whitespace holds semantic meaning](https://github.com/prettier/plugin-xml#whitespace).
 - Processing instructions do not exist in HTML.
+- Names in XML (both in XML 1.0 and 1.1) have fairly strict restrictions. They cannot start with a number, dash, period, etc. They also must be a member of a fairly [strict range of characters](https://www.w3.org/TR/xml/#NT-NameChar).
 - In general, XML has much stricter requirements than HTML. The standard claims that [parsers must abort upon reaching fatal errors](https://www.w3.org/TR/xml/#dt-error).
 
 ## High-level goals
@@ -104,11 +105,11 @@ A table of the corresponding AST nodes for the three trees is shown:
 
 ### Notes
 
-1. `content` (which is a node consisting of any of the following: `Cdata`, `Comment`, `chardata`, `element`, `PROCESSING_INSTRUCTION`, `reference`) no longer exists. Instead, a state machine that follows [the grammar in @xml-tools/parser](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L16-L38) will be used. `Builder::stack` will keep track of the current open element. When the stack is empty, `Builder::document_level()` will parse the following nodes, `XmlDeclaration`, `DocType`, `Element` (root), `Comment`, `ProcessingInstruction`, skipping whitespace. According to the XML specification, there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root); it follows that all nodes of type `content` (i.e. parsed by `Builder::content()`) can only exist in this root. An observation you can gleam from this is that the only nodes that can exist in both the document level and the content level are of format `<...>` (i.e. [markup](https://www.w3.org/TR/xml/#dt-markup) or [comments](https://www.w3.org/TR/xml/#dt-comment)). These nodes will be parsed in `Builder::markup()`. Since CData can appear only as `content` despite being of format `<...>`, `Builder::markup()` should accept an `in_element` argument and throw if it is false (i.e. called at `document_level`).
+1. `content` (which is a node consisting of any of the following: `Cdata`, `Comment`, `chardata`, `element`, `PROCESSING_INSTRUCTION`, `reference`) no longer exists. Instead, a state machine that follows [the grammar in @xml-tools/parser](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L16-L38) will be used. `Builder::stack` will keep track of the current open element. When the stack is empty, `Builder::document_level()` will parse the following nodes: `XmlDeclaration`, `DocType`, `Element` (root), `Comment`, `ProcessingInstruction`, skipping whitespace. According to the XML specification, there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root); it follows that all nodes of type `content` (i.e. parsed by `Builder::content()`) can only exist in this root. An observation you can glean from this is that the only nodes that can exist in both the document level and the content level are of format `<...>` (i.e. [markup](https://www.w3.org/TR/xml/#dt-markup) or [comments](https://www.w3.org/TR/xml/#dt-comment)). These nodes will be parsed in `Builder::markup()`. Since CData can appear only as `content` despite being of format `<...>`, `Builder::markup()` should accept an `in_element` argument and throw if it is false (i.e. called at `document_level`).
 
-2. `attribute` and `externalID` will not be nodes in this tree. `Attribute` will must be a member of either [`Element`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L114) or [`XmlDeclaration`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L43). `externalID` will be a member of `DocType`.
+2. `attribute` and `externalID` will not be nodes in this tree. `Attribute` must be a member of either [`Element`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L114) or [`XmlDeclaration`](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/lib/parser.js#L43). `externalID` will be a member of `DocType`.
 
-3. Text and whitespace will be stored as one node: `Text`, with members `content`, `leading`, `trailing`, as is `oxc-htmlish-parser`. Whitespace-only text has a zero-width span for content. This is necessary as [all whitespace has meaning in XML](https://www.w3.org/TR/xml/#sec-white-space). However, whitespace in the document level will be ignored as "\[t]he root element of any document is considered to have signaled no intentions as regards application space handling."
+3. Text and whitespace will be stored as one node: `Text`, with members `content`, `leading`, `trailing`, as in `oxc-htmlish-parser`. Whitespace-only text has a zero-width span for content. This is necessary as [all whitespace has meaning in XML](https://www.w3.org/TR/xml/#sec-white-space). However, whitespace at the document level will be ignored as "\[t]he root element of any document is considered to have signaled no intentions as regards application space handling."
 
 4. References are their own node, as [prettier formats them as their own fragments](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L340-L351).
 
@@ -118,22 +119,22 @@ A table of the corresponding AST nodes for the three trees is shown:
 - Since prettier makes formatting decisions [based on the kinds of content that can exist within an element](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/printer.js#L476-L500), a [bit field](https://en.wikipedia.org/wiki/Bit_field) can be used to store whatever children exist in an element. This will correspond to one byte and map to the different values of `content`: `TEXT`, `WHITESPACE`, `REFERENCE`, `CDATA`, `COMMENT`, `PI`, `ELEMENT`.
 - `AttributeValue` will be renamed to `Literal` since the XML standard considers literal data to be ["any quoted string"](https://www.w3.org/TR/xml/#d0e888) and can represent internal entities, attributes, and external identifiers (`DocType::external_id`).
 - `Element::span()` will return the span corresponding to the text directly between the start and end tags of that element, so that [embedded text can be formatted with specific parsers](https://github.com/prettier/plugin-xml/blob/9f24f1f59fcc8c42d1cd6cee86092bbc61d77644/src/embed.js).
-- [Names](https://www.w3.org/TR/xml/#NT-Names) (e.g. `html:table`) are parsed with XML rules. The first character must be a [`NameStartChar`](https://www.w3.org/TR/xml/#NT-NameStartChar) and the following characters must be a [`NameChar`](https://www.w3.org/TR/xml/#NT-NameChar). Per [Common Syntactic Constructs](https://www.w3.org/TR/xml/#sec-common-syn), If a colon separates a name, it will denote the separator between the namespace and the local name.
-- [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a` unlike WHATWG which also includes U+000C (Form Feed).
+- [Names](https://www.w3.org/TR/xml/#NT-Names) (e.g. `html:table`) are parsed with XML rules. The first character must be a [`NameStartChar`](https://www.w3.org/TR/xml/#NT-NameStartChar) and the following characters must be a [`NameChar`](https://www.w3.org/TR/xml/#NT-NameChar). Per [Common Syntactic Constructs](https://www.w3.org/TR/xml/#sec-common-syn), if a colon separates a name, it will denote the separator between the namespace and the local name.
+- [XML Whitespace](https://www.w3.org/TR/xml/#white) is defined as `0x20`, `0x09`, `0x0d`, `0x0a`, unlike WHATWG, which also includes U+000C (Form Feed).
 
 ## Additional errors
 
 - `MismatchedEndTag`: Unlike `oxc-htmlish-parser`, a mismatched end tag is an error since XML claims ["the end of every element that begins with a start-tag MUST be marked by an end-tag containing a name that echoes the element's type as given in the start-tag."](https://www.w3.org/TR/xml/#sec-starttags)
-- `InvalidAttribute`
-- `InvalidName`
+- `InvalidAttribute`: attribute without quotes, without a corresponding value, contains `<`. This will also error when there is no whitespace separating attributes, which is a divergence from Prettier.
+- `InvalidName`: a character follows a `Name` that isn't `>`, whitespace, or another `NameChar`
 - `MissingRoot`/`MultipleRoots`: there must be exactly one element that is the [root](https://www.w3.org/TR/xml/#dt-root)
-- `UnclosedElement`
+- `UnclosedElement` - In HTML, this is not an error `<br>`, but it is required in XML.
 - `UnterminatedProcessingInstruction`
 - `MisplacedXmlDeclaration`: [XML declaration is not at offset 0](https://www.w3.org/TR/xml/#sec-prolog-dtd).
-- `MisplacedDocType`: [Doctype must appear before the first element](https://www.w3.org/TR/xml/#sec-prolog-dtd) and there can only be at most one.
+- `MisplacedDocType`: [Doctype must appear before the first element](https://www.w3.org/TR/xml/#sec-prolog-dtd), and there can only be at most one.
 - `InvalidDocType`: Doctype has something other than a `Doctype::name`, `Doctype::external_id` and `Doctype::internal_subset`.
 - `InvalidReference`: "&" does not denote the start of either [a CharRef or EntityRef](https://www.w3.org/TR/xml/#NT-Reference). Per the spec, the [literal character "&"](https://www.w3.org/TR/xml/#syntax) must always be escaped by either an entity or `&amp`.
-- `UnexpectedText`
+- `UnexpectedText` - Text can only appear as content; if it exists at the document level, that is an error.
 
 ## Tests
 
