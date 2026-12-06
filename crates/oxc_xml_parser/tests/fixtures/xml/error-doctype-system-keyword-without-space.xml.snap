@@ -1,0 +1,5 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Error: invalid doctype at 18..19
