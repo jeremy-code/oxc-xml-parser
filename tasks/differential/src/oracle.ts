@@ -443,7 +443,8 @@ export const oracleDefinition = {
       applies: (source) => /\r(?!\n)/.test(source),
     },
     "line-breaks-in-markup": {
-      kinds: ["ours-accepts", "tree"],
+      // `ours-rejects`: the oracle's lexer drops the comment it cannot lex and reads what follows, which our comment swallowed
+      kinds: ["ours-accepts", "tree", "ours-rejects"],
       applies: (source) =>
         [...source.matchAll(/<\?(?:[^?]|\?(?!>))*\?>/g)].some(([pi]) =>
           /[\n\r\u2028\u2029]/.test(pi),
@@ -583,7 +584,10 @@ export const oracleDefinition = {
       kinds: ["norm-rejects", "tree", "ours-accepts"],
       applies: (source) =>
         getLibxmlVersion() >= 21400 &&
-        /<[^\s<>\/]*:[^\s<>\/]*:[^\s<>\/]*\r\n?/.test(source),
+        // a start tag whose name is not a `QName` (a colon first or last, or two colons or more) and then a line break
+        [...source.matchAll(/<([^\s<>\/!?]+)\r\n?/g)].some(([, name]) =>
+          /^:|:$|:.*:/.test(name),
+        ),
     },
     // the caller's job
     "byte-order-mark": {

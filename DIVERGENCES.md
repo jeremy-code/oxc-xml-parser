@@ -47,6 +47,7 @@ Ours: a processing instruction runs to the first `?>` across lines, and comments
 The oracle's processing instruction pattern is `<\?Name.*\?>`, and `.` does not match a line break in JavaScript without the `dotAll` flag: any LF, CR, U+2028 or U+2029 in it is an error.
 Its comment and CDATA patterns are `(.|\r?\n)*?`, which allow LF and CRLF but not a lone CR, U+2028 or U+2029: this comment does not lex,
 and the generic `<!.*?>` rule then drops a piece of it or the lexer fails.
+The oracle then reads the rest: a comment with a lone CR that we read to its closer can swallow a root element that the oracle reads, so we reject what it accepts.
 `decided by: 2`
 `fixture: processing-instructions.xml`, `fixture: markup-line-breaks.xml`
 `runner: line-breaks-in-markup`
@@ -208,9 +209,10 @@ Only a norm of 2.14 or later is exempted.
 `decided by: 4`
 `runner: error-hides-tail`
 
-### A carriage return in a start tag with two colons (libxml2 2.14+)
+### A carriage return in a start tag with a malformed name (libxml2 2.14+)
 
 libxml2 2.15 reports `<a:b:c\r\n></a:b:c>` as an opening and ending tag mismatch, and accepts it with `\n`, a space or no break.
+The same holds for any name that is not a `QName`: a leading colon (`<:c\r\na="1"></:c>`) or a trailing one (`<a:\r\nb="1"></a:>`), not only two colons.
 We and the oracle read the tag as well-formed. Only a norm of 2.14 or later is exempted.
 `decided by: 4`
 `runner: start-tag-cr-mismatch`
