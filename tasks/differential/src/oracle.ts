@@ -469,7 +469,9 @@ export const oracleDefinition = {
     },
     "internal-dtd-subset": {
       kinds: ["ours-accepts", "norm-rejects"],
-      applies: (source) => /<!DOCTYPE[^>[]*\[/.test(source),
+      // quoted literals are skipped: a `>` or `[` in one does not end the declaration or open the subset
+      applies: (source) =>
+        /<!DOCTYPE(?:[^>["']|"[^"]*"|'[^']*')*\[/.test(source),
     },
     // we reject what the oracle accepts or drops
     "other-declarations": {
