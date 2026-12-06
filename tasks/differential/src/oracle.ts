@@ -565,10 +565,19 @@ export const oracleDefinition = {
       kinds: ["norm-accepts"],
       applies: (source) =>
         getLibxmlVersion() >= 21400 &&
-        // a colon in a tag, attribute or PI target name, or an entity that is not predefined
-        /<\/?[^\s<>\/!?=]*:|<\?[^\s?>]*:|\s[^\s=<>'"\/]*:[^\s=<>]*\s*=|&(?!(?:lt|gt|amp|quot|apos);)[^;\s&<]*;/.test(
-          source,
-        ),
+        new RegExp(
+          [
+            // a colon in a tag, attribute or PI target name
+            /<\/?[^\s<>\/!?=]*:/,
+            /<\?[^\s?>]*:/,
+            /\s[^\s=<>'"\/]*:[^\s=<>]*\s*=/,
+            // an entity that is not predefined
+            // https://www.w3.org/TR/xml/#sec-predefined-ent
+            /&(?!(?:lt|gt|amp|quot|apos);)[^;\s&<]*;/,
+          ]
+            .map((r) => r.source)
+            .join("|"),
+        ).test(source),
     },
     // https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1243
     // https://gitlab.gnome.org/GNOME/libxml2/-/commit/a873191cd259a0e0c16c82026c1b4b11ed968966
