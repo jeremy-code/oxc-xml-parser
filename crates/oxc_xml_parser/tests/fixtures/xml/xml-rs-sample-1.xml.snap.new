@@ -1,0 +1,90 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..60] "<?xml version=\"1.0\" encoding=\"iso-8859-1\" standalone=\"yes\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..28] "encoding" =" [30..40] "iso-8859-1"
+    @[42..52] "standalone" =" [54..57] "yes"
+  Element [62..69] "project" end_tag=[1147..1157] "</project>" start_tag=[61..90] kinds=WHITESPACE|ELEMENT
+    @[70..74] "name" =" [76..88] "project-name"
+    Text [90..95] "\n    " (nl|nl)
+    Element [96..105] "libraries" end_tag=[280..292] "</libraries>" start_tag=[95..106] kinds=WHITESPACE|ELEMENT
+      Text [106..115] "\n        " (nl|nl)
+      Element [116..123] "library" self_closing no_end_tag span_end=187 start_tag=[115..187] kinds=-
+        @[124..131] "groupId" =" [133..144] "org.example"
+        @[146..156] "artifactId" =" [158..170] "&lt;name&gt;"
+        @[172..179] "version" =" [181..184] "0.1"
+      Text [187..196] "\n        " (nl|nl)
+      Element [197..204] "library" self_closing no_end_tag span_end=275 start_tag=[196..275] kinds=-
+        @[205..212] "groupId" =" [214..225] "com.example"
+        @[227..237] "artifactId" =" [239..258] "&quot;cool-lib&amp;"
+        @[260..267] "version" =" [269..272] "999"
+      Text [275..280] "\n    " (nl|nl)
+    Text [292..297] "\n    " (nl|nl)
+    Element [298..304] "module" end_tag=[822..831] "</module>" start_tag=[297..321] kinds=WHITESPACE|ELEMENT
+      @[305..309] "name" =" [311..319] "module-1"
+      Text [321..330] "\n        " (nl|nl)
+      Element [331..336] "files" end_tag=[694..702] "</files>" start_tag=[330..337] kinds=WHITESPACE|ELEMENT
+        Text [337..350] "\n            " (nl|nl)
+        Element [351..355] "file" end_tag=[442..449] "</file>" start_tag=[350..389] kinds=TEXT|REFERENCE
+          @[356..360] "name" =" [362..375] "somefile.java"
+          @[377..381] "type" =" [383..387] "java"
+          Text [389..411] "\n                Some " (nl|sp) content=[406..410] "Some"
+          Reference [411..415] "&lt;" Entity
+          Text [415..419] "java" (-|-) content=[415..419] "java"
+          Reference [419..423] "&gt;" Entity
+          Text [423..442] " class\n            " (sp|nl) content=[424..429] "class"
+        Text [449..462] "\n            " (nl|nl)
+        Element [463..467] "file" end_tag=[565..572] "</file>" start_tag=[462..505] kinds=TEXT|REFERENCE
+          @[468..472] "name" =" [474..491] "another_file.java"
+          @[493..497] "type" =" [499..503] "java"
+          Text [505..530] "\n                Another " (nl|sp) content=[522..529] "Another"
+          Reference [530..536] "&quot;" Entity
+          Text [536..540] "java" (-|-) content=[536..540] "java"
+          Reference [540..546] "&quot;" Entity
+          Text [546..565] " class\n            " (sp|nl) content=[547..552] "class"
+        Text [572..585] "\n            " (nl|nl)
+        Element [586..590] "file" end_tag=[678..685] "</file>" start_tag=[585..620] kinds=TEXT|REFERENCE
+          @[591..595] "name" =" [597..607] "config.xml"
+          @[609..613] "type" =" [615..618] "xml"
+          Text [620..643] "\n                Weird " (nl|sp) content=[637..642] "Weird"
+          Reference [643..649] "&apos;" Entity
+          Text [649..652] "XML" (-|-) content=[649..652] "XML"
+          Reference [652..658] "&apos;" Entity
+          Text [658..678] " config\n            " (sp|nl) content=[659..665] "config"
+        Text [685..694] "\n        " (nl|nl)
+      Text [702..711] "\n        " (nl|nl)
+      Element [712..721] "libraries" end_tag=[805..817] "</libraries>" start_tag=[711..722] kinds=WHITESPACE|ELEMENT
+        Text [722..735] "\n            " (nl|nl)
+        Element [736..743] "library" self_closing no_end_tag span_end=796 start_tag=[735..796] kinds=-
+          @[744..751] "groupId" =" [753..758] "junit"
+          @[760..770] "artifactId" =" [772..777] "junit"
+          @[779..786] "version" =" [788..793] "1.9.5"
+        Text [796..805] "\n        " (nl|nl)
+      Text [817..822] "\n    " (nl|nl)
+    Text [831..836] "\n    " (nl|nl)
+    Element [837..843] "module" end_tag=[1137..1146] "</module>" start_tag=[836..860] kinds=WHITESPACE|ELEMENT
+      @[844..848] "name" =" [850..858] "module-2"
+      Text [860..869] "\n        " (nl|nl)
+      Element [870..875] "files" end_tag=[1124..1132] "</files>" start_tag=[869..876] kinds=WHITESPACE|ELEMENT
+        Text [876..889] "\n            " (nl|nl)
+        Element [890..894] "file" end_tag=[985..992] "</file>" start_tag=[889..931] kinds=TEXT|REFERENCE
+          @[895..899] "name" =" [901..911] "program.js"
+          @[913..917] "type" =" [919..929] "javascript"
+          Text [931..959] "\n                JavaScript " (nl|sp) content=[948..958] "JavaScript"
+          Reference [959..964] "&amp;" Entity
+          Text [964..985] " program\n            " (sp|nl) content=[965..972] "program"
+        Text [992..1005] "\n            " (nl|nl)
+        Element [1006..1010] "file" end_tag=[1108..1115] "</file>" start_tag=[1005..1039] kinds=TEXT|WHITESPACE|REFERENCE
+          @[1011..1015] "name" =" [1017..1026] "style.css"
+          @[1028..1032] "type" =" [1034..1037] "css"
+          Text [1039..1079] "\n                Cascading style sheet: " (nl|sp) content=[1056..1078] "Cascading style sheet:"
+          Reference [1079..1085] "&#xA9;" Char
+          Text [1085..1088] " - " (sp|sp) content=[1086..1087] "-"
+          Reference [1088..1095] "&#1161;" Char
+          Text [1095..1108] "\n            " (nl|nl)
+        Text [1115..1124] "\n        " (nl|nl)
+      Text [1132..1137] "\n    " (nl|nl)
+    Text [1146..1147] "\n" (nl|nl)

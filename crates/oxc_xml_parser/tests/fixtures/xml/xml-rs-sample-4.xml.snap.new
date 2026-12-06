@@ -1,0 +1,29 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..38] "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..28] "encoding" =" [30..35] "utf-8"
+  DocType [39..72] "<!DOCTYPE data SYSTEM \"abcd.dtd\">" name=[49..53] "data"
+    % SYSTEM system " [62..70] "abcd.dtd"
+  Element [74..80] "p:data" prefix=[74..75] "p" end_tag=[302..311] "</p:data>" start_tag=[73..103] kinds=WHITESPACE|CDATA|COMMENT|ELEMENT
+    @[81..88] "xmlns:p" =" [90..95] "urn:x"
+    @[97..98] "z" =" [100..101] ">"
+    Text [103..108] "\n    " (nl|nl)
+    Comment content=[112..134] " abcd &lt; &gt; &amp; "
+    Text [137..142] "\n    " (nl|nl)
+    Element [143..144] "a" end_tag=[149..153] "</a>" start_tag=[142..145] kinds=TEXT
+      Text [145..149] "test" (-|-) content=[145..149] "test"
+    Text [153..158] "\n    " (nl|nl)
+    Element [159..160] "b" end_tag=[175..179] "</b>" start_tag=[158..161] kinds=TEXT
+      Text [161..175] "kkss\" = ddd' >" (-|-) content=[161..175] "kkss\" = ddd' >"
+    Text [179..184] "\n    " (nl|nl)
+    Cdata [184..242] "<![CDATA[\n            <a>ddddd</b>!e3--><!-- ddckx\n    ]]>" content=[193..239] "\n            <a>ddddd</b>!e3--><!-- ddckx\n    "
+    Text [242..247] "\n    " (nl|nl)
+    Element [248..249] "c" self_closing no_end_tag span_end=251 start_tag=[247..251] kinds=-
+    Text [251..256] "\n    " (nl|nl)
+    Cdata [256..288] "<![CDATA[\n    <![CDATA[zzzz]]]]>" content=[265..285] "\n    <![CDATA[zzzz]]"
+    Cdata [288..301] "<![CDATA[>]]>" content=[297..298] ">"
+    Text [301..302] "\n" (nl|nl)

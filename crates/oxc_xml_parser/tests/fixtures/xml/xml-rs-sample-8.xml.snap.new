@@ -1,0 +1,249 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  Element [1..3] "el" end_tag=[1895..1900] "</el>" start_tag=[0..4] kinds=WHITESPACE|CDATA|COMMENT|ELEMENT
+    Text [4..5] "\n" (nl|nl)
+    Comment content=[9..11] "ws"
+    Cdata [14..26] "<![CDATA[]]>" content=[23..23] ""
+    Text [26..27] "\n" (nl|nl)
+    Cdata [27..39] "<![CDATA[]]>" content=[36..36] ""
+    Text [39..41] "\n\n" (bl|bl)
+    Comment content=[45..47] "ws"
+    Comment content=[54..56] "ws"
+    Text [59..60] "\n" (nl|nl)
+    Comment content=[64..66] "ws"
+    Comment content=[73..75] "ws"
+    Text [78..79] "\n" (nl|nl)
+    Comment content=[83..85] "ws"
+    Cdata [88..100] "<![CDATA[]]>" content=[97..97] ""
+    Comment content=[104..106] "ws"
+    Text [109..110] "\n" (nl|nl)
+    Comment content=[114..116] "ws"
+    Element [120..122] "br" self_closing no_end_tag span_end=124 start_tag=[119..124] kinds=-
+    Comment content=[128..130] "ws"
+    Text [133..134] "\n" (nl|nl)
+    Comment content=[138..140] "ws"
+    Element [144..145] "s" end_tag=[146..150] "</s>" start_tag=[143..146] kinds=-
+    Comment content=[154..156] "ws"
+    Text [159..160] "\n" (nl|nl)
+    Comment content=[164..166] "ws"
+    Element [170..171] "s" end_tag=[172..176] "</s>" start_tag=[169..172] kinds=-
+    Comment content=[180..182] "ws"
+    Text [185..186] "\n" (nl|nl)
+    Comment content=[190..192] "ws"
+    Element [196..197] "s" end_tag=[210..214] "</s>" start_tag=[195..198] kinds=CDATA
+      Cdata [198..210] "<![CDATA[]]>" content=[207..207] ""
+    Comment content=[218..220] "ws"
+    Text [223..226] "\n\n\n" (bl|bl)
+    Cdata [226..238] "<![CDATA[]]>" content=[235..235] ""
+    Comment content=[242..244] "ws"
+    Text [247..248] "\n" (nl|nl)
+    Comment content=[252..254] "ws"
+    Text [257..259] "\n\n" (bl|bl)
+    Cdata [259..271] "<![CDATA[]]>" content=[268..268] ""
+    Cdata [271..283] "<![CDATA[]]>" content=[280..280] ""
+    Text [283..284] "\n" (nl|nl)
+    Cdata [284..296] "<![CDATA[]]>" content=[293..293] ""
+    Cdata [296..308] "<![CDATA[]]>" content=[305..305] ""
+    Text [308..309] "\n" (nl|nl)
+    Cdata [309..321] "<![CDATA[]]>" content=[318..318] ""
+    Comment content=[325..327] "ws"
+    Cdata [330..342] "<![CDATA[]]>" content=[339..339] ""
+    Text [342..343] "\n" (nl|nl)
+    Cdata [343..355] "<![CDATA[]]>" content=[352..352] ""
+    Element [356..358] "br" self_closing no_end_tag span_end=360 start_tag=[355..360] kinds=-
+    Cdata [360..372] "<![CDATA[]]>" content=[369..369] ""
+    Text [372..373] "\n" (nl|nl)
+    Cdata [373..385] "<![CDATA[]]>" content=[382..382] ""
+    Element [386..387] "s" end_tag=[388..392] "</s>" start_tag=[385..388] kinds=-
+    Cdata [392..404] "<![CDATA[]]>" content=[401..401] ""
+    Text [404..405] "\n" (nl|nl)
+    Cdata [405..417] "<![CDATA[]]>" content=[414..414] ""
+    Element [418..419] "s" end_tag=[420..424] "</s>" start_tag=[417..420] kinds=-
+    Cdata [424..436] "<![CDATA[]]>" content=[433..433] ""
+    Text [436..437] "\n" (nl|nl)
+    Cdata [437..449] "<![CDATA[]]>" content=[446..446] ""
+    Element [450..451] "s" end_tag=[461..465] "</s>" start_tag=[449..452] kinds=COMMENT
+      Comment content=[456..458] "ws"
+    Cdata [465..477] "<![CDATA[]]>" content=[474..474] ""
+    Text [477..479] "\n\n" (bl|bl)
+    Comment content=[483..485] "ws"
+    Cdata [488..500] "<![CDATA[]]>" content=[497..497] ""
+    Text [500..501] "\n" (nl|nl)
+    Cdata [501..513] "<![CDATA[]]>" content=[510..510] ""
+    Text [513..515] "\n\n" (bl|bl)
+    Comment content=[519..521] "ws"
+    Comment content=[528..530] "ws"
+    Text [533..534] "\n" (nl|nl)
+    Comment content=[538..540] "ws"
+    Comment content=[547..549] "ws"
+    Text [552..553] "\n" (nl|nl)
+    Comment content=[557..559] "ws"
+    Cdata [562..574] "<![CDATA[]]>" content=[571..571] ""
+    Comment content=[578..580] "ws"
+    Text [583..584] "\n" (nl|nl)
+    Comment content=[588..590] "ws"
+    Element [594..596] "br" self_closing no_end_tag span_end=598 start_tag=[593..598] kinds=-
+    Comment content=[602..604] "ws"
+    Text [607..608] "\n" (nl|nl)
+    Comment content=[612..614] "ws"
+    Element [618..619] "s" end_tag=[620..624] "</s>" start_tag=[617..620] kinds=-
+    Comment content=[628..630] "ws"
+    Text [633..634] "\n" (nl|nl)
+    Comment content=[638..640] "ws"
+    Element [644..645] "s" end_tag=[646..650] "</s>" start_tag=[643..646] kinds=-
+    Comment content=[654..656] "ws"
+    Text [659..660] "\n" (nl|nl)
+    Comment content=[664..666] "ws"
+    Element [670..671] "s" end_tag=[684..688] "</s>" start_tag=[669..672] kinds=CDATA
+      Cdata [672..684] "<![CDATA[]]>" content=[681..681] ""
+    Comment content=[692..694] "ws"
+    Text [697..700] "\n\n\n" (bl|bl)
+    Cdata [700..712] "<![CDATA[]]>" content=[709..709] ""
+    Comment content=[716..718] "ws"
+    Text [721..722] "\n" (nl|nl)
+    Comment content=[726..728] "ws"
+    Text [731..733] "\n\n" (bl|bl)
+    Cdata [733..745] "<![CDATA[]]>" content=[742..742] ""
+    Cdata [745..757] "<![CDATA[]]>" content=[754..754] ""
+    Text [757..758] "\n" (nl|nl)
+    Cdata [758..770] "<![CDATA[]]>" content=[767..767] ""
+    Cdata [770..782] "<![CDATA[]]>" content=[779..779] ""
+    Text [782..783] "\n" (nl|nl)
+    Cdata [783..795] "<![CDATA[]]>" content=[792..792] ""
+    Comment content=[799..801] "ws"
+    Cdata [804..816] "<![CDATA[]]>" content=[813..813] ""
+    Text [816..817] "\n" (nl|nl)
+    Cdata [817..829] "<![CDATA[]]>" content=[826..826] ""
+    Element [830..832] "br" self_closing no_end_tag span_end=834 start_tag=[829..834] kinds=-
+    Cdata [834..846] "<![CDATA[]]>" content=[843..843] ""
+    Text [846..847] "\n" (nl|nl)
+    Cdata [847..859] "<![CDATA[]]>" content=[856..856] ""
+    Element [860..861] "s" end_tag=[862..866] "</s>" start_tag=[859..862] kinds=-
+    Cdata [866..878] "<![CDATA[]]>" content=[875..875] ""
+    Text [878..879] "\n" (nl|nl)
+    Cdata [879..891] "<![CDATA[]]>" content=[888..888] ""
+    Element [892..893] "s" end_tag=[894..898] "</s>" start_tag=[891..894] kinds=-
+    Cdata [898..910] "<![CDATA[]]>" content=[907..907] ""
+    Text [910..911] "\n" (nl|nl)
+    Cdata [911..923] "<![CDATA[]]>" content=[920..920] ""
+    Element [924..925] "s" end_tag=[935..939] "</s>" start_tag=[923..926] kinds=COMMENT
+      Comment content=[930..932] "ws"
+    Cdata [939..951] "<![CDATA[]]>" content=[948..948] ""
+    Text [951..954] "\n\n\n" (bl|bl)
+    Comment content=[958..962] "noWS"
+    Text [965..967] "\n\n" (bl|bl)
+    Comment content=[971..973] "ws"
+    Cdata [976..988] "<![CDATA[]]>" content=[985..985] ""
+    Text [988..989] "\n" (nl|nl)
+    Cdata [989..1001] "<![CDATA[]]>" content=[998..998] ""
+    Text [1001..1003] "\n\n" (bl|bl)
+    Comment content=[1007..1009] "ws"
+    Comment content=[1016..1018] "ws"
+    Text [1021..1022] "\n" (nl|nl)
+    Comment content=[1026..1028] "ws"
+    Comment content=[1035..1037] "ws"
+    Text [1040..1041] "\n" (nl|nl)
+    Comment content=[1045..1047] "ws"
+    Cdata [1050..1062] "<![CDATA[]]>" content=[1059..1059] ""
+    Comment content=[1066..1068] "ws"
+    Text [1071..1072] "\n" (nl|nl)
+    Comment content=[1076..1078] "ws"
+    Element [1082..1084] "br" self_closing no_end_tag span_end=1086 start_tag=[1081..1086] kinds=-
+    Comment content=[1090..1092] "ws"
+    Text [1095..1096] "\n" (nl|nl)
+    Comment content=[1100..1102] "ws"
+    Element [1106..1107] "s" end_tag=[1108..1112] "</s>" start_tag=[1105..1108] kinds=-
+    Comment content=[1116..1118] "ws"
+    Text [1121..1122] "\n" (nl|nl)
+    Comment content=[1126..1128] "ws"
+    Element [1132..1133] "s" end_tag=[1134..1138] "</s>" start_tag=[1131..1134] kinds=-
+    Comment content=[1142..1144] "ws"
+    Text [1147..1148] "\n" (nl|nl)
+    Comment content=[1152..1154] "ws"
+    Element [1158..1159] "s" end_tag=[1172..1176] "</s>" start_tag=[1157..1160] kinds=CDATA
+      Cdata [1160..1172] "<![CDATA[]]>" content=[1169..1169] ""
+    Comment content=[1180..1182] "ws"
+    Text [1185..1188] "\n\n\n" (bl|bl)
+    Cdata [1188..1200] "<![CDATA[]]>" content=[1197..1197] ""
+    Comment content=[1204..1206] "ws"
+    Text [1209..1210] "\n" (nl|nl)
+    Comment content=[1214..1216] "ws"
+    Text [1219..1221] "\n\n" (bl|bl)
+    Cdata [1221..1233] "<![CDATA[]]>" content=[1230..1230] ""
+    Cdata [1233..1245] "<![CDATA[]]>" content=[1242..1242] ""
+    Text [1245..1246] "\n" (nl|nl)
+    Cdata [1246..1258] "<![CDATA[]]>" content=[1255..1255] ""
+    Cdata [1258..1270] "<![CDATA[]]>" content=[1267..1267] ""
+    Text [1270..1271] "\n" (nl|nl)
+    Cdata [1271..1283] "<![CDATA[]]>" content=[1280..1280] ""
+    Comment content=[1287..1289] "ws"
+    Cdata [1292..1304] "<![CDATA[]]>" content=[1301..1301] ""
+    Text [1304..1305] "\n" (nl|nl)
+    Cdata [1305..1317] "<![CDATA[]]>" content=[1314..1314] ""
+    Element [1318..1320] "br" self_closing no_end_tag span_end=1322 start_tag=[1317..1322] kinds=-
+    Cdata [1322..1334] "<![CDATA[]]>" content=[1331..1331] ""
+    Text [1334..1335] "\n" (nl|nl)
+    Cdata [1335..1347] "<![CDATA[]]>" content=[1344..1344] ""
+    Element [1348..1349] "s" end_tag=[1350..1354] "</s>" start_tag=[1347..1350] kinds=-
+    Cdata [1354..1366] "<![CDATA[]]>" content=[1363..1363] ""
+    Text [1366..1367] "\n" (nl|nl)
+    Cdata [1367..1379] "<![CDATA[]]>" content=[1376..1376] ""
+    Element [1380..1381] "s" end_tag=[1382..1386] "</s>" start_tag=[1379..1382] kinds=-
+    Cdata [1386..1398] "<![CDATA[]]>" content=[1395..1395] ""
+    Text [1398..1399] "\n" (nl|nl)
+    Cdata [1399..1411] "<![CDATA[]]>" content=[1408..1408] ""
+    Element [1412..1413] "s" end_tag=[1423..1427] "</s>" start_tag=[1411..1414] kinds=COMMENT
+      Comment content=[1418..1420] "ws"
+    Cdata [1427..1439] "<![CDATA[]]>" content=[1436..1436] ""
+    Text [1439..1441] "\n\n" (bl|bl)
+    Comment content=[1445..1447] "ws"
+    Cdata [1450..1462] "<![CDATA[]]>" content=[1459..1459] ""
+    Text [1462..1464] "\n\n" (bl|bl)
+    Cdata [1464..1476] "<![CDATA[]]>" content=[1473..1473] ""
+    Comment content=[1480..1482] "ws"
+    Comment content=[1489..1491] "ws"
+    Comment content=[1498..1500] "ws"
+    Comment content=[1507..1509] "ws"
+    Comment content=[1516..1518] "ws"
+    Cdata [1521..1533] "<![CDATA[]]>" content=[1530..1530] ""
+    Comment content=[1537..1539] "ws"
+    Comment content=[1546..1548] "ws"
+    Element [1552..1554] "br" self_closing no_end_tag span_end=1556 start_tag=[1551..1556] kinds=-
+    Comment content=[1560..1562] "ws"
+    Comment content=[1569..1571] "ws"
+    Element [1575..1576] "s" end_tag=[1577..1581] "</s>" start_tag=[1574..1577] kinds=-
+    Comment content=[1585..1587] "ws"
+    Comment content=[1594..1596] "ws"
+    Element [1600..1601] "s" end_tag=[1602..1606] "</s>" start_tag=[1599..1602] kinds=-
+    Comment content=[1610..1612] "ws"
+    Comment content=[1619..1621] "ws"
+    Element [1625..1626] "s" end_tag=[1639..1643] "</s>" start_tag=[1624..1627] kinds=CDATA
+      Cdata [1627..1639] "<![CDATA[]]>" content=[1636..1636] ""
+    Comment content=[1647..1649] "ws"
+    Cdata [1652..1664] "<![CDATA[]]>" content=[1661..1661] ""
+    Comment content=[1668..1670] "ws"
+    Comment content=[1677..1679] "ws"
+    Cdata [1682..1694] "<![CDATA[]]>" content=[1691..1691] ""
+    Cdata [1694..1706] "<![CDATA[]]>" content=[1703..1703] ""
+    Cdata [1706..1718] "<![CDATA[]]>" content=[1715..1715] ""
+    Cdata [1718..1730] "<![CDATA[]]>" content=[1727..1727] ""
+    Cdata [1730..1742] "<![CDATA[]]>" content=[1739..1739] ""
+    Comment content=[1746..1748] "ws"
+    Cdata [1751..1763] "<![CDATA[]]>" content=[1760..1760] ""
+    Cdata [1763..1775] "<![CDATA[]]>" content=[1772..1772] ""
+    Element [1776..1778] "br" self_closing no_end_tag span_end=1780 start_tag=[1775..1780] kinds=-
+    Cdata [1780..1792] "<![CDATA[]]>" content=[1789..1789] ""
+    Cdata [1792..1804] "<![CDATA[]]>" content=[1801..1801] ""
+    Element [1805..1806] "s" end_tag=[1807..1811] "</s>" start_tag=[1804..1807] kinds=-
+    Cdata [1811..1823] "<![CDATA[]]>" content=[1820..1820] ""
+    Cdata [1823..1835] "<![CDATA[]]>" content=[1832..1832] ""
+    Element [1836..1837] "s" end_tag=[1838..1842] "</s>" start_tag=[1835..1838] kinds=-
+    Cdata [1842..1854] "<![CDATA[]]>" content=[1851..1851] ""
+    Cdata [1854..1866] "<![CDATA[]]>" content=[1863..1863] ""
+    Element [1867..1868] "s" end_tag=[1878..1882] "</s>" start_tag=[1866..1869] kinds=COMMENT
+      Comment content=[1873..1875] "ws"
+    Cdata [1882..1894] "<![CDATA[]]>" content=[1891..1891] ""
+    Text [1894..1895] "\n" (nl|nl)

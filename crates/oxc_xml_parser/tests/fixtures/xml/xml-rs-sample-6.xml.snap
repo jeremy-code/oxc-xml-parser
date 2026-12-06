@@ -1,0 +1,9 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+---
+Root
+  XmlDeclaration [0..21] "<?xml version=\"1.0\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+  ProcessingInstruction target=[24..38] "xml-stylesheet" data=[39..53] "href=\"doc.xsl\""
+  Element [58..61] "doc" end_tag=[67..73] "</doc>" start_tag=[57..62] kinds=TEXT
+    Text [62..67] "Hello" (-|-) content=[62..67] "Hello"

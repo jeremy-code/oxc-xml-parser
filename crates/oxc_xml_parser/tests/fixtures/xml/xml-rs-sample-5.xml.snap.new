@@ -1,0 +1,18 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..38] "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..28] "encoding" =" [30..35] "utf-8"
+  DocType [39..72] "<!DOCTYPE data SYSTEM \"abcd.dtd\">" name=[49..53] "data"
+    % SYSTEM system " [62..70] "abcd.dtd"
+  Element [74..75] "p" end_tag=[120..124] "</p>" start_tag=[73..76] kinds=WHITESPACE|ELEMENT
+    Text [76..81] "\n    " (nl|nl)
+    Element [82..83] "a" end_tag=[115..119] "</a>" start_tag=[81..84] kinds=TEXT|REFERENCE
+      Text [84..88] "test" (-|-) content=[84..88] "test"
+      Reference [88..94] "&nbsp;" Entity
+      Reference [94..100] "&copy;" Entity
+      Reference [100..115] "&NotEqualTilde;" Entity
+    Text [119..120] "\n" (nl|nl)

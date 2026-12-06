@@ -1,0 +1,43 @@
+---
+source: crates/oxc_xml_parser/tests/ast.rs
+assertion_line: 49
+---
+Root
+  XmlDeclaration [0..38] "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+    @[6..13] "version" =" [15..18] "1.0"
+    @[20..28] "encoding" =" [30..35] "utf-8"
+  Element [40..46] "p:data" prefix=[40..41] "p" end_tag=[451..460] "</p:data>" start_tag=[39..137] kinds=WHITESPACE|ELEMENT
+    @[47..54] "xmlns:d" =" [56..74] "urn:example:double"
+    @[76..83] "xmlns:h" =" [85..103] "urn:example:header"
+    @[105..112] "xmlns:p" =" [114..135] "urn:example:namespace"
+    Text [137..140] "\n  " (nl|nl)
+    Element [141..148] "p:datum" prefix=[141..142] "p" end_tag=[440..450] "</p:datum>" start_tag=[140..157] kinds=WHITESPACE|ELEMENT
+      @[149..151] "id" =" [153..155] "34"
+      Text [157..162] "\n    " (nl|nl)
+      Element [163..169] "p:name" prefix=[163..164] "p" end_tag=[174..183] "</p:name>" start_tag=[162..170] kinds=TEXT
+        Text [170..174] "Name" (-|-) content=[170..174] "Name"
+      Text [183..188] "\n    " (nl|nl)
+      Element [189..195] "d:name" prefix=[189..190] "d" end_tag=[208..217] "</d:name>" start_tag=[188..196] kinds=TEXT
+        Text [196..208] "Another name" (-|-) content=[196..208] "Another name"
+      Text [217..222] "\n    " (nl|nl)
+      Element [223..228] "d:arg" prefix=[223..224] "d" end_tag=[232..240] "</d:arg>" start_tag=[222..229] kinds=TEXT
+        Text [229..232] "0.3" (-|-) content=[229..232] "0.3"
+      Text [240..245] "\n    " (nl|nl)
+      Element [246..251] "d:arg" prefix=[246..247] "d" end_tag=[255..263] "</d:arg>" start_tag=[245..252] kinds=TEXT
+        Text [252..255] "0.2" (-|-) content=[252..255] "0.2"
+      Text [263..268] "\n    " (nl|nl)
+      Element [269..274] "p:arg" prefix=[269..270] "p" end_tag=[278..286] "</p:arg>" start_tag=[268..275] kinds=TEXT
+        Text [275..278] "0.1" (-|-) content=[275..278] "0.1"
+      Text [286..291] "\n    " (nl|nl)
+      Element [292..297] "p:arg" prefix=[292..293] "p" end_tag=[302..310] "</p:arg>" start_tag=[291..298] kinds=TEXT
+        Text [298..302] "0.01" (-|-) content=[298..302] "0.01"
+      Text [310..315] "\n    " (nl|nl)
+      Element [316..324] "h:header" prefix=[316..317] "h" end_tag=[355..366] "</h:header>" start_tag=[315..341] kinds=TEXT
+        @[325..329] "name" =" [331..339] "Header-1"
+        Text [341..355] "header 1 value" (-|-) content=[341..355] "header 1 value"
+      Text [366..371] "\n    " (nl|nl)
+      Element [372..380] "h:header" prefix=[372..373] "h" end_tag=[426..437] "</h:header>" start_tag=[371..397] kinds=TEXT
+        @[381..385] "name" =" [387..395] "Header-2"
+        Text [397..426] "\n      Some bigger value\n    " (nl|nl) content=[404..421] "Some bigger value"
+      Text [437..440] "\n  " (nl|nl)
+    Text [450..451] "\n" (nl|nl)

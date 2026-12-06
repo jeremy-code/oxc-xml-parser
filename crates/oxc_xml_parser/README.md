@@ -137,7 +137,12 @@ A table of the corresponding AST nodes for the three trees is shown:
 
 ## Tests
 
+### [`prettier/plugin-xml`](https://github.com/prettier/plugin-xml)
+
 - [tests/fixtures/xml/fixture.xml](./tests/fixtures/xml/fixture.xml) - [prettier/plugin-xml/test/fixture.xml](https://github.com/prettier/plugin-xml/blob/63fd7278773b0d96b019e344bda685acb1b3ed79/test/fixture.xml)
+
+### [`SAP/app-studio-toolkit`](https://github.com/SAP/app-studio-toolkit)
+
 - [tests/fixtures/xml/xml-tools-invalid-attributes.xml](./tests/fixtures/xml/xml-tools-invalid-attributes.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/snapshots/invalid/attributes/input.xml](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/snapshots/invalid/attributes/input.xml)
 - [tests/fixtures/xml/xml-tools-invalid-element-closing-name.xml](./tests/fixtures/xml/xml-tools-invalid-element-closing-name.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/snapshots/invalid/element-closing-name/input.xml](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/snapshots/invalid/element-closing-name/input.xml)
 - [tests/fixtures/xml/xml-tools-smoke-catalog.xml](./tests/fixtures/xml/xml-tools-smoke-catalog.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/parser-smoke-spec.js](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/parser-smoke-spec.js#L16)
@@ -154,3 +159,14 @@ A table of the corresponding AST nodes for the three trees is shown:
 - [tests/fixtures/xml/xml-tools-valid-namespaces.xml](./tests/fixtures/xml/xml-tools-valid-namespaces.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/snapshots/valid/namespaces/input.xml](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/snapshots/valid/namespaces/input.xml)
 - [tests/fixtures/xml/xml-tools-valid-processing-instruction.xml](./tests/fixtures/xml/xml-tools-valid-processing-instruction.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/snapshots/valid/processing-instruction/input.xml](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/snapshots/valid/processing-instruction/input.xml)
 - [tests/fixtures/xml/xml-tools-valid-prolog.xml](./tests/fixtures/xml/xml-tools-valid-prolog.xml) - [SAP/app-studio-toolkit/projects/xml-tools/packages/parser/test/snapshots/valid/prolog/input.xml](https://github.com/SAP/app-studio-toolkit/blob/ce936ed29d0ff296a6742019765d9ee0c11d6060/projects/xml-tools/packages/parser/test/snapshots/valid/prolog/input.xml)
+
+### [`kornelski/xml-rs`](https://github.com/kornelski/xml-rs)
+
+- [tests/fixtures/xml/xml-rs-sample-1.xml](./tests/fixtures/xml/xml-rs-sample-1.xml) - [kornelski/xml-rs/tests/documents/sample_1.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_1.xml)
+- [tests/fixtures/xml/xml-rs-sample-2.xml](./tests/fixtures/xml/xml-rs-sample-2.xml) - [kornelski/xml-rs/tests/documents/sample_2.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_2.xml)
+- [tests/fixtures/xml/xml-rs-sample-3.xml](./tests/fixtures/xml/xml-rs-sample-3.xml) - [kornelski/xml-rs/tests/documents/sample_3.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_3.xml)
+- [tests/fixtures/xml/xml-rs-sample-4.xml](./tests/fixtures/xml/xml-rs-sample-4.xml) - [kornelski/xml-rs/tests/documents/sample_4.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_4.xml)
+- [tests/fixtures/xml/xml-rs-sample-5.xml](./tests/fixtures/xml/xml-rs-sample-5.xml) - [kornelski/xml-rs/tests/documents/sample_5.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_5.xml)
+- [tests/fixtures/xml/xml-rs-sample-6.xml](./tests/fixtures/xml/xml-rs-sample-6.xml) - [kornelski/xml-rs/tests/documents/sample_6.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_6.xml)
+- [tests/fixtures/xml/xml-rs-sample-7.xml](./tests/fixtures/xml/xml-rs-sample-7.xml) - [kornelski/xml-rs/tests/documents/sample_7.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_7.xml)
+- [tests/fixtures/xml/xml-rs-sample-8.xml](./tests/fixtures/xml/xml-rs-sample-8.xml) - [kornelski/xml-rs/tests/documents/sample_8.xml](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/tests/documents/sample_8.xml)
