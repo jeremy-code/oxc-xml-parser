@@ -110,6 +110,7 @@ The oracle skips whitespace between tokens, so it never notices it is missing an
 which repairs a malformed document silently. The norm rejects it (libxml2 2.15: `Space required after 'DOCTYPE'`; its `errors/doctype2.xml`).
 `decided by: 4`
 `fixture: error-doctype-keyword-without-space.xml`
+`runner: doctype-keyword-without-space`
 
 ## Kept: the oracle over the norm
 

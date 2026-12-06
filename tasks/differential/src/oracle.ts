@@ -458,6 +458,16 @@ export const oracleDefinition = {
       kinds: ["ours-rejects"],
       applies: (_, o) => !o.ok && o.error.startsWith("mismatched end tag"),
     },
+    // Theoretically possible to be generated, but I haven't found a seed that
+    // does. Equivalent to
+    // https://gitlab.gnome.org/GNOME/libxml2/-/blob/master/test/errors/doctype2.xml?ref_type=heads
+    "doctype-keyword-without-space": {
+      kinds: ["ours-rejects"],
+      applies: (source, o) =>
+        !o.ok &&
+        o.error.startsWith("unexpected declaration") &&
+        /<!DOCTYPE(?![ \t\r\n])/.test(source),
+    },
     "attributes-without-whitespace": {
       kinds: ["ours-rejects"],
       applies: (source, o) =>
