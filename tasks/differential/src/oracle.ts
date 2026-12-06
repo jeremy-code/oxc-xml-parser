@@ -2,7 +2,7 @@
 //
 // - ours: `tasks/sig` (`sig-batch`), our AST's signature (shapes in its doc comment).
 // - oracle: `@xml-tools/parser` 1.0.11 through `@prettier/plugin-xml`'s `simplifyCST`, reduced to the same shapes.
-// - norm: XML 1.0 (Fifth Edition) well-formedness, read by `saxes`, ignoring unresolvable entities
+// - norm: XML 1.0 (Fifth Edition) well-formedness, read by `xmllint`, ignoring unresolvable entities
 //   (the parser never validates or expands references).
 //
 // Every quirk is a named exemption matched to a `runner:` line in DIVERGENCES.md
@@ -10,7 +10,6 @@
 
 import { spawnSync } from "node:child_process";
 import plugin from "@prettier/plugin-xml";
-import { SaxesParser } from "saxes";
 import { BIN_DIR, ROOT_DIR } from "./constants.ts";
 
 export type Sig = unknown;
@@ -225,69 +224,43 @@ export const getLibxmlVersion = (): number => {
   return version === undefined ? 0 : Number(version);
 };
 
-const NORMS = {
-  xmllint: (source: string): boolean => {
-    if (libxmlVersion === undefined) {
-      libxmlVersion = getLibxmlVersion();
-      if (libxmlVersion === 0) {
-        console.error(
-          "warning: xmllint is not installed, set NORM=saxes to use saxes XML parser",
-        );
-      } else if (Math.floor(libxmlVersion / 100) < 214) {
-        console.error(
-          `warning: xmllint is libxml2 ${libxmlVersion}, the quirks are based on 2.14+: ` +
-            "mismatches with the norm may be the norm's (NORM=saxes is another)",
-        );
-      }
-    }
-    const run = spawnSync("xmllint", ["--noout", "-"], {
-      input: source,
-      encoding: "utf8",
-    });
-    if (run.error) {
-      throw new Error(
-        `xmllint is needed for the norm (or set NORM=saxes): ${run.error.message}`,
-      );
-    }
-    if (run.status === 0) {
-      return true;
-    }
-    // Error lines look like `-:1: parser error : message`; ignore errors about undeclared entities.
-    const real = run.stderr
-      .split("\n")
-      .filter(
-        (line) =>
-          /^-:\d+: parser error/.test(line) &&
-          !/Entity '.*' not defined/.test(line),
-      );
-    return real.length === 0;
-  },
-  saxes: (source: string): boolean => {
-    let failed = false;
-    const parser = new SaxesParser({ xmlns: false });
-    parser.on("error", (error: Error) => {
-      if (!/unresolvable entity/i.test(error.message)) {
-        failed = true;
-      }
-    });
-    try {
-      parser.write(source).close();
-    } catch {
-      failed = true;
-    }
-    return !failed;
-  },
-};
-
 /**
  * Whether a conforming reader reads the document as well-formed. Unresolvable entities do not count:
  * references are never validated or expanded.
- *
- * `xmllint` (libxml2) by default; `NORM=saxes` for the npm-only reader. `saxes` is lax in places the spec is not
- * (it accepts `<!DOCTYPE a PUBLIC "x">`, whose PUBLIC lacks its system literal), which is why `xmllint` is the default.
  */
-export const norm = (source: string): boolean =>
-  process.env.NORM === "saxes" ? NORMS.saxes(source) : NORMS.xmllint(source);
+export const norm = (source: string): boolean => {
+  if (libxmlVersion === undefined) {
+    libxmlVersion = getLibxmlVersion();
+    if (libxmlVersion === 0) {
+      console.error("warning: xmllint is not installed");
+    } else if (Math.floor(libxmlVersion / 100) < 214) {
+      console.error(
+        `warning: xmllint is libxml2 ${libxmlVersion}, the quirks are based on 2.14+: mismatches with the norm may be the norm's`,
+      );
+    }
+  }
+  const { error, status, stderr } = spawnSync("xmllint", ["--noout", "-"], {
+    input: source,
+    encoding: "utf8",
+  });
+  if (error !== undefined) {
+    throw new Error(`xmllint is needed for the norm: ${error.message}`, {
+      cause: error,
+    });
+  }
+  if (status === 0) {
+    return true;
+  }
+  // Error lines look like `-:1: parser error : message`; ignore errors about undeclared entities.
+  const errors = stderr
+    .split("\n")
+    .filter(
+      (line) =>
+        /^-:\d+: parser error/.test(line) &&
+        !/Entity '.*' not defined/.test(line),
+    );
+  return errors.length === 0;
+};
 
 /** JSON for a console: invisible and line-terminating characters are escaped, so what is printed is what was run. */
 export const show = (value: unknown): string =>

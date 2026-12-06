@@ -9,7 +9,7 @@ Parse behavior targets the oracle, judged against the norm.
 
 |  | Oracle (the tree compared) | Norm (what reads the document; "without an error" means it reports none) |
 | --- | --- | --- |
-| xml | `@xml-tools/parser` 1.0.11, through `@prettier/plugin-xml`'s `simplifyCST` | XML 1.0 (Fifth Edition) well-formedness, as `xmllint` (libxml2) reads it; `NORM=saxes` selects the npm-only reader. `saxes` is lax where the spec is not (it accepts `<!DOCTYPE a PUBLIC "x">` without its system literal), hence the default |
+| xml | `@xml-tools/parser` 1.0.11, through `@prettier/plugin-xml`'s `simplifyCST` | XML 1.0 (Fifth Edition) well-formedness, as `xmllint` (libxml2) reads it |
 
 - Versions follow `@prettier/plugin-xml` 3.4.2, which depends on `@xml-tools/parser` ^1.0.11.
 - A fix on an oracle's `main` is followed only as a `DIVERGENCES.md` entry citing it.
