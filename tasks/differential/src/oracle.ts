@@ -386,6 +386,11 @@ const PI_TARGET_THEN_DELIMITER = new RegExp(
   `<\\?[${NAME_START}][${NAME_CHAR}]*(?![${NAME_CHAR}]|[ \\t\\r\\n]|\\?>)`,
   "u",
 );
+/** A character or entity reference as XML 1.0 writes it (the entity name is a `Name`, so U+2028 and the like end it). */
+const WELL_FORMED_REFERENCE = new RegExp(
+  `&(?:#[0-9]+|#x[0-9a-fA-F]+|[${NAME_START}][${NAME_CHAR}]*);`,
+  "gu",
+);
 const PUBID_CHAR = /^[ \r\na-zA-Z0-9\-'()+,./:=?;!*#@$_%]*$/;
 
 const XML_DECLARATION_VALUE: Record<string, RegExp> = {
@@ -542,12 +547,7 @@ export const oracleDefinition = {
           (n) =>
             (n[0] === "el" || n[0] === "xd") &&
             (n[0] === "el" ? n[3] : n[1]).some((a: string[]) =>
-              a[1]
-                .replace(
-                  /&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z_:\u00C0-\uFFFF][\w.:\u00B7\u00C0-\uFFFF-]*);/g,
-                  "",
-                )
-                .includes("&"),
+              a[1].replace(WELL_FORMED_REFERENCE, "").includes("&"),
             ),
         ),
     },
