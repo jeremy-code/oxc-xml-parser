@@ -12,7 +12,7 @@ Parse behavior targets the oracle, judged against the norm.
 | xml | `@xml-tools/parser` 1.0.11, through `@prettier/plugin-xml`'s `simplifyCST` | XML 1.0 (Fifth Edition) well-formedness, as `xmllint` (libxml2) reads it |
 
 - Versions follow `@prettier/plugin-xml` 3.4.2, which depends on `@xml-tools/parser` ^1.0.11.
-- A fix on an oracle's `main` is followed only as a `DIVERGENCES.md` entry citing it.
+  A fix on an oracle's `main` is followed only as a `DIVERGENCES.md` entry citing it.
 
 ## Deciding a difference
 

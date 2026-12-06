@@ -114,16 +114,15 @@ which repairs a malformed document silently. The norm rejects it (libxml2 2.15: 
 
 ## Kept: the oracle over the norm
 
-Shapes the norm rejects, that we accept because the oracle does and a printer can print them as written.
-`kept.xml` pins most of them.
+Not divergences: places where the oracle reads against the norm and we keep its reading, recorded so that they are not reopened.
 
 ### Whitespace after `<` and `</`
 
 `< a>` and `</ a>` are well-formedness errors. The oracle skips the whitespace and a printer writes `<a>`, except inside a `prettier-ignore-start`
 range, where the source is re-emitted as written (`fixture.xml` has `<   ignored   />` there); rejecting it would make the range, the user's
 "leave this alone", a parse error. Whitespace is accepted only between `<` or `</` and the name: `< /a>`, `<a>< ` and `</ >` stay errors,
-as in the oracle. The name span is the name, so `start_tag` and `end_tag` may start before it. `xmlWhitespaceSensitivity` is not involved:
-no mode treats whitespace inside a tag as significant.
+as in the oracle. The name span is the name, so `start_tag` and `end_tag` may start before it. The `xmlWhitespaceSensitivity` option
+has no effect in this case; whitespace inside a tag is never treated as significant.
 `decided by: 4`
 `fixture: whitespace-after-open.xml`, `fixture: whitespace-after-slash-open.xml`, `fixture: fixture.xml`
 `runner: whitespace-in-tags`
@@ -212,8 +211,8 @@ Only a norm of 2.14 or later is exempted.
 
 ### A carriage return in a start tag with a malformed name (libxml2 2.14+)
 
-libxml2 2.15 reports `<a:b:c\r\n></a:b:c>` as an opening and ending tag mismatch, and accepts it with `\n`, a space or no break.
-The same holds for any name that is not a `QName`: a leading colon (`<:c\r\na="1"></:c>`) or a trailing one (`<a:\r\nb="1"></a:>`), not only two colons.
+libxml2 2.15 reports `<a:b:c\r\n></a:b:c>` as an opening and ending tag mismatch, despite accepting it with `\n` or a space.
+This is also true for any `QName`: a leading colon (`<:c\r\na="1"></:c>`) or a trailing one (`<a:\r\nb="1"></a:>`).
 We and the oracle read the tag as well-formed. Only a norm of 2.14 or later is exempted.
 `decided by: 4`
 `runner: start-tag-cr-mismatch`
