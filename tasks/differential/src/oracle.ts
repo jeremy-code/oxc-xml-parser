@@ -571,9 +571,9 @@ export const oracleDefinition = {
         new RegExp(
           [
             // a colon in a tag, attribute or PI target name
-            /<\/?[^\s<>\/!?=]*:/,
-            /<\?[^\s?>]*:/,
-            /\s[^\s=<>'"\/]*:[^\s=<>]*\s*=/,
+            /<\/?[^ \t\r\n<>\/!?=]*:/,
+            /<\?[^ \t\r\n?>]*:/,
+            /[ \t\r\n][^ \t\r\n=<>'"\/]*:[^ \t\r\n=<>]*[ \t\r\n]*=/,
             // an entity that is not predefined
             // https://www.w3.org/TR/xml/#sec-predefined-ent
             /&(?!(?:lt|gt|amp|quot|apos);)[^;\s&<]*;/,
