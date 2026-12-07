@@ -112,14 +112,14 @@ which repairs a malformed document silently. The norm rejects it (libxml2 2.15: 
 `fixture: error-doctype-keyword-without-space.xml`
 `runner: doctype-keyword-without-space`
 
-### `SYSTEM` without separating whitespace
+### `SYSTEM` and `PUBLIC` without separating whitespace
 
-Ours: `<!DOCTYPE a SYSTEM"x">` is an invalid DOCTYPE because the external identifier keyword must be separated from its literal.
+Ours: `<!DOCTYPE a SYSTEM"x">` is an `InvalidDoctype` because the external identifier keyword must be separated from its literal. This is also true for `PUBLIC"x""y"`.
 The oracle skips whitespace between tokens and reads a system identifier, so a printer inserts the missing space and repairs the input.
-The norm rejects it (`xmllint`: `Space required after 'SYSTEM'`).
+The norm rejects it (`xmllint`: `Space required after 'SYSTEM'`, `Space required after 'PUBLIC'`, `Space required after the Public Identifier`).
 `decided by: 2`
-`fixture: error-doctype-system-keyword-without-space.xml`
-`runner: doctype-system-keyword-without-space`
+`fixture: error-doctype-external-id-without-whitespace.xml`
+`runner: doctype-external-id-without-whitespace`
 
 ## Kept: the oracle over the norm
 

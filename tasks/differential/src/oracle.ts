@@ -468,12 +468,15 @@ export const oracleDefinition = {
         o.error.startsWith("unexpected declaration") &&
         /<!DOCTYPE(?![ \t\r\n])/.test(source),
     },
-    "doctype-system-keyword-without-space": {
+    "doctype-external-id-without-whitespace": {
       kinds: ["ours-rejects"],
       applies: (source, o) =>
         !o.ok &&
         o.error.startsWith("invalid doctype") &&
-        /<!DOCTYPE[ \t\r\n]+[^<>]+\bSYSTEM(?=[^ \t\r\n])/.test(source),
+        (source.match(/<!DOCTYPE(?:[^>["']|"[^"]*"|'[^']*')*/g) ?? []).some(
+          (declaration) =>
+            /(?:SYSTEM|PUBLIC)["']|"[^"]*"["']|'[^']*'["']/.test(declaration),
+        ),
     },
     "attributes-without-whitespace": {
       kinds: ["ours-rejects"],
