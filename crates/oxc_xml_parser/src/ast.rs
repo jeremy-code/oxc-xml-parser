@@ -104,7 +104,6 @@ pub struct Element<'a> {
     /// The start tag ends with `/>`.
     pub self_closing: bool,
     /// The end tag as written.
-    /// `None` for void and self-closed elements, and for elements closed implicitly or by EOF.
     pub end_tag: Option<EndTag>,
     /// What kind of children this element contains.
     pub kinds: ContentKinds,
@@ -112,7 +111,7 @@ pub struct Element<'a> {
 
 impl Element<'_> {
     /// The text between the start and end tag. Is empty and starts at
-    /// `start_tag` when `self_closing`.
+    /// `start_tag.end` when `self_closing`.
     pub fn span(&self) -> Span {
         Span::new(
             self.start_tag.end,
@@ -237,7 +236,7 @@ pub enum Whitespace {
     Space,
     /// Contains a line break.
     Newline,
-    /// Two or more blank lines.
+    /// Two or more line breaks.
     BlankLine,
 }
 
